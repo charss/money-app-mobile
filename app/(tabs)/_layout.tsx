@@ -1,45 +1,90 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-import { Platform } from 'react-native';
+import { Link, Tabs } from "expo-router";
+import {
+  ChartPie,
+  House,
+  Menu,
+  Plus,
+  ReceiptText,
+  WalletCards,
+} from "lucide-react-native";
+import { StyleSheet } from "react-native";
 
-import { HapticTab } from '@/components/HapticTab';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
-
+const ICON_SIZE = 23;
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: 'absolute',
-          },
-          default: {},
-        }),
-      }}>
+    <Tabs screenOptions={{ tabBarActiveTintColor: "green" }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: "Home",
+          tabBarIcon: ({ color }) => <House size={ICON_SIZE} color={color} />,
+          tabBarItemStyle: { display: "none" },
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="account"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: "Accounts",
+          tabBarIcon: ({ color }) => (
+            <WalletCards size={ICON_SIZE} color={color} />
+          ),
+          headerRight: () => (
+            <Link
+              href={{ pathname: "../modal", params: { type: "newAccount" } }}
+              style={styles.headerLink}
+            >
+              <Plus />
+            </Link>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="category"
+        options={{
+          title: "Categories",
+          tabBarIcon: ({ color }) => (
+            <ChartPie size={ICON_SIZE} color={color} />
+          ),
+          headerRight: () => (
+            <Link
+              href={{ pathname: "../modal", params: { type: "newCategory" } }}
+              style={styles.headerLink}
+            >
+              <Plus />
+            </Link>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="transaction"
+        options={{
+          title: "Transactions",
+          tabBarIcon: ({ color }) => (
+            <ReceiptText size={ICON_SIZE} color={color} />
+          ),
+          headerRight: () => (
+            <Link
+              href={{ pathname: "../modal", params: { type: "newCategory" } }}
+              style={styles.headerLink}
+            >
+              <Plus />
+            </Link>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: "More",
+          tabBarIcon: ({ color }) => <Menu color={color} size={ICON_SIZE} />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  headerLink: {
+    marginRight: 7,
+  },
+});

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1751375027228,
+      "tag": "0000_perfect_human_cannonball",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1751375444186,
+      "tag": "0001_dusty_firebird",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1751376178943,
+      "tag": "0002_gray_iceman",
+      "breakpoints": true
+    }
+  ]
+}
