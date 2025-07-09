@@ -1,17 +1,23 @@
-import {registerSheet, SheetDefinition} from 'react-native-actions-sheet';
-import ExampleSheet from '@/components/ActionSheets/ExampleSheet';
-import NewTransactionSheet from '@/components/ActionSheets/NewTransactionSheet';
- 
-registerSheet('example-sheet', ExampleSheet);
-registerSheet('new-transaction-sheet', NewTransactionSheet);
- 
+import { registerSheet, SheetDefinition } from "react-native-actions-sheet";
+import ExampleSheet from "@/components/ActionSheets/ExampleSheet";
+import NewTransactionSheet from "@/components/ActionSheets/NewTransactionSheet";
+import CategoriesDrawerSheet from "@/components/ActionSheets/CategoriesDrawerSheet";
+import AccountsDrawerSheet from "@/components/ActionSheets/AccountsDrawerSheet";
+import AccountMenuSheet from "@/components/ActionSheets/AccountMenuSheet";
+
+registerSheet("example-sheet", ExampleSheet);
+registerSheet("new-transaction-sheet", NewTransactionSheet);
+registerSheet("categories-drawer-sheet", CategoriesDrawerSheet);
+registerSheet("accounts-drawer-sheet", AccountsDrawerSheet);
 // We extend some of the types here to give us great intellisense
 // across the app for all registered sheets.
-declare module 'react-native-actions-sheet' {
+declare module "react-native-actions-sheet" {
   interface Sheets {
-    'example-sheet': SheetDefinition;
-    'new-transaction-sheet': SheetDefinition;
+    "example-sheet": SheetDefinition;
+    "new-transaction-sheet": SheetDefinition;
+    "categories-drawer-sheet": SheetDefinition;
+    "accounts-drawer-sheet": SheetDefinition;
   }
 }
- 
+
 export {};

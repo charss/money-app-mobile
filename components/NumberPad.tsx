@@ -1,25 +1,13 @@
 import { formatAmount } from "@/helper/textUtil";
-import { decimal } from "drizzle-orm/gel-core";
-import { renderToImageAsync } from "expo-font";
-import { getPathWithConventionsCollapsed } from "expo-router/build/fork/getPathFromState-forks";
 import { Check, Delete } from "lucide-react-native";
-import { useEffect, useState } from "react";
-import {
-  Text,
-  View,
-  StyleSheet,
-  FlatList,
-  Pressable,
-  TextInput,
-} from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { SheetManager } from "react-native-actions-sheet";
 
-// function isDigit(char: string) {
-//   const asciiValue = char.charCodeAt(0);
-//   return asciiValue >= 48 && asciiValue <= 57;
-// }
 
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
-export default function NumberPad() {
+const KEY_COLOR = "#f3f3f3";
+export default function NumberPad({ actionDone }: { actionDone: Function }) {
   const [amount, setAmount] = useState("0");
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
@@ -29,14 +17,15 @@ export default function NumberPad() {
   const decimalAction = !operator ? setDecimalCount : setDecimalCount2;
 
   const handleDone = () => {
-    console.log("DONE ADD TRANSACTION OR WHATEVER");
+    actionDone(parseFloat(amount));
+    SheetManager.hide("new-transaction-sheet");
   };
 
   const handleDoEquation = (): string => {
     let numbers = amount.split(operator).map((x) => parseFloat(x));
-    if (amount[0] === '-' && operator === '-') {
-      numbers[1] *= -1
-      numbers = numbers.slice(1)
+    if (amount[0] === "-" && operator === "-") {
+      numbers[1] *= -1;
+      numbers = numbers.slice(1);
     }
 
     if (isNaN(numbers[1])) {
@@ -75,7 +64,7 @@ export default function NumberPad() {
     }
 
     if (amount === "-" && symbol === "-") {
-      return
+      return;
     }
 
     if (operator) {
@@ -93,6 +82,10 @@ export default function NumberPad() {
 
     setAmount(tempAmount + symbol);
     setOperator(symbol);
+  };
+
+  const handleSelectCurrency = () => {
+    console.log("SELECTING CURRENCY");
   };
 
   const handleNumberClick = (digit: string) => {
@@ -151,14 +144,14 @@ export default function NumberPad() {
   };
 
   const renderTile = (char: string) => {
-    let bgColor = "white";
+    let bgColor = KEY_COLOR;
+    const colorAccent = "rgba(69, 161, 51, 0.67)";
     let action = handleNumberClick;
     let keyText = <Text style={styles.keyText}>{char}</Text>;
 
     if (char === "=") {
-      bgColor = "rgba(69, 161, 51, 0.67)";
+      bgColor = colorAccent;
       if (operator) {
-        keyText = <Text style={styles.keyText}>=</Text>;
         action = handleSymbolClick;
       } else {
         keyText = <Check />;
@@ -166,27 +159,35 @@ export default function NumberPad() {
       }
     } else if (MATH_SYMBOLS.includes(char)) {
       action = handleSymbolClick;
-    }
-
-    if (char === "backspace") {
-      action = handleBackspace;
+    } else if (char === "backspace") {
       keyText = <Delete />;
+      action = handleBackspace;
+    } else if (char === "currency") {
+      keyText = <Text style={styles.keyText}>P</Text>;
+      action = handleSelectCurrency;
     }
 
     return (
-      <Pressable
-        onPress={() => {
-          action(char);
+      <View
+        style={{
+          flex: char === "=" ? 2 : 1,
+          paddingBottom: 5,
         }}
-        style={({ pressed }) => [
-          {
-            backgroundColor: pressed ? "rgb(210, 230, 255)" : bgColor,
-          },
-          styles.key,
-        ]}
       >
-        {keyText}
-      </Pressable>
+        <Pressable
+          onPress={() => {
+            action(char);
+          }}
+          style={({ pressed }) => [
+            {
+              backgroundColor: pressed ? "rgb(235, 235, 235)" : bgColor,
+            },
+            styles.key,
+          ]}
+        >
+          {keyText}
+        </Pressable>
+      </View>
     );
   };
 
@@ -209,21 +210,21 @@ export default function NumberPad() {
           {renderTile("-")}
         </View>
         <View style={styles.column}>
-          {renderTile("7")}
-          {renderTile("4")}
           {renderTile("1")}
-          {renderTile("P")}
+          {renderTile("4")}
+          {renderTile("7")}
+          {renderTile("currency")}
         </View>
         <View style={styles.column}>
-          {renderTile("8")}
-          {renderTile("5")}
           {renderTile("2")}
+          {renderTile("5")}
+          {renderTile("8")}
           {renderTile("0")}
         </View>
         <View style={styles.column}>
-          {renderTile("9")}
-          {renderTile("6")}
           {renderTile("3")}
+          {renderTile("6")}
+          {renderTile("9")}
           {renderTile(".")}
         </View>
         <View style={styles.column}>
@@ -256,26 +257,27 @@ const styles = StyleSheet.create({
   },
   amountText: {
     wordWrap: "ellipsis",
-    fontSize: 35,
-    fontWeight: "600",
+    fontSize: 40,
+    fontWeight: "500",
   },
   numpadArea: {
     flex: 1,
+    width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 5,
     alignItems: "center",
     justifyContent: "center",
+    gap: 5,
   },
-  column: { flexGrow: 1, gap: 5 },
+  column: { flex: 1 },
   key: {
     textAlign: "center",
     alignItems: "center",
     justifyContent: "center",
-    flexGrow: 1,
+    flex: 1,
     borderColor: "gray",
-    borderWidth: 1,
-    borderRadius: 13,
+    borderRadius: 9,
+    width: "100%",
   },
   keyText: {
     fontSize: 25,

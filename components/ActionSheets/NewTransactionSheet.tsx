@@ -1,29 +1,69 @@
-import { StyleSheet, Text, View } from "react-native";
-import ActionSheet from "react-native-actions-sheet";
+import { NewTransaction } from "@/db/schema";
+import useTransactionStore from "@/helper/store/useTransactionStore";
+import useDatabase from "@/hooks/useDatabase";
+import { newTransaction } from "@/services/TransactionServices";
+import { ChevronDown, CreditCard, Utensils } from "lucide-react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import ActionSheet, { SheetManager } from "react-native-actions-sheet";
 import NumberPad from "../NumberPad";
 
 export default function NewTransactionSheet() {
+  const db = useDatabase();
+  const account = useTransactionStore((state) => state.account);
+  const category = useTransactionStore((state) => state.category);
+
+  const handleAddTransaction = async (amount: number) => {
+    if (amount === 0) {
+      return;
+    }
+
+    let toAdd: NewTransaction = {
+      amount: amount,
+      account_id: account?.id!,
+      category_id: category?.id!,
+    };
+    newTransaction(db, toAdd, account?.balance!);
+  };
+
   return (
     <ActionSheet
       containerStyle={{
-        height: "80%",
+        height: "70%",
+        borderTopLeftRadius: 40,
+        borderTopRightRadius: 40,
+        padding: 10,
       }}
       gestureEnabled={true}
-      indicatorStyle={{
-        width: 0,
-        display: "none",
-      }}
     >
       <View style={styles.container}>
         <View style={styles.topArea}>
-          <View style={styles.leftSide}>
-            <Text>LEFT SIDE</Text>
-          </View>
-          <View style={styles.rightSide}>
-            <Text>RIGHT SIDE HELLO</Text>
-          </View>
+          <Pressable
+            onPress={() => {
+              SheetManager.show("accounts-drawer-sheet");
+            }}
+            style={({ pressed }) => [{}, styles.leftSide, styles.topAreaPill]}
+          >
+            <View style={styles.pillGroup}>
+              <CreditCard strokeWidth={1.5} />
+              <Text style={styles.pillText}>{account?.name || "-"}</Text>
+            </View>
+            <ChevronDown strokeWidth={1.5} />
+          </Pressable>
+
+          <Pressable
+            onPress={async () => {
+              SheetManager.show("categories-drawer-sheet");
+            }}
+            style={({ pressed }) => [{}, styles.rightSide, styles.topAreaPill]}
+          >
+            <View style={styles.pillGroup}>
+              <Utensils strokeWidth={1.5} />
+              <Text style={styles.pillText}>{category?.name || "-"}</Text>
+            </View>
+            <ChevronDown strokeWidth={1.5} />
+          </Pressable>
         </View>
-        <NumberPad />
+        <NumberPad actionDone={handleAddTransaction} />
       </View>
     </ActionSheet>
   );
@@ -31,53 +71,41 @@ export default function NewTransactionSheet() {
 
 const styles = StyleSheet.create({
   container: {
-    // paddingHorizontal: 12,
     alignItems: "center",
-    // justifyContent: "center",
-    // backgroundColor: "green",
-    borderColor: "black",
     height: "100%",
-    // borderWidth: 1,
   },
   topArea: {
     flexDirection: "row",
-    // justifyContent: "space-between",
-    // width: "100%",
+    justifyContent: "space-evenly",
+    width: "100%",
+    padding: 10,
+    paddingTop: 30,
+    gap: 15,
+  },
+  topAreaPill: {
+    width: "45%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 50,
   },
   leftSide: {
-    flex: 1,
-    backgroundColor: "red",
-    padding: 20,
-    // height: 20,
-    alignItems: "center",
+    backgroundColor: "#5489de",
   },
   rightSide: {
-    // flex: 1,
-    backgroundColor: "green",
-    padding: 20,
+    backgroundColor: "#dea059",
+  },
+  pillGroup: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 4,
   },
-  accounts: {
-    marginBottom: 10,
+  pillText: {
+    fontSize: 17,
+    fontWeight: "500",
+    color: "#121212",
   },
-  accountName: {
-    fontSize: 18,
-  },
-  typeTitle: {
-    marginBottom: 5,
-  },
-  amountArea: {
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  amountText: {
-    fontSize: 40,
-    fontWeight: "600",
-  },
-  keyPad: {
-    flex: 3,
-    backgroundColor: "blue",
-    width: "100%",
-  },
+  pillIcon: {},
 });
