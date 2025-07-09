@@ -1,4 +1,3 @@
-import { CategoryDto } from "@/db/dto/CategoryDto";
 import { accounts, categories, Categories, transactions } from "@/db/schema";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { toTitleCase } from "@/helper/textUtil";
