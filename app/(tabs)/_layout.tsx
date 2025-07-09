@@ -7,7 +7,8 @@ import {
   ReceiptText,
   WalletCards,
 } from "lucide-react-native";
-import { StyleSheet } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import { SheetManager } from "react-native-actions-sheet";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
@@ -56,19 +57,38 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="_"
+        options={{
+          tabBarButton: () => (
+            <Pressable
+              style={{
+                alignSelf: "center",
+                alignItems: "center",
+                justifyContent: "center",
+                aspectRatio: 1,
+                height: 70,
+                top: -35,
+                backgroundColor: "#129453",
+                borderRadius: "100%",
+                borderWidth: 10,
+                borderColor: "#f2f2f2",
+                overflow: "hidden",
+              }}
+              onPress={async () => {
+                SheetManager.show("new-transaction-sheet", {});
+              }}
+            >
+              <Plus />
+            </Pressable>
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="transaction"
         options={{
           title: "Transactions",
           tabBarIcon: ({ color }) => (
             <ReceiptText size={ICON_SIZE} color={color} />
-          ),
-          headerRight: () => (
-            <Link
-              href={{ pathname: "../modal", params: { type: "newCategory" } }}
-              style={styles.headerLink}
-            >
-              <Plus />
-            </Link>
           ),
         }}
       />
