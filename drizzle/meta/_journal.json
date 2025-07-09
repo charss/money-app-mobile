@@ -22,6 +22,55 @@
       "when": 1751376178943,
       "tag": "0002_gray_iceman",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1751514542701,
+      "tag": "0003_known_ben_urich",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1751514662311,
+      "tag": "0004_cultured_yellow_claw",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1751547363249,
+      "tag": "0005_complex_rictor",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1751547533456,
+      "tag": "0006_bright_freak",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1751547647233,
+      "tag": "0007_whole_la_nuit",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1751548404644,
+      "tag": "0008_volatile_captain_america",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1751548465323,
+      "tag": "0009_acoustic_ultimo",
+      "breakpoints": true
     }
   ]
 }

@@ -19,17 +19,17 @@ export const categories = sqliteTable("categories", {
   type: text().notNull(),
   transfer_acc_id: text().references(() => accounts.id, { onDelete: 'restrict' }),
   friendship_id: integer(), // TODO: add reference of friends
-  latest_account: integer(),
+  latest_account: text().references(() => accounts.id, { onDelete: 'restrict' }),
   created_at: text().notNull().default(sql`(current_timestamp)`),
   updated_at: text().notNull().default(sql`(current_timestamp)`),
 })
 
 export const transactions = sqliteTable("transactions", {
-  id: text().primaryKey(),
-  amount: integer({ mode: 'number' }).notNull().default(0.0),
-  transaction_date: text().notNull(),
-  transfer_acc_id: integer().references(() => accounts.id),
-  category_id: integer().references(() => categories.id),
+  id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+  amount: integer({ mode: 'number' }).notNull(),
+  transaction_date: text().notNull().default(sql`(current_timestamp)`),
+  account_id: text().notNull().references(() => accounts.id),
+  category_id: text().notNull().references(() => categories.id),
   created_at: text().notNull().default(sql`(current_timestamp)`),
   updated_at: text().notNull().default(sql`(current_timestamp)`),
 })
@@ -54,3 +54,6 @@ export type NewAccount = typeof accounts.$inferInsert;
 
 export type Categories = typeof categories.$inferSelect
 export type NewCategory = typeof categories.$inferInsert
+
+export type Transactions = typeof transactions.$inferSelect;
+export type NewTransaction = typeof transactions.$inferInsert
