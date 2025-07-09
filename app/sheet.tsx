@@ -9,6 +9,8 @@ registerSheet("example-sheet", ExampleSheet);
 registerSheet("new-transaction-sheet", NewTransactionSheet);
 registerSheet("categories-drawer-sheet", CategoriesDrawerSheet);
 registerSheet("accounts-drawer-sheet", AccountsDrawerSheet);
+registerSheet("account-menu-sheet", AccountMenuSheet);
+
 // We extend some of the types here to give us great intellisense
 // across the app for all registered sheets.
 declare module "react-native-actions-sheet" {
@@ -17,6 +19,7 @@ declare module "react-native-actions-sheet" {
     "new-transaction-sheet": SheetDefinition;
     "categories-drawer-sheet": SheetDefinition;
     "accounts-drawer-sheet": SheetDefinition;
+    "account-menu-sheet": SheetDefinition;
   }
 }
 

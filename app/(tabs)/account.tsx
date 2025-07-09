@@ -2,7 +2,14 @@ import * as schema from "@/db/schema";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { SheetManager } from "react-native-actions-sheet";
 
-import { Button, FlatList, StyleSheet, Text, View } from "react-native";
+import {
+  Button,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
@@ -11,9 +18,7 @@ import "react-native-get-random-values";
 
 export default function AccountScreen() {
   const db = useDatabase();
-
   const { data } = useLiveQuery(db.select().from(schema.accounts));
-
 
   const renderAccounts = (type: string) => {
     let title = toTitleCase(type);
@@ -21,7 +26,7 @@ export default function AccountScreen() {
       title = "Accounts";
     }
 
-    const toRender = data.filter((x) => x.account_type === type);
+    const toRender = data.filter((account) => account.account_type === type);
     if (toRender.length === 0) {
       return;
     }
@@ -33,15 +38,24 @@ export default function AccountScreen() {
           data={toRender}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <View>
-              {/* <Text>{item.id}</Text> */}
+            <Pressable
+              onPress={async () => {
+                SheetManager.show("account-menu-sheet");
+              }}
+              style={({ pressed }) => [
+                styles.card,
+                {
+                  backgroundColor: pressed ? "rgb(210, 230, 255)" : "white",
+                },
+              ]}
+            >
               <Text style={styles.accountName}>{item.name}</Text>
               <Text>{item.balance}</Text>
-              <Button
+              {/* <Button
                 title="Delete"
                 onPress={() => deleteAccount(db, item.id)}
-              />
-            </View>
+              /> */}
+            </Pressable>
           )}
         />
       </View>
@@ -56,8 +70,6 @@ export default function AccountScreen() {
         title="Add Account"
         onPress={async () => {
           SheetManager.show("example-sheet");
-          // await newAccount();
-          // Alert.alert("Simple Button pressed");
         }}
       />
     </View>
@@ -70,8 +82,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     // alignItems: "center",
   },
-  accounts: {
-    marginBottom: 10,
+  card: {
+    flexDirection: "row",
+    alignContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#DCDCDC",
+    justifyContent: "space-between",
+    margin: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+    backgroundColor: "#FFF",
   },
   accountName: {
     fontSize: 18,
