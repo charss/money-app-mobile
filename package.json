@@ -13,12 +13,15 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",
+    "@expo/webpack-config": "^0.17.2",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/netinfo": "^11.4.1",
     "@react-navigation/bottom-tabs": "^7.3.10",
     "@react-navigation/elements": "^2.3.8",
     "@react-navigation/native": "^7.1.6",
     "babel-plugin-inline-import": "^3.0.0",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.44.2",
     "drizzle-seed": "^0.3.1",
     "expo": "~53.0.13",
@@ -29,6 +32,7 @@
     "expo-haptics": "~14.1.4",
     "expo-image": "~2.3.0",
     "expo-linking": "~7.1.5",
+    "expo-localization": "~16.1.6",
     "expo-router": "~5.1.1",
     "expo-splash-screen": "~0.30.9",
     "expo-sqlite": "~15.2.12",
@@ -51,7 +55,7 @@
     "react-native-web": "~0.18.9",
     "react-native-webview": "13.13.5",
     "uuid": "^11.1.0",
-    "@expo/webpack-config": "^0.17.2"
+    "zustand": "^5.0.6"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
