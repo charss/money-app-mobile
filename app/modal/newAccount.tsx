@@ -1,20 +1,29 @@
 import InlineDropdown from "@/components/InlineDropdown";
 import * as schema from "@/db/schema";
+import useDatabase from "@/hooks/useDatabase";
 import { newAccount } from "@/services/AccountService";
-import { drizzle } from "drizzle-orm/expo-sqlite";
 import { Link } from "expo-router";
-import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
-import { Text, TextInput, View, StyleSheet } from "react-native";
+import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 
+const ACCOUNT_TYPES = ["Regular", "Debt", "Savings"];
 export default function NewAccountModal() {
   const [accountName, setAccountName] = useState("");
-  const [accountType, setAccountType] = useState("");
+  const [accountType, setAccountType] = useState(ACCOUNT_TYPES[0]);
 
-  const context = useSQLiteContext();
-  const db = drizzle(context, { schema });
+  const db = useDatabase();
 
   const handleAddAccount = async () => {
+    if (!accountName || !accountType) {
+      let missing = "";
+      if (!accountName && !accountType) missing = "name and type";
+      else if (!accountName) missing = "name";
+      else if (!accountType) missing = "type";
+
+      Alert.alert("Error", `Invalid account. Missing ${missing}.`);
+      return;
+    }
+
     let toAdd: schema.NewAccount = {
       name: accountName,
       account_type: accountType,
@@ -40,10 +49,7 @@ export default function NewAccountModal() {
         value={accountName}
         placeholder="Account Name*"
       />
-      <InlineDropdown
-        data={["Regular", "Debt", "Savings"]}
-        onSelect={setAccountType}
-      />
+      <InlineDropdown data={ACCOUNT_TYPES} onSelect={setAccountType} />
     </View>
   );
 }

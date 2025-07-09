@@ -12,10 +12,10 @@ export default function InlineDropdown({
   onSelect,
 }: {
   data: string[];
-  onSelect: any;
+  onSelect: Function;
 }) {
   const [isDropdownVisible, setDropdownVisible] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("");
+  const [selectedValue, setSelectedValue] = useState(data[0]);
   const toggleDropdown = () => setDropdownVisible(!isDropdownVisible);
   const handleSelect = (item: string) => {
     setSelectedValue(item);
