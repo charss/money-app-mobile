@@ -6,28 +6,31 @@ export const newAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
   newAccount: schema.NewAccount
 ) => {
-  db.transaction(async (tx) => {
-    try {
-      let insertRes: schema.Accounts[] = await tx
-        .insert(schema.accounts)
-        .values({
-          name: newAccount.name,
-          balance: newAccount.balance,
-          is_fave_account: newAccount.is_fave_account,
-          account_type: newAccount.account_type.toLowerCase(),
-        })
-        .returning();
+  try {
+    let insertRes: schema.Accounts[] = await db
+      .insert(schema.accounts)
+      .values({
+        name: newAccount.name,
+        balance: newAccount.balance,
+        is_fave_account: newAccount.is_fave_account,
+        account_type: newAccount.account_type.toLowerCase(),
+      })
+      .returning();
 
-      await tx.insert(schema.categories).values({
+    await db
+      .insert(schema.categories)
+      .values({
         name: newAccount.name,
         type: "transfer",
-        transfer_acc_id: insertRes[0].id,
+        transfer_acc_id: "123",
+      })
+      .catch(async (err) => {
+        await deleteAccount(db, insertRes[0].id);
+        throw new Error("Error in creating account.");
       });
-    } catch (err) {
-      tx.rollback();
-      console.error(err);
-    }
-  });
+  } catch (err) {
+    console.error(err);
+  }
 };
 
 export const deleteAccount = async (
