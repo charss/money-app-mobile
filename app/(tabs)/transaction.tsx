@@ -2,20 +2,34 @@ import { accounts, categories, transactions } from "@/db/schema";
 import useDatabase from "@/hooks/useDatabase";
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { View, StyleSheet, FlatList, Pressable, Text } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 // import { format } from "date-fns";
-import { format, formatInTimeZone } from "date-fns-tz";
-import { getCalendars, getLocales } from "expo-localization";
-// import { formatInTimeZone } from "date-fns-tz";
+import DateBar from "@/components/DateBar";
+import { useDateStore } from "@/helper/store/useDateStore";
+import { format } from "date-fns-tz";
+import { getLocales } from "expo-localization";
 
 export default function TransactionScreen() {
   const db = useDatabase();
-  const timezone = getCalendars()[0].timeZone;
-
+  const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
+
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
-  let startDate = formatInTimeZone(d, "UTC", "yyyy-MM-dd 00:00");
-  let endDate = formatInTimeZone(d, "UTC", "yyyy-MM-dd 23:59");
+
+  const whereConditions = [];
+
+  if (startDate && endDate) {
+    whereConditions.push(
+      gte(
+        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        startDate
+      ),
+      lte(
+        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        endDate
+      )
+    );
+  }
 
   const { data } = useLiveQuery(
     db
@@ -32,18 +46,8 @@ export default function TransactionScreen() {
       .from(transactions)
       .leftJoin(accounts, eq(transactions.account_id, accounts.id))
       .leftJoin(categories, eq(transactions.category_id, categories.id))
-      .where(
-        and(
-          gte(
-            sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-            startDate
-          ),
-          lte(
-            sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-            endDate
-          )
-        )
-      )
+      .where(and(...whereConditions)),
+    [startDate, endDate]
   );
 
   const bgColorStyle = (transactionType: string) => {
@@ -58,42 +62,47 @@ export default function TransactionScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={data}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <Pressable>
-            <View style={styles.card}>
-              <View style={styles.leftSide}>
-                <Text style={styles.transactionDate}>
-                  {format(item.transactionDate, "dd MMM yyyy")}
-                </Text>
-                <Text style={styles.category}>{item.categoryName}</Text>
-                <Text>{item.accountName}</Text>
-              </View>
+    <View style={styles.parent}>
+      <DateBar />
+      <View style={styles.container}>
+        <FlatList
+          data={data}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <Pressable>
+              <View style={styles.card}>
+                <View style={styles.leftSide}>
+                  <Text style={styles.transactionDate}>
+                    {format(item.transactionDate, "dd MMM yyyy")}
+                  </Text>
+                  <Text style={styles.category}>{item.categoryName}</Text>
+                  <Text style={styles.account}>{item.accountName}</Text>
+                </View>
 
-              <Text style={[styles.amount, bgColorStyle(item.type!)]}>
-                {getLocales()[0].currencySymbol}
-                {item.amount}
-              </Text>
-              {/* <Button
+                <Text style={[styles.amount, bgColorStyle(item.type!)]}>
+                  {getLocales()[0].currencySymbol}
+                  {item.amount}
+                </Text>
+                {/* <Button
                   title="Delete"
                   onPress={() => deleteCategory(db, item.id)}
                 /> */}
-            </View>
-          </Pressable>
-        )}
-      />
+              </View>
+            </Pressable>
+          )}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  parent: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     justifyContent: "center",
-    padding: 10,
   },
   card: {
     flexDirection: "row",
@@ -112,13 +121,17 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   amount: {
-    fontSize: 30,
+    fontSize: 20,
     fontWeight: "600",
   },
   category: {
-    fontSize: 20,
+    fontSize: 15,
+  },
+  account: {
+    fontSize: 12,
   },
   transactionDate: {
+    fontSize: 10,
     color: "rgb(107, 114, 128)",
   },
 });

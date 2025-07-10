@@ -1,8 +1,9 @@
-import { accounts, categories, Categories, transactions } from "@/db/schema";
+import DateBar from "@/components/DateBar";
+import { accounts, categories, transactions } from "@/db/schema";
+import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { formatInTimeZone } from "date-fns-tz";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -13,44 +14,44 @@ export default function CategoryScreen() {
   const db = useDatabase();
   const setAccount = useTransactionStore((state) => state.setAccount);
   const setCategory = useTransactionStore((state) => state.setCategory);
+  const { startDate, endDate } = useDateStore();
 
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
-  let startDate = formatInTimeZone(d, "UTC", "yyyy-MM-dd 00:00");
-  let endDate = formatInTimeZone(d, "UTC", "yyyy-MM-dd 23:59");
 
-  const { data } = useLiveQuery(
-    db
-      .select({
-        id: categories.id,
-        name: categories.name,
-        type: categories.type,
-        latestAccountId: categories.latest_account,
-        latestAccount: accounts.name,
-        latestAccountBalance: accounts.balance,
-        transferAccId: categories.transfer_acc_id,
-        total: sql<string>`SUM(${transactions.amount})`,
-      })
-      .from(categories)
-      .leftJoin(accounts, eq(categories.latest_account, accounts.id))
-      .leftJoin(transactions, eq(transactions.category_id, categories.id))
-      .where(
-        and(
-          ne(categories.type, "transfer"),
-          and(
-            gte(
-              sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-              startDate
-            ),
-            lte(
-              sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-              endDate
-            )
-          )
-        )
+  const whereConditions = [eq(transactions.category_id, categories.id)];
+
+  if (startDate && endDate) {
+    whereConditions.push(
+      gte(
+        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        startDate
+      ),
+      lte(
+        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        endDate
       )
-      .groupBy(categories.id)
-  );
+    );
+  }
+
+  const query = db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      type: categories.type,
+      latestAccountId: categories.latest_account,
+      latestAccount: accounts.name,
+      latestAccountBalance: accounts.balance,
+      transferAccId: categories.transfer_acc_id,
+      total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
+    })
+    .from(categories)
+    .leftJoin(accounts, eq(categories.latest_account, accounts.id))
+    .leftJoin(transactions, and(...whereConditions))
+    .where(ne(categories.type, "transfer"))
+    .groupBy(categories.id);
+
+  const { data } = useLiveQuery(query, [startDate, endDate]);
 
   const renderCategories = (type: string) => {
     const toRender = data.filter((category) => category.type === type);
@@ -96,14 +97,20 @@ export default function CategoryScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      {renderCategories("expense")}
-      {renderCategories("income")}
+    <View style={styles.parent}>
+      <DateBar />
+      <View style={styles.container}>
+        {renderCategories("expense")}
+        {renderCategories("income")}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  parent: {
+    flex: 1,
+  },
   container: {
     padding: 10,
     justifyContent: "center",
