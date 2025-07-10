@@ -4,12 +4,14 @@ import NewTransactionSheet from "@/components/ActionSheets/NewTransactionSheet";
 import CategoriesDrawerSheet from "@/components/ActionSheets/CategoriesDrawerSheet";
 import AccountsDrawerSheet from "@/components/ActionSheets/AccountsDrawerSheet";
 import AccountMenuSheet from "@/components/ActionSheets/AccountMenuSheet";
+import DatePeriodMenuSheet from "@/components/ActionSheets/DatePeriodMenuSheet";
 
 registerSheet("example-sheet", ExampleSheet);
 registerSheet("new-transaction-sheet", NewTransactionSheet);
 registerSheet("categories-drawer-sheet", CategoriesDrawerSheet);
 registerSheet("accounts-drawer-sheet", AccountsDrawerSheet);
 registerSheet("account-menu-sheet", AccountMenuSheet);
+registerSheet("date-period-menu-sheet", DatePeriodMenuSheet);
 
 // We extend some of the types here to give us great intellisense
 // across the app for all registered sheets.
@@ -20,6 +22,7 @@ declare module "react-native-actions-sheet" {
     "categories-drawer-sheet": SheetDefinition;
     "accounts-drawer-sheet": SheetDefinition;
     "account-menu-sheet": SheetDefinition;
+    "date-period-menu-sheet": SheetDefinition;
   }
 }
 
