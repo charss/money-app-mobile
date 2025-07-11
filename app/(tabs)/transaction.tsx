@@ -2,7 +2,7 @@ import { accounts, categories, transactions } from "@/db/schema";
 import useDatabase from "@/hooks/useDatabase";
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 // import { format } from "date-fns";
 import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
@@ -46,9 +46,23 @@ export default function TransactionScreen() {
       .from(transactions)
       .leftJoin(accounts, eq(transactions.account_id, accounts.id))
       .leftJoin(categories, eq(transactions.category_id, categories.id))
-      .where(and(...whereConditions)),
+      .where(and(...whereConditions))
+      .orderBy(sql`${transactions.transaction_date} DESC`),
     [startDate, endDate]
   );
+
+  let toRender = new Map<string, typeof data>();
+
+  data.forEach((transaction) => {
+    let dateKey = transaction.transactionDate.substring(0, 10);
+    if (!toRender.has(dateKey)) {
+      toRender.set(dateKey, [transaction]);
+      return;
+    }
+
+    let arr = toRender.get(dateKey);
+    arr?.push(transaction);
+  });
 
   const bgColorStyle = (transactionType: string) => {
     let color = "#6B7280";
@@ -64,17 +78,23 @@ export default function TransactionScreen() {
   return (
     <View style={styles.parent}>
       <DateBar />
-      <View style={styles.container}>
-        <FlatList
-          data={data}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <Pressable>
-              <View style={styles.card}>
+      <ScrollView style={styles.container}>
+        {Array.from(toRender.entries()).map(([key, value]) => (
+          <View key={key} style={styles.section}>
+            <View style={styles.dateHeader}>
+              <Text style={styles.dayText}>{format(new Date(key), "dd")}</Text>
+              <View style={styles.dateAddtl}>
+                <Text style={styles.week}>
+                  {format(new Date(key), "EEEE").toUpperCase()}
+                </Text>
+                <Text style={styles.month}>
+                  {format(new Date(key), "LLLL yyy").toUpperCase()}
+                </Text>
+              </View>
+            </View>
+            {value.map((item, index) => (
+              <Pressable style={styles.card} key={item.id}>
                 <View style={styles.leftSide}>
-                  <Text style={styles.transactionDate}>
-                    {format(item.transactionDate, "dd MMM yyyy")}
-                  </Text>
                   <Text style={styles.category}>{item.categoryName}</Text>
                   <Text style={styles.account}>{item.accountName}</Text>
                 </View>
@@ -83,15 +103,11 @@ export default function TransactionScreen() {
                   {getLocales()[0].currencySymbol}
                   {item.amount}
                 </Text>
-                {/* <Button
-                  title="Delete"
-                  onPress={() => deleteCategory(db, item.id)}
-                /> */}
-              </View>
-            </Pressable>
-          )}
-        />
-      </View>
+              </Pressable>
+            ))}
+          </View>
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -102,7 +118,38 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+  },
+  section: {
+    padding: 10,
+    gap: 5,
+  },
+  dateHeader: {
+    flex: 1,
+    height: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: 5,
+    marginBottom: 5,
+  },
+  dayText: {
+    fontSize: 35,
+    alignItems: "center",
     justifyContent: "center",
+    marginRight: 5,
+    height: "100%",
+    fontWeight: "200",
+  },
+  dateAddtl: {
+    alignContent: "center",
+    justifyContent: "center",
+    height: "100%",
+  },
+  week: {
+    fontSize: 10,
+    fontWeight: "200",
+  },
+  month: {
+    fontSize: 13,
   },
   card: {
     flexDirection: "row",
@@ -111,7 +158,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#DCDCDC",
     justifyContent: "space-between",
-    margin: 5,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 5,
@@ -129,9 +175,5 @@ const styles = StyleSheet.create({
   },
   account: {
     fontSize: 12,
-  },
-  transactionDate: {
-    fontSize: 10,
-    color: "rgb(107, 114, 128)",
   },
 });
