@@ -24,7 +24,6 @@ export default function AccountMenuSheet() {
         <Pressable
           style={styles.iconButton}
           onPress={() => {
-            console.log("CLIKING THIS");
             SheetManager.hide("account-menu-sheet");
             router.push("/(tabs)/transaction");
           }}
