@@ -21,62 +21,63 @@ export default function DatePeriodMenuSheet() {
   const setDatePeriod = useDateStore((state) => state.setDatePeriod);
   const setDateRange = useDateStore((state) => state.setDateRange);
   const setIsPresent = useDateStore((state) => state.setIsPresent);
+  const setDefaultState = useDateStore((state) => state.setDefaultState);
 
   const timezone = getCalendars()[0].timeZone;
   const CURRENT_DATE: Date = new Date();
 
   const handleChangeDateRange = (newDateRange: string) => {
+    let newStartDate: string | null = null;
+    let newEndDate: string | null = null;
+    let newDatePeriod: string = "ALL TIME";
+
     setDateRange(newDateRange);
     setIsPresent(true);
 
     if (newDateRange === "all time") {
-      setStartDate(null);
-      setEndDate(null);
-      setDatePeriod("ALL TIME");
+      newStartDate = null;
+      newEndDate = null;
+      newDatePeriod = "ALL TIME";
     } else if (newDateRange === "today") {
-      setStartDate(formatDateRange(CURRENT_DATE, "start"));
-      setEndDate(formatDateRange(CURRENT_DATE, "end"));
-      setDatePeriod(formatDateBar(CURRENT_DATE));
+      newStartDate = formatDateRange(CURRENT_DATE, "start");
+      newEndDate = formatDateRange(CURRENT_DATE, "end");
+      newDatePeriod = formatDateBar(CURRENT_DATE);
     } else if (newDateRange === "year") {
-      let newStartDate = formatInTimeZone(
+      newStartDate = formatInTimeZone(
         startOfYear(CURRENT_DATE),
         timezone!,
         "yyyy-MM-dd HH:mm"
       );
-      setStartDate(newStartDate);
-      setEndDate(
-        formatInTimeZone(endOfYear(CURRENT_DATE), timezone!, "yyyy-MM-dd HH:mm")
+      newEndDate = formatInTimeZone(
+        endOfYear(CURRENT_DATE),
+        timezone!,
+        "yyyy-MM-dd HH:mm"
       );
-
-      setDatePeriod(format(newStartDate, "'Year' yyy"));
+      newDatePeriod = format(newStartDate, "'Year' yyy");
     } else if (newDateRange === "month") {
-      let newStartDate = formatInTimeZone(
+      newStartDate = formatInTimeZone(
         startOfMonth(CURRENT_DATE),
         timezone!,
         "yyyy-MM-dd HH:mm"
       );
-      setStartDate(newStartDate);
-      setEndDate(
-        formatInTimeZone(
-          endOfMonth(CURRENT_DATE),
-          timezone!,
-          "yyyy-MM-dd HH:mm"
-        )
+      newEndDate = formatInTimeZone(
+        endOfMonth(CURRENT_DATE),
+        timezone!,
+        "yyyy-MM-dd HH:mm"
       );
-      setDatePeriod(format(CURRENT_DATE, "MMMM yyy"));
+
+      newDatePeriod = format(CURRENT_DATE, "MMMM yyy");
     } else if (newDateRange === "week") {
-      let newStartDate = formatInTimeZone(
+      newStartDate = formatInTimeZone(
         startOfWeek(CURRENT_DATE),
         timezone!,
         "yyyy-MM-dd HH:mm"
       );
-      setStartDate(newStartDate);
-      let newEndDate = formatInTimeZone(
+      newEndDate = formatInTimeZone(
         endOfWeek(CURRENT_DATE),
         timezone!,
         "yyyy-MM-dd HH:mm"
       );
-      setEndDate(newEndDate);
 
       let formatStartDate = newStartDate.substring(8, 10);
 
@@ -86,13 +87,21 @@ export default function DatePeriodMenuSheet() {
         formatStartDate = format(newStartDate, "dd MMM");
       }
 
-      let dateString = `${formatStartDate} - ${format(
+      newDatePeriod = `${formatStartDate} - ${format(
         newEndDate,
         "dd MMM yyy"
       )}`;
-
-      setDatePeriod(dateString);
     }
+    setStartDate(newStartDate);
+    setEndDate(newEndDate);
+    setDatePeriod(newDatePeriod);
+    setDefaultState({
+      dateRange: newDateRange,
+      datePeriod: newDatePeriod,
+      startDate: newStartDate,
+      endDate: newEndDate,
+    });
+
     SheetManager.hide("date-period-menu-sheet");
   };
 

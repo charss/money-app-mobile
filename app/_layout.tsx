@@ -13,6 +13,7 @@ import {
 } from "@react-navigation/native";
 import { SheetProvider } from "react-native-actions-sheet";
 import "./sheet";
+import { useDateStore } from "@/helper/store/useDateStore";
 
 export const DATABASE_NAME = "db.db";
 const expoDb = openDatabaseSync(DATABASE_NAME);
@@ -20,6 +21,7 @@ const db = drizzle(expoDb);
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  useDateStore.getState().reset(); 
 
   const { success, error } = useMigrations(db, migrations);
 
