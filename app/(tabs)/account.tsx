@@ -2,18 +2,10 @@ import * as schema from "@/db/schema";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { SheetManager } from "react-native-actions-sheet";
 
-import {
-  Button,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { deleteAccount } from "@/services/AccountService";
 import "react-native-get-random-values";
 
 export default function AccountScreen() {
@@ -34,53 +26,49 @@ export default function AccountScreen() {
     return (
       <View>
         <Text style={styles.typeTitle}>{title}</Text>
-        <FlatList
-          data={toRender}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <Pressable
-              onPress={async () => {
-                SheetManager.show("account-menu-sheet");
-              }}
-              style={({ pressed }) => [
-                styles.card,
-                {
-                  backgroundColor: pressed ? "rgb(210, 230, 255)" : "white",
-                },
-              ]}
-            >
-              <Text style={styles.accountName}>{item.name}</Text>
-              <Text>{item.balance}</Text>
-              {/* <Button
-                title="Delete"
-                onPress={() => deleteAccount(db, item.id)}
-              /> */}
-            </Pressable>
-          )}
-        />
+        {toRender.map((item) => (
+          <Pressable
+            onPress={async () => {
+              SheetManager.show("account-menu-sheet");
+            }}
+            style={({ pressed }) => [
+              styles.card,
+              {
+                backgroundColor: pressed ? "rgb(210, 230, 255)" : "white",
+              },
+            ]}
+            key={item.id}
+          >
+            <Text style={styles.accountName}>{item.name}</Text>
+            <Text>{item.balance}</Text>
+          </Pressable>
+        ))}
       </View>
     );
   };
 
   return (
-    <View style={styles.container}>
-      {renderAccounts("regular")}
-      {renderAccounts("savings")}
-      <Button
-        title="Add Account"
-        onPress={async () => {
-          SheetManager.show("example-sheet");
-        }}
-      />
+    <View style={styles.parent}>
+      <ScrollView style={styles.container}>
+        {renderAccounts("regular")}
+        {renderAccounts("savings")}
+        {/* <Button
+          title="Add Account"
+          onPress={async () => {
+            SheetManager.show("example-sheet");
+          }}
+        /> */}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  parent: {
+    flex: 1,
+  },
   container: {
     padding: 10,
-    justifyContent: "center",
-    // alignItems: "center",
   },
   card: {
     flexDirection: "row",

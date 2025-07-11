@@ -6,7 +6,13 @@ import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from "react-native";
 
 import { SheetManager } from "react-native-actions-sheet";
 
@@ -61,37 +67,29 @@ export default function CategoryScreen() {
     return (
       <View>
         <Text style={styles.typeTitle}>{toTitleCase(type)}</Text>
-        <FlatList
-          data={toRender}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <Pressable
-              onPress={async () => {
-                setAccount({
-                  id: item.latestAccountId!,
-                  name: item.latestAccount!,
-                  balance: item.latestAccountBalance!,
-                });
-                setCategory(item);
-                SheetManager.show("new-transaction-sheet");
-              }}
-              style={({ pressed }) => [
-                styles.card,
-                {
-                  backgroundColor: pressed ? "rgb(210, 230, 255)" : "white",
-                },
-              ]}
-            >
-              <Text style={styles.categoryName}>{item.name}</Text>
-              <Text>{item.total}</Text>
-
-              {/* <Button
-                title="Delete"
-                onPress={() => deleteCategory(db, item.id)}
-              /> */}
-            </Pressable>
-          )}
-        />
+        {toRender.map((item) => (
+          <Pressable
+            onPress={async () => {
+              setAccount({
+                id: item.latestAccountId!,
+                name: item.latestAccount!,
+                balance: item.latestAccountBalance!,
+              });
+              setCategory(item);
+              SheetManager.show("new-transaction-sheet");
+            }}
+            style={({ pressed }) => [
+              styles.card,
+              {
+                backgroundColor: pressed ? "rgb(210, 230, 255)" : "white",
+              },
+            ]}
+            key={item.id}
+          >
+            <Text style={styles.categoryName}>{item.name}</Text>
+            <Text>{item.total}</Text>
+          </Pressable>
+        ))}
       </View>
     );
   };
@@ -99,10 +97,10 @@ export default function CategoryScreen() {
   return (
     <View style={styles.parent}>
       <DateBar />
-      <View style={styles.container}>
+      <ScrollView style={styles.container}>
         {renderCategories("expense")}
         {renderCategories("income")}
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -113,7 +111,6 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 10,
-    justifyContent: "center",
     gap: 15,
   },
   card: {
