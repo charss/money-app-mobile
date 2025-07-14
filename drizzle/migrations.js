@@ -11,6 +11,7 @@ import m0006 from './0006_bright_freak.sql';
 import m0007 from './0007_whole_la_nuit.sql';
 import m0008 from './0008_volatile_captain_america.sql';
 import m0009 from './0009_acoustic_ultimo.sql';
+import m0010 from './0010_illegal_praxagora.sql';
 
   export default {
     journal,
@@ -24,7 +25,8 @@ m0005,
 m0006,
 m0007,
 m0008,
-m0009
+m0009,
+m0010
     }
   }
   

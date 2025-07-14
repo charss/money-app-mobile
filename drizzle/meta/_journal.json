@@ -71,6 +71,13 @@
       "when": 1751548465323,
       "tag": "0009_acoustic_ultimo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1752495188049,
+      "tag": "0010_illegal_praxagora",
+      "breakpoints": true
     }
   ]
 }

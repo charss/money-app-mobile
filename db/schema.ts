@@ -34,21 +34,6 @@ export const transactions = sqliteTable("transactions", {
   updated_at: text().notNull().default(sql`(current_timestamp)`),
 })
 
-export const tasks = sqliteTable('tasks', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-  list_id: integer('list_id')
-    .notNull()
-    .references(() => lists.id, {onDelete: 'cascade'}),
-});
-
-export const lists = sqliteTable('lists', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-});
-
-// Export Task to use as an interface in your app
-export type Task = typeof tasks.$inferSelect;
 export type Accounts = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
 
