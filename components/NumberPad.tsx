@@ -1,13 +1,14 @@
-import { formatAmount } from "@/helper/textUtil";
+import useTransactionStore from "@/helper/store/useTransactionStore";
+import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import { Check, Delete } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
 
-
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
 const KEY_COLOR = "#f3f3f3";
 export default function NumberPad({ actionDone }: { actionDone: Function }) {
+  const category = useTransactionStore((state) => state.category);
   const [amount, setAmount] = useState("0");
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
@@ -194,7 +195,7 @@ export default function NumberPad({ actionDone }: { actionDone: Function }) {
   return (
     <View style={styles.container}>
       <View style={styles.amountArea}>
-        <Text>Expense</Text>
+        <Text>{toTitleCase(category?.type!)}</Text>
         <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
           {amount}
         </Text>
