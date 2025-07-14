@@ -2,9 +2,9 @@ import { NewTransaction } from "@/db/schema";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
 import { newTransaction } from "@/services/TransactionServices";
-import { ChevronDown, CreditCard, Utensils } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import ActionSheet, { SheetManager } from "react-native-actions-sheet";
+import { StyleSheet, View } from "react-native";
+import ActionSheet from "react-native-actions-sheet";
+import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
 
 export default function NewTransactionSheet() {
@@ -36,33 +36,7 @@ export default function NewTransactionSheet() {
       gestureEnabled={true}
     >
       <View style={styles.container}>
-        <View style={styles.topArea}>
-          <Pressable
-            onPress={() => {
-              SheetManager.show("accounts-drawer-sheet");
-            }}
-            style={({ pressed }) => [{}, styles.leftSide, styles.topAreaPill]}
-          >
-            <View style={styles.pillGroup}>
-              <CreditCard strokeWidth={1.5} />
-              <Text style={styles.pillText}>{account?.name || "-"}</Text>
-            </View>
-            <ChevronDown strokeWidth={1.5} />
-          </Pressable>
-
-          <Pressable
-            onPress={async () => {
-              SheetManager.show("categories-drawer-sheet");
-            }}
-            style={({ pressed }) => [{}, styles.rightSide, styles.topAreaPill]}
-          >
-            <View style={styles.pillGroup}>
-              <Utensils strokeWidth={1.5} />
-              <Text style={styles.pillText}>{category?.name || "-"}</Text>
-            </View>
-            <ChevronDown strokeWidth={1.5} />
-          </Pressable>
-        </View>
+        <TopArea />
         <NumberPad actionDone={handleAddTransaction} />
       </View>
     </ActionSheet>

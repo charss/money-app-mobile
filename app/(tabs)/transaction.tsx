@@ -8,6 +8,7 @@ import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
 import { format } from "date-fns-tz";
 import { getLocales } from "expo-localization";
+import { SheetManager } from "react-native-actions-sheet";
 
 export default function TransactionScreen() {
   const db = useDatabase();
@@ -93,7 +94,21 @@ export default function TransactionScreen() {
               </View>
             </View>
             {value.map((item, index) => (
-              <Pressable style={styles.card} key={item.id}>
+              <Pressable
+                style={styles.card}
+                key={item.id}
+                onPress={() => {
+                  SheetManager.show("transaction-menu-sheet", {
+                    payload: {
+                      id: item.id,
+                      type: item.type!,
+                      accountId: item.accountId,
+                      categoryId: item.categoryId,
+                      amount: item.amount,
+                    },
+                  });
+                }}
+              >
                 <View style={styles.leftSide}>
                   <Text style={styles.category}>{item.categoryName}</Text>
                   <Text style={styles.account}>{item.accountName}</Text>

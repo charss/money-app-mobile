@@ -1,0 +1,108 @@
+import useDatabase from "@/hooks/useDatabase";
+import { deleteTransaction } from "@/services/TransactionServices";
+import { ReceiptText, SquarePen, Trash2 } from "lucide-react-native";
+import { Pressable, Text, View, StyleSheet, TextInput } from "react-native";
+import ActionSheet, {
+  SheetManager,
+  SheetProps,
+} from "react-native-actions-sheet";
+import NumberPad from "../NumberPad";
+import TopArea from "../NewTransaction/TopArea";
+import { toTitleCase } from "@/helper/textUtil";
+
+export default function TransactionMenuSheet(
+  props: SheetProps<"transaction-menu-sheet">
+) {
+  console.log(props.payload);
+  const db = useDatabase();
+
+  return (
+    <ActionSheet
+      containerStyle={{
+        height: "50%",
+        borderTopLeftRadius: 40,
+        borderTopRightRadius: 40,
+        padding: 10,
+      }}
+      gestureEnabled={true}
+    >
+      <TopArea isMenu={true} />
+
+      <Pressable
+        style={styles.amountArea}
+        onPress={() => {
+          SheetManager.hide("transaction-menu-sheet");
+          setTimeout(() => {
+            SheetManager.show("new-transaction-sheet");
+          }, 190);
+        }}
+      >
+        <Text>{toTitleCase(props.payload?.type!)}</Text>
+        <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
+          {props.payload?.amount}
+        </Text>
+        <TextInput style={styles.commentText} placeholder="Add Comment..." />
+      </Pressable>
+
+      <View style={styles.container}>
+        <Pressable style={styles.iconButton}>
+          <SquarePen />
+          <Text>Edit</Text>
+        </Pressable>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => {
+            deleteTransaction(
+              db,
+              props.payload?.id!,
+              props.payload?.type!,
+              props.payload?.accountId!,
+              props.payload?.amount!,
+              props.payload?.categoryId!
+            );
+            SheetManager.hide("transaction-menu-sheet");
+          }}
+        >
+          <Trash2 />
+          <Text>Delete</Text>
+        </Pressable>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => {
+            SheetManager.hide("transaction-menu-sheet");
+          }}
+        >
+          <ReceiptText />
+          <Text>Transactions</Text>
+        </Pressable>
+      </View>
+    </ActionSheet>
+  );
+}
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    padding: 20,
+  },
+  amountArea: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 10,
+    // borderWidth: 2,
+  },
+  commentText: {
+    padding: 10,
+    margin: 10,
+  },
+  amountText: {
+    wordWrap: "ellipsis",
+    fontSize: 40,
+    fontWeight: "500",
+  },
+  iconButton: {
+    width: "auto",
+    alignItems: "center",
+    padding: 10,
+  },
+});
