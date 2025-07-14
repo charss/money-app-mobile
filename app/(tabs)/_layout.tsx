@@ -67,10 +67,10 @@ export default function TabLayout() {
                 justifyContent: "center",
                 aspectRatio: 1,
                 height: 70,
-                top: -35,
-                backgroundColor: "#129453",
+                top: -30,
+                backgroundColor: "#60af60",
                 borderRadius: "100%",
-                borderWidth: 10,
+                borderWidth: 7,
                 borderColor: "#f2f2f2",
                 overflow: "hidden",
               }}
@@ -78,7 +78,7 @@ export default function TabLayout() {
                 SheetManager.show("new-transaction-sheet", {});
               }}
             >
-              <Plus />
+              <Plus size={30}/>
             </Pressable>
           ),
         }}
@@ -96,6 +96,7 @@ export default function TabLayout() {
         name="more"
         options={{
           title: "More",
+          headerShown: false,
           tabBarIcon: ({ color }) => <Menu color={color} size={ICON_SIZE} />,
         }}
       />
