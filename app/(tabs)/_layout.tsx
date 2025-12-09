@@ -1,4 +1,6 @@
-import { Link, Tabs } from "expo-router";
+import LoadingScreen from "@/components/LoadingScreen";
+import { useAuthStore } from "@/helper/store/useAuthStore";
+import { Link, Redirect, Tabs } from "expo-router";
 import {
   ChartPie,
   House,
@@ -9,9 +11,20 @@ import {
 } from "lucide-react-native";
 import { Pressable, StyleSheet } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
+  const { user, loading } = useAuthStore();
+
+  if (!user && !loading) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: "green" }}>
       <Tabs.Screen
@@ -78,7 +91,7 @@ export default function TabLayout() {
                 SheetManager.show("new-transaction-sheet", {});
               }}
             >
-              <Plus size={30}/>
+              <Plus size={30} />
             </Pressable>
           ),
         }}
