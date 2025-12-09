@@ -13,6 +13,7 @@
     "**/*.sql",
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
-    "drizzle/migrations.js"
+    "drizzle/migrations.js",
+    "metro.config.js"
   ]
 }
