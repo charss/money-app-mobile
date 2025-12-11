@@ -1,3 +1,4 @@
+import { DATABASE_NAME, db } from "@/db";
 import { useAuthStore, User } from "@/helper/store/useAuthStore";
 import { Stack, useRouter } from "expo-router";
 import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
@@ -16,11 +17,7 @@ import {
 import LoadingScreen from "@/components/LoadingScreen";
 import * as WebBrowser from "expo-web-browser";
 
-// --- Database Configuration ---
-export const DATABASE_NAME = "db.db";
-const expoDb = openDatabaseSync(DATABASE_NAME);
-// The drizzle instance is created outside the component lifecycle
-const db = drizzle(expoDb);
+
 
 WebBrowser.maybeCompleteAuthSession();
 
