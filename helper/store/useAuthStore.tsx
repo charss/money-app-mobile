@@ -1,13 +1,11 @@
-import { create } from "zustand";
-import { authorize } from "react-native-app-auth";
-import * as SecureStore from "expo-secure-store";
-import * as AuthSession from "expo-auth-session";
-import * as WebBrowser from "expo-web-browser";
 import { keycloakConfig } from "@/config/keycloak";
+import * as schema from "@/db/schema";
+// import { fetchUserData } from "@/services/online/SyncService";
+import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+import * as AuthSession from "expo-auth-session";
+import * as SecureStore from "expo-secure-store";
 import { jwtDecode } from "jwt-decode";
-import { RefreshControl } from "react-native";
-import { generatePKCE } from "../authUtil";
-import { accessSync } from "fs";
+import { create } from "zustand";
 
 export interface User {
   id: string;
@@ -27,26 +25,30 @@ export interface KeycloakIdToken {
 interface AuthState {
   user: User | null;
   loading: boolean;
-  login: () => Promise<void>;
-  logout: () => Promise<void>;
+  login: (db: ExpoSQLiteDatabase<typeof schema>) => Promise<void>;
+  logout: (db: ExpoSQLiteDatabase<typeof schema>) => Promise<void>;
   initializeAuth: () => Promise<void>;
   accessToken: string | null;
   refreshToken: string | null;
+  lastSyncAt: string | null;
 }
 
 const accessTokenKey = "accessToken";
 const refreshTokenKey = "refreshToken";
+const lastSyncKey = "lastSyncAt";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   loading: true,
   accessToken: null,
   refreshToken: null,
+  lastSyncAt: null,
 
   initializeAuth: async () => {
     set({ loading: true });
     const storedAccessToken = await SecureStore.getItemAsync(accessTokenKey);
     const storedRefreshToken = await SecureStore.getItemAsync(refreshTokenKey);
+    const storedLastSyncAt = await SecureStore.getItemAsync(lastSyncKey);
 
     if (storedAccessToken && storedRefreshToken) {
       const tokenPayload: KeycloakIdToken = jwtDecode(storedAccessToken);
@@ -64,7 +66,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     set({ loading: false });
   },
-  login: async () => {
+  login: async (db) => {
     const discovery = await AuthSession.fetchDiscoveryAsync(
       keycloakConfig.issuer
     );
@@ -109,17 +111,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         name: tokenPayload.name ?? tokenPayload.preferred_username ?? "",
       };
 
-      await SecureStore.setItemAsync(accessToken, accessToken!);
+      await SecureStore.setItemAsync(accessTokenKey, accessToken!);
       await SecureStore.setItemAsync(refreshTokenKey, refreshToken!);
+
+      // await fetchUserData(db);
+      let lastSyncAt = new Date().toISOString();
+      await SecureStore.setItemAsync(lastSyncKey, lastSyncAt);
 
       set({
         user: user,
         accessToken: accessToken,
         refreshToken: refreshToken,
+        lastSyncAt: lastSyncAt,
       });
     }
   },
-  logout: async () => {
+  logout: async (db) => {
     const { refreshToken } = get();
 
     if (!refreshToken) {
@@ -142,6 +149,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     await SecureStore.deleteItemAsync(accessTokenKey);
     await SecureStore.deleteItemAsync(refreshTokenKey);
-    set({ user: null, accessToken: null, refreshToken: null, loading: false });
+
+    // await db.delete(schema.accounts).execute();
+    // await db.delete(schema.categories).execute();
+    // await db.delete(schema.transactions).execute();
+    await SecureStore.deleteItemAsync(lastSyncKey);
+    set({
+      user: null,
+      accessToken: null,
+      refreshToken: null,
+      loading: false,
+      lastSyncAt: null,
+    });
   },
 }));

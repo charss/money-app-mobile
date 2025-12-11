@@ -1,6 +1,8 @@
 import * as schema from "@/db/schema";
+import { AccountSyncDto } from "@/types/sync/AccountSyncDto";
 import { eq } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+import { SyncManager } from "./online/SyncManagerClass";
 
 export const newAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -17,17 +19,34 @@ export const newAccount = async (
       })
       .returning();
 
-    await db
+    let categoryInsertRes = await db
       .insert(schema.categories)
       .values({
         name: newAccount.name,
         type: "transfer",
-        transfer_acc_id: "123",
+        transfer_acc_id: insertRes[0].id,
       })
+      .returning()
       .catch(async (err) => {
         await deleteAccount(db, insertRes[0].id);
         throw new Error("Error in creating account.");
       });
+
+    await SyncManager.enqueue("CREATE_ACCOUNT", {
+      id: insertRes[0].id,
+      name: newAccount.name,
+      type: "REGULAR",
+      goal: null,
+      balance: 0,
+      creditLimit: 0,
+      inTotalBalance: true,
+      description: null,
+      category: {
+        id: categoryInsertRes[0].id,
+        name: newAccount.name,
+        type: "transfer",
+      },
+    });
   } catch (err) {
     console.error(err);
   }
@@ -38,8 +57,39 @@ export const deleteAccount = async (
   id: string
 ) => {
   try {
+    await db
+      .delete(schema.categories)
+      .where(eq(schema.categories.transfer_acc_id, id));
     await db.delete(schema.accounts).where(eq(schema.accounts.id, id));
   } catch (err) {
     console.error(err);
+  }
+};
+
+export const bulkInsertAccounts = async (
+  db: ExpoSQLiteDatabase<typeof schema>,
+  accounts: AccountSyncDto[],
+  fromServer: boolean = false
+): Promise<void> => {
+  try {
+    await db
+      .insert(schema.accounts)
+      .values(
+        accounts.map((acc) => {
+          let mapped = {
+            id: acc.id,
+            name: acc.name,
+            balance: 0, // TODO
+            // is_fave_account: acc.isFaveAccount,
+            account_type: acc.type.toUpperCase(),
+            _localOnly: !fromServer,
+          };
+          return mapped;
+        })
+      )
+      .returning();
+  } catch (err) {
+    console.error("Bulk insert failed:", err);
+    throw err;
   }
 };

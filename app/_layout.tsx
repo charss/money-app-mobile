@@ -1,23 +1,21 @@
+import LoadingScreen from "@/components/LoadingScreen";
+import SyncListener from "@/components/SyncListener";
 import { DATABASE_NAME, db } from "@/db";
-import { useAuthStore, User } from "@/helper/store/useAuthStore";
-import { Stack, useRouter } from "expo-router";
-import { openDatabaseSync, SQLiteProvider } from "expo-sqlite";
-import { Suspense, useEffect, useState } from "react";
-import { ActivityIndicator, useColorScheme, View } from "react-native";
-import { useDateStore } from "@/helper/store/useDateStore";
-import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
-import { drizzle } from "drizzle-orm/expo-sqlite";
 import migrations from "@/drizzle/migrations";
-import { SheetProvider } from "react-native-actions-sheet";
+import { useAuthStore, User } from "@/helper/store/useAuthStore";
+import { useDateStore } from "@/helper/store/useDateStore";
 import {
   DarkTheme,
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
-import LoadingScreen from "@/components/LoadingScreen";
+import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { Stack } from "expo-router";
+import { SQLiteProvider } from "expo-sqlite";
 import * as WebBrowser from "expo-web-browser";
-
-
+import { Suspense, useEffect, useState } from "react";
+import { ActivityIndicator, useColorScheme, View } from "react-native";
+import { SheetProvider } from "react-native-actions-sheet";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -80,6 +78,7 @@ export default function RootLayout() {
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
           <SheetProvider>
+            {user ? <SyncListener /> : null}
             <Stack screenOptions={{ headerShown: false }}>
               {renderScreens(user)}
               <Stack.Screen name="[...unmatched]" redirect />

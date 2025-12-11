@@ -1,4 +1,5 @@
 import * as schema from "@/db/schema";
+import { CategorySyncDto } from "@/types/sync/CategorySyncDto";
 import { eq } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
@@ -24,5 +25,32 @@ export const deleteCategory = async (
     await db.delete(schema.categories).where(eq(schema.categories.id, id));
   } catch (err) {
     console.error(err);
+  }
+};
+
+export const bulkInsertCategories = async (
+  db: ExpoSQLiteDatabase<typeof schema>,
+  categories: CategorySyncDto[]
+): Promise<void> => {
+  try {
+    await db
+      .insert(schema.categories)
+      .values(
+        categories.map((category) => {
+          let mapped = {
+            id: category.id,
+            name: category.name,
+            type: category.type,
+            transfer_acc_id: category.transferAccountId,
+            created_at: category.createdAt,
+            updated_at: category.updatedAt,
+          };
+          return mapped;
+        })
+      )
+      .returning();
+  } catch (err) {
+    console.error("Bulk insert failed:", err);
+    throw err;
   }
 };

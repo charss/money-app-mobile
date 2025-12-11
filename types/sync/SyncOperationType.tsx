@@ -1,0 +1,1 @@
+export type SyncOperationType = "CREATE_ACCOUNT" | "DELETE_ACCOUNT" | "CREATE_CATEGORY";
