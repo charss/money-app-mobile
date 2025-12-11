@@ -12,6 +12,15 @@ import m0007 from './0007_whole_la_nuit.sql';
 import m0008 from './0008_volatile_captain_america.sql';
 import m0009 from './0009_acoustic_ultimo.sql';
 import m0010 from './0010_illegal_praxagora.sql';
+import m0011 from './0011_nosy_jasper_sitwell.sql';
+import m0012 from './0012_tired_mandarin.sql';
+import m0013 from './0013_hard_anita_blake.sql';
+import m0014 from './0014_stiff_sinister_six.sql';
+import m0015 from './0015_mysterious_betty_brant.sql';
+import m0016 from './0016_gigantic_rockslide.sql';
+import m0017 from './0017_yellow_taskmaster.sql';
+import m0018 from './0018_bright_ted_forrester.sql';
+import m0019 from './0019_lovely_the_twelve.sql';
 
   export default {
     journal,
@@ -26,7 +35,16 @@ m0006,
 m0007,
 m0008,
 m0009,
-m0010
+m0010,
+m0011,
+m0012,
+m0013,
+m0014,
+m0015,
+m0016,
+m0017,
+m0018,
+m0019
     }
   }
   

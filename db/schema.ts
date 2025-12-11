@@ -1,38 +1,60 @@
 import uuid from 'react-native-uuid';
 
 import { sql } from 'drizzle-orm';
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { AnySQLiteColumn, integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 
 export const accounts = sqliteTable("accounts", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
   name: text().notNull(),
   balance: integer({ mode: 'number' }).notNull().default(0.0),
-  is_fave_account: integer({ mode: 'boolean' }).notNull().default(false),
+  is_fave_account: integer({ mode: 'boolean' }),
   account_type: text().notNull(),
-  created_at: text().notNull().default(sql`(current_timestamp)`),
-  updated_at: text().notNull().default(sql`(current_timestamp)`),
+
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
 });
 
 export const categories = sqliteTable("categories", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+
   name: text().notNull(),
   type: text().notNull(),
   transfer_acc_id: text().references(() => accounts.id, { onDelete: 'restrict' }),
   friendship_id: integer(), // TODO: add reference of friends
   latest_account: text().references(() => accounts.id, { onDelete: 'restrict' }),
-  created_at: text().notNull().default(sql`(current_timestamp)`),
-  updated_at: text().notNull().default(sql`(current_timestamp)`),
+
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
 })
 
 export const transactions = sqliteTable("transactions", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
-  amount: integer({ mode: 'number' }).notNull(),
   transaction_date: text().notNull().default(sql`(current_timestamp)`),
   account_id: text().notNull().references(() => accounts.id),
   category_id: text().notNull().references(() => categories.id),
-  created_at: text().notNull().default(sql`(current_timestamp)`),
-  updated_at: text().notNull().default(sql`(current_timestamp)`),
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
 })
+
+export const budgets = sqliteTable("budgets", {
+  id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+  amount: integer({ mode: 'number' }).notNull(),
+  month: integer().notNull(),
+  year: integer().notNull(),
+  category_id: text().notNull().references(() => categories.id),
+  prev_budget_id: text().references((): AnySQLiteColumn => budgets.id),
+  isActive: integer({ mode: 'boolean' }),
+
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
+}, (t) => [
+  // unique().on(t.month, t.year, t.isActive),
+  unique('uniqueActivePerMonth').on(t.category_id, t.month, t.year, t.isActive)
+])
 
 export type Accounts = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
@@ -42,3 +64,6 @@ export type NewCategory = typeof categories.$inferInsert
 
 export type Transactions = typeof transactions.$inferSelect;
 export type NewTransaction = typeof transactions.$inferInsert
+
+export type Budgets = typeof budgets.$inferSelect;
+export type NewBudget = typeof budgets.$inferInsert

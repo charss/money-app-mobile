@@ -1,0 +1,1 @@
+ALTER TABLE `budgets` ADD `prev_budget_id` text REFERENCES budgets(id);

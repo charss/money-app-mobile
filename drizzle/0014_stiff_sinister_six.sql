@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `uniqueActivePerMonth` ON `budgets` (`month`,`year`,`isActive`);
