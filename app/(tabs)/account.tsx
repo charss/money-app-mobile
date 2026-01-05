@@ -2,7 +2,13 @@ import * as schema from "@/db/schema";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { SheetManager } from "react-native-actions-sheet";
 
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
@@ -52,6 +58,7 @@ export default function AccountScreen() {
       <ScrollView style={styles.container}>
         {renderAccounts("regular")}
         {renderAccounts("savings")}
+        {renderAccounts("debt")}
         {/* <Button
           title="Add Account"
           onPress={async () => {
