@@ -11,7 +11,6 @@ import {
 } from "lucide-react-native";
 import { Pressable, StyleSheet } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {

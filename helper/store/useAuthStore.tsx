@@ -1,5 +1,8 @@
+import { refreshToken } from "@/api/apiClient";
 import { keycloakConfig } from "@/config/keycloak";
 import * as schema from "@/db/schema";
+import { SyncManager } from "@/services/online/SyncManagerClass";
+import { fromUnixTime, isBefore } from "date-fns";
 // import { fetchUserData } from "@/services/online/SyncService";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import * as AuthSession from "expo-auth-session";
@@ -37,6 +40,19 @@ const accessTokenKey = "accessToken";
 const refreshTokenKey = "refreshToken";
 const lastSyncKey = "lastSyncAt";
 
+const isTokenExpired = (token: string) => {
+  console.log("CHECKING EXPIRED")
+  const payload: any = jwtDecode(token);
+  const exp = payload.exp;
+  if (!exp) return true;
+
+  const expiryDate = fromUnixTime(exp);
+  const now = new Date();
+
+  console.log({ expiryDate, now });
+  return isBefore(expiryDate, now);
+};
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   loading: true,
@@ -50,20 +66,40 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const storedRefreshToken = await SecureStore.getItemAsync(refreshTokenKey);
     const storedLastSyncAt = await SecureStore.getItemAsync(lastSyncKey);
 
-    if (storedAccessToken && storedRefreshToken) {
-      const tokenPayload: KeycloakIdToken = jwtDecode(storedAccessToken);
-      const user: User = {
-        id: tokenPayload.sub,
-        email: tokenPayload.email ?? "",
-        name: tokenPayload.name ?? tokenPayload.preferred_username ?? "",
-      };
-
-      set({
-        user,
-        accessToken: storedAccessToken,
-        refreshToken: storedRefreshToken,
-      });
+    if (!storedAccessToken || !storedRefreshToken) {
+      set({ loading: false, user: null });
+      return;
     }
+
+    const tokenPayload: KeycloakIdToken = jwtDecode(storedAccessToken);
+    const user: User = {
+      id: tokenPayload.sub,
+      email: tokenPayload.email ?? "",
+      name: tokenPayload.name ?? tokenPayload.preferred_username ?? "",
+    };
+
+    set({
+      user,
+      accessToken: storedAccessToken,
+      refreshToken: storedRefreshToken,
+    });
+
+    const expired = isTokenExpired(storedAccessToken);
+
+    if (expired) {
+      if (await SyncManager.isOnline()) {
+        try {
+          await refreshToken();
+        } catch {
+          await SecureStore.deleteItemAsync(accessTokenKey);
+          await SecureStore.deleteItemAsync(refreshTokenKey);
+          set({ user: null, accessToken: null, refreshToken: null });
+        }
+      } else {
+        console.info("Offline + expired token -> allowing cached access");
+      }
+    }
+
     set({ loading: false });
   },
   login: async (db) => {

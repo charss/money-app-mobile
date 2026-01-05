@@ -1,13 +1,18 @@
 import * as SecureStore from "expo-secure-store";
 
-import NetInfo from "@react-native-community/netinfo";
 import { SIMULATE_OFFLINE } from "@/components/SyncListener";
+import { keycloakConfig } from "@/config/keycloak";
+import { useAuthStore } from "@/helper/store/useAuthStore";
+import NetInfo from "@react-native-community/netinfo";
+import axios from "axios";
 
 export type ApiResponse<T> =
   | { ok: true; data: T }
   | { ok: false; status?: number; error: string };
 
 const BASE_URL: string = "http://localhost:8081";
+let isRefreshing = false;
+let refreshPromise: Promise<void> | null = null;
 
 function timeoutFetch(input: RequestInfo, init: RequestInit = {}, ms = 7000) {
   return new Promise<Response>((resolve, reject) => {
@@ -46,27 +51,107 @@ export async function canReachServer(): Promise<boolean> {
   }
 }
 
+export async function refreshToken(): Promise<void> {
+  console.info("ACCESS TOKEN EXPIRED. REFRESHING TOKEN");
+
+  if (isRefreshing && refreshPromise) {
+    return refreshPromise;
+  }
+
+  isRefreshing = true;
+
+  refreshPromise = (async () => {
+    const refreshToken = await SecureStore.getItemAsync("refreshToken");
+    if (!refreshToken) {
+      throw new Error("No refresh token");
+    }
+
+    const params = new URLSearchParams();
+    params.append("grant_type", "refresh_token");
+    params.append("client_id", keycloakConfig.clientId);
+    params.append("refresh_token", refreshToken);
+
+    try {
+      const res = await axios.post(
+        keycloakConfig.serviceConfiguration.tokenEndpoint,
+        params.toString(),
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          validateStatus: () => true,
+        }
+      );
+
+      const { access_token, refresh_token, expires_in, refresh_expires_in } =
+        res.data;
+
+      // Store the new tokens
+      await SecureStore.setItemAsync("accessToken", access_token);
+      await SecureStore.setItemAsync("refreshToken", refresh_token);
+    } catch (error: any) {
+      if (error.response?.data) {
+        const { error: err, error_description } = error.response.data;
+        throw new Error(`Refresh token failed: ${err} - ${error_description}`);
+      } else {
+        throw new Error(`Network or Axios error: ${error.message}`);
+      }
+    }
+  })();
+
+  try {
+    await refreshPromise;
+  } finally {
+    isRefreshing = false;
+    refreshPromise = null;
+  }
+}
+
+async function handleSessionExpired() {
+  await SecureStore.deleteItemAsync("accessToken");
+  await SecureStore.deleteItemAsync("refreshToken");
+  useAuthStore.setState({ user: null });
+}
+
 export async function api<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<ApiResponse<T>> {
   try {
-    const token: string | null = await SecureStore.getItemAsync("accessToken");
-    const res = await timeoutFetch(
-      `${BASE_URL}${path}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          ...(init.headers || {}),
-          Authorization: `Bearer ${token}`,
+    const makeRequest = async () => {
+      const token: string | null = await SecureStore.getItemAsync(
+        "accessToken"
+      );
+
+      return await timeoutFetch(
+        `${BASE_URL}${path}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            ...(init.headers || {}),
+            Authorization: `Bearer ${token}`,
+          },
+          ...init,
         },
-        ...init,
-      },
-      10000
-    );
+        10000
+      );
+    };
+
+    let res = await makeRequest();
+
+    if (res.status === 401) {
+      try {
+        await refreshToken();
+        res = await makeRequest();
+      } catch {
+        await handleSessionExpired();
+        return { ok: false, status: 401, error: "Session expired" };
+      }
+    }
 
     const text = await res.text();
     const data = text ? JSON.parse(text) : null;
+
     if (res.ok) {
       return { ok: true, data: data as T };
     } else {

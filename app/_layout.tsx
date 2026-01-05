@@ -33,7 +33,11 @@ export default function RootLayout() {
 
   // Initialize auth and set ready state
   useEffect(() => {
-    initializeAuth().finally(() => setReady(true));
+    const init = async () => {
+      await initializeAuth();
+      setReady(true);
+    };
+    init();
   }, []);
 
   // Reset date store on mount
