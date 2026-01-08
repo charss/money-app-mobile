@@ -5,6 +5,7 @@ import { keycloakConfig } from "@/config/keycloak";
 import { useAuthStore } from "@/helper/store/useAuthStore";
 import NetInfo from "@react-native-community/netinfo";
 import axios from "axios";
+import { ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY } from "@/constants/storageKeys";
 
 export type ApiResponse<T> =
   | { ok: true; data: T }
@@ -23,6 +24,7 @@ function timeoutFetch(input: RequestInfo, init: RequestInit = {}, ms = 7000) {
         resolve(res);
       })
       .catch((err) => {
+        // TODO: Handle error when app is unreachable
         clearTimeout(id);
         reject(err);
       });
@@ -87,8 +89,8 @@ export async function refreshToken(): Promise<void> {
         res.data;
 
       // Store the new tokens
-      await SecureStore.setItemAsync("accessToken", access_token);
-      await SecureStore.setItemAsync("refreshToken", refresh_token);
+      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, access_token);
+      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refresh_token);
     } catch (error: any) {
       if (error.response?.data) {
         const { error: err, error_description } = error.response.data;
@@ -108,8 +110,8 @@ export async function refreshToken(): Promise<void> {
 }
 
 async function handleSessionExpired() {
-  await SecureStore.deleteItemAsync("accessToken");
-  await SecureStore.deleteItemAsync("refreshToken");
+  await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+  await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
   useAuthStore.setState({ user: null });
 }
 
@@ -120,7 +122,7 @@ export async function api<T>(
   try {
     const makeRequest = async () => {
       const token: string | null = await SecureStore.getItemAsync(
-        "accessToken"
+        ACCESS_TOKEN_KEY
       );
 
       return await timeoutFetch(

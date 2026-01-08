@@ -1,5 +1,6 @@
 import { refreshToken } from "@/api/apiClient";
 import { keycloakConfig } from "@/config/keycloak";
+import { ACCESS_TOKEN_KEY, LAST_SYNC_KEY, REFRESH_TOKEN_KEY } from "@/constants/storageKeys";
 import * as schema from "@/db/schema";
 import { SyncManager } from "@/services/online/SyncManagerClass";
 import { fromUnixTime, isBefore } from "date-fns";
@@ -36,10 +37,6 @@ interface AuthState {
   lastSyncAt: string | null;
 }
 
-const accessTokenKey = "accessToken";
-const refreshTokenKey = "refreshToken";
-const lastSyncKey = "lastSyncAt";
-
 const isTokenExpired = (token: string) => {
   console.log("CHECKING EXPIRED")
   const payload: any = jwtDecode(token);
@@ -62,9 +59,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   initializeAuth: async () => {
     set({ loading: true });
-    const storedAccessToken = await SecureStore.getItemAsync(accessTokenKey);
-    const storedRefreshToken = await SecureStore.getItemAsync(refreshTokenKey);
-    const storedLastSyncAt = await SecureStore.getItemAsync(lastSyncKey);
+    const storedAccessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+    const storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    const storedLastSyncAt = await SecureStore.getItemAsync(LAST_SYNC_KEY);
 
     if (!storedAccessToken || !storedRefreshToken) {
       set({ loading: false, user: null });
@@ -91,8 +88,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         try {
           await refreshToken();
         } catch {
-          await SecureStore.deleteItemAsync(accessTokenKey);
-          await SecureStore.deleteItemAsync(refreshTokenKey);
+          await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+          await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
           set({ user: null, accessToken: null, refreshToken: null });
         }
       } else {
@@ -147,12 +144,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         name: tokenPayload.name ?? tokenPayload.preferred_username ?? "",
       };
 
-      await SecureStore.setItemAsync(accessTokenKey, accessToken!);
-      await SecureStore.setItemAsync(refreshTokenKey, refreshToken!);
+      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken!);
+      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken!);
 
       // await fetchUserData(db);
       let lastSyncAt = new Date().toISOString();
-      await SecureStore.setItemAsync(lastSyncKey, lastSyncAt);
+      await SecureStore.setItemAsync(LAST_SYNC_KEY, lastSyncAt);
 
       set({
         user: user,
@@ -183,13 +180,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         "Server-side token revocation failed (might be network issue or token already invalid). Proceeding with local logout."
       );
     }
-    await SecureStore.deleteItemAsync(accessTokenKey);
-    await SecureStore.deleteItemAsync(refreshTokenKey);
+    await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+    await SecureStore.deleteItemAsync(LAST_SYNC_KEY);
 
     // await db.delete(schema.accounts).execute();
     // await db.delete(schema.categories).execute();
     // await db.delete(schema.transactions).execute();
-    await SecureStore.deleteItemAsync(lastSyncKey);
     set({
       user: null,
       accessToken: null,
