@@ -21,6 +21,8 @@ import m0016 from './0016_gigantic_rockslide.sql';
 import m0017 from './0017_yellow_taskmaster.sql';
 import m0018 from './0018_bright_ted_forrester.sql';
 import m0019 from './0019_lovely_the_twelve.sql';
+import m0020 from './0020_overrated_wendell_rand.sql';
+import m0021 from './0021_blushing_scrambler.sql';
 
   export default {
     journal,
@@ -44,7 +46,9 @@ m0015,
 m0016,
 m0017,
 m0018,
-m0019
+m0019,
+m0020,
+m0021
     }
   }
   

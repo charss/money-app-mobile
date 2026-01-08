@@ -141,6 +141,20 @@
       "when": 1765360464696,
       "tag": "0019_lovely_the_twelve",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1767591341732,
+      "tag": "0020_overrated_wendell_rand",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1767866104657,
+      "tag": "0021_blushing_scrambler",
+      "breakpoints": true
     }
   ]
 }

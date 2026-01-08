@@ -34,6 +34,7 @@ export const transactions = sqliteTable("transactions", {
   transaction_date: text().notNull().default(sql`(current_timestamp)`),
   account_id: text().notNull().references(() => accounts.id),
   category_id: text().notNull().references(() => categories.id),
+  amount: integer({ mode: 'number' }).notNull(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
   _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
@@ -56,6 +57,18 @@ export const budgets = sqliteTable("budgets", {
   unique('uniqueActivePerMonth').on(t.category_id, t.month, t.year, t.isActive)
 ])
 
+export const friendships = sqliteTable("friendships", {
+  id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+  friend_id: text().notNull(),
+  friend_first_name: text().notNull(),
+  friend_last_name: text().notNull(),
+  friend_middle_name: text().notNull(),
+
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
+})
+
 export type Accounts = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
 
@@ -67,3 +80,5 @@ export type NewTransaction = typeof transactions.$inferInsert
 
 export type Budgets = typeof budgets.$inferSelect;
 export type NewBudget = typeof budgets.$inferInsert
+
+export type Frindships = typeof friendships.$inferInsert;
