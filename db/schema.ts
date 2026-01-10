@@ -10,6 +10,7 @@ export const accounts = sqliteTable("accounts", {
   is_fave_account: integer({ mode: 'boolean' }),
   account_type: text().notNull(),
 
+  base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
   _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
@@ -24,6 +25,7 @@ export const categories = sqliteTable("categories", {
   friendship_id: integer(), // TODO: add reference of friends
   latest_account: text().references(() => accounts.id, { onDelete: 'restrict' }),
 
+  base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
   _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
@@ -35,6 +37,8 @@ export const transactions = sqliteTable("transactions", {
   account_id: text().notNull().references(() => accounts.id),
   category_id: text().notNull().references(() => categories.id),
   amount: integer({ mode: 'number' }).notNull(),
+
+  base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
   _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
@@ -68,6 +72,24 @@ export const friendships = sqliteTable("friendships", {
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
   _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
 })
+
+export const operations = sqliteTable('operations', {
+  id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+  entity_type: text('entity_type').notNull(),
+  entity_id: text('entity_id').notNull(),
+  op_type: text('op_type').notNull(),
+  payload: text('payload').notNull(),      // JSON stored as TEXT
+  base_revision: integer('base_revision').notNull(),
+  status: text('status').notNull(),
+  retry_count: integer('retry_count').default(0),
+  _created_at: integer('_created_at').notNull(),
+});
+
+export const syncMeta = sqliteTable('sync_meta', {
+  key: text('key').primaryKey(),     // unique key name
+  value: text('value').notNull(),    // store as string; you can parse integers as needed
+});
+
 
 export type Accounts = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
