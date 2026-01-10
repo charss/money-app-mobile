@@ -3,6 +3,7 @@ import { AccountSyncDto } from "@/types/sync/AccountSyncDto";
 import { eq } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { SyncManager } from "./online/SyncManagerClass";
+import { db } from "@/db";
 
 export const newAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -93,3 +94,54 @@ export const bulkInsertAccounts = async (
     throw err;
   }
 };
+
+export const syncAccounts = async (
+  delta: {
+    created?: any[];
+    updated?: any[];
+    deleted?: any[];
+  }
+) => {
+  if (!delta) return;
+
+  if (delta.created) {
+    for (const acc of delta.created) {
+      console.log(acc)
+      await db.insert(schema.accounts).values(
+        {
+          id: acc.id,
+          name: acc.name,
+          balance: acc.balance,
+          is_fave_account: acc.isFaveAccount,
+          account_type: acc.accountType,
+          _created_at: acc.createdAt,
+          _updated_at: acc.updatedAt
+        }
+      );
+    }
+  }
+  if (delta.updated) {
+    for (const acc of delta.updated) {
+      // TODO: ADD UPDATE HERE
+    }
+  }
+  if (delta.deleted) {
+    for (const acc of delta.deleted) {
+      // TODO: ADD DELETE HERE
+    }
+  }
+};
+
+// export async function syncAccounts(delta: {
+//   created?: any[];
+//   updated?: any[];
+//   deleted?: any[];
+// }) {
+//   if (!delta) return;
+
+//   if (delta.created) {
+//     for (const acc of delta.created) {
+//       await db
+//     }
+//   }
+// }

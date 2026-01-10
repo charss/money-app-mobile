@@ -7,9 +7,19 @@ import { SheetManager } from "react-native-actions-sheet";
 
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
 const KEY_COLOR = "#f3f3f3";
-export default function NumberPad({ actionDone }: { actionDone: Function }) {
+export default function NumberPad({
+  actionDone,
+  inputTitle,
+  defaultInput = 0, 
+  withComments = true,
+}: {
+  actionDone: Function;
+  inputTitle: string;
+  defaultInput?: number;
+  withComments?: boolean;
+}) {
   const category = useTransactionStore((state) => state.category);
-  const [amount, setAmount] = useState("0");
+  const [amount, setAmount] = useState(defaultInput.toString());
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
   const [operator, setOperator] = useState("");
@@ -20,6 +30,7 @@ export default function NumberPad({ actionDone }: { actionDone: Function }) {
   const handleDone = () => {
     actionDone(parseFloat(amount));
     SheetManager.hide("new-transaction-sheet");
+    SheetManager.hide("budget-sheet");
   };
 
   const handleDoEquation = (): string => {
@@ -195,14 +206,14 @@ export default function NumberPad({ actionDone }: { actionDone: Function }) {
   return (
     <View style={styles.container}>
       <View style={styles.amountArea}>
-        <Text>{toTitleCase(category?.type!)}</Text>
+        {/* <Text>{toTitleCase(category?.type!)}</Text> */}
+        <Text>{toTitleCase(inputTitle)}</Text>
         <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
           {amount}
         </Text>
-        <TextInput
-          style={styles.commentText}
-          placeholder="Add Comment..."
-        ></TextInput>
+        {withComments && (
+          <TextInput style={styles.commentText} placeholder="Add Comment..." />
+        )}
       </View>
       <View style={styles.numpadArea}>
         <View style={styles.column}>

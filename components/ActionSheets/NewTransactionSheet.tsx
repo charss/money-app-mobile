@@ -37,7 +37,7 @@ export default function NewTransactionSheet() {
     >
       <View style={styles.container}>
         <TopArea />
-        <NumberPad actionDone={handleAddTransaction} />
+        <NumberPad actionDone={handleAddTransaction} inputTitle={category?.type!} />
       </View>
     </ActionSheet>
   );

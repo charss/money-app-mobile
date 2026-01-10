@@ -1,14 +1,13 @@
+import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { deleteTransaction } from "@/services/TransactionServices";
 import { ReceiptText, SquarePen, Trash2 } from "lucide-react-native";
-import { Pressable, Text, View, StyleSheet, TextInput } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import ActionSheet, {
   SheetManager,
   SheetProps,
 } from "react-native-actions-sheet";
-import NumberPad from "../NumberPad";
 import TopArea from "../NewTransaction/TopArea";
-import { toTitleCase } from "@/helper/textUtil";
 
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">

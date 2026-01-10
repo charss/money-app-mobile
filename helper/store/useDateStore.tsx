@@ -47,14 +47,15 @@ export const useDateStore = create<DateState>()(
       },
       setDefaultState: (newDefaultState) =>
         set({ defaultState: newDefaultState }),
-      reset: () =>
+      reset: () => {
         set({
           dateRange: get().defaultState.dateRange,
           datePeriod: get().defaultState.datePeriod,
           startDate: get().defaultState.startDate,
           endDate: get().defaultState.endDate,
           isPresent: true,
-        }),
+        });
+      },
     }),
     {
       name: "date-store",

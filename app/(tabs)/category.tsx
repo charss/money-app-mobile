@@ -4,15 +4,9 @@ import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
+import { and, between, eq, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { SheetManager } from "react-native-actions-sheet";
 
@@ -29,16 +23,30 @@ export default function CategoryScreen() {
 
   if (startDate && endDate) {
     whereConditions.push(
-      gte(
+      between(
         sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate
-      ),
-      lte(
-        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        startDate,
         endDate
       )
     );
   }
+
+  // const query = db
+  //   .select({
+  //     id: categories.id,
+  //     name: categories.name,
+  //     type: categories.type,
+  //     latestAccountId: categories.latest_account,
+  //     latestAccount: accounts.name,
+  //     latestAccountBalance: accounts.balance,
+  //     transferAccId: categories.transfer_acc_id,
+  //     total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
+  //   })
+  //   .from(categories)
+  //   .leftJoin(accounts, eq(categories.latest_account, accounts.id))
+  //   .leftJoin(transactions, and(...whereConditions))
+  //   .where(ne(categories.type, "transfer"))
+  //   .groupBy(categories.id);
 
   const query = db
     .select({
@@ -57,7 +65,7 @@ export default function CategoryScreen() {
     .where(ne(categories.type, "transfer"))
     .groupBy(categories.id);
 
-  const { data } = useLiveQuery(query, [startDate, endDate]);
+  const { data } = useLiveQuery(query);
 
   const renderCategories = (type: string) => {
     const toRender = data.filter((category) => category.type === type);
@@ -86,8 +94,9 @@ export default function CategoryScreen() {
             ]}
             key={item.id}
           >
+            <View style={styles.progressBar} />
             <Text style={styles.categoryName}>{item.name}</Text>
-            <Text>{item.total}</Text>
+            <Text style={styles.total}>{item.total}</Text>
           </Pressable>
         ))}
       </View>
@@ -110,8 +119,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    padding: 10,
     gap: 15,
+    height: "80%",
+    padding: 10,
+    marginBottom: 20,
   },
   card: {
     flexDirection: "row",
@@ -122,17 +133,27 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     margin: 2,
     paddingVertical: 10,
-    paddingHorizontal: 20,
     borderRadius: 5,
     backgroundColor: "#FFF",
+    overflow: "hidden",
   },
   category: {
     marginBottom: 10,
   },
   categoryName: {
     fontSize: 18,
+    marginLeft: 15,
   },
+  total: { marginRight: 15 },
   typeTitle: {
     marginBottom: 5,
+  },
+  progressBar: {
+    position: "absolute",
+    paddingVertical: 30,
+    display: "flex",
+    height: "100%",
+    width: "50%",
+    backgroundColor: "#aed6ae",
   },
 });

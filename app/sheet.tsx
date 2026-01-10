@@ -1,11 +1,12 @@
-import { registerSheet, SheetDefinition } from "react-native-actions-sheet";
+import AccountMenuSheet from "@/components/ActionSheets/AccountMenuSheet";
+import AccountsDrawerSheet from "@/components/ActionSheets/AccountsDrawerSheet";
+import BudgetSheet from "@/components/ActionSheets/BudgetSheet";
+import CategoriesDrawerSheet from "@/components/ActionSheets/CategoriesDrawerSheet";
+import DatePeriodMenuSheet from "@/components/ActionSheets/DatePeriodMenuSheet";
 import ExampleSheet from "@/components/ActionSheets/ExampleSheet";
 import NewTransactionSheet from "@/components/ActionSheets/NewTransactionSheet";
-import CategoriesDrawerSheet from "@/components/ActionSheets/CategoriesDrawerSheet";
-import AccountsDrawerSheet from "@/components/ActionSheets/AccountsDrawerSheet";
-import AccountMenuSheet from "@/components/ActionSheets/AccountMenuSheet";
-import DatePeriodMenuSheet from "@/components/ActionSheets/DatePeriodMenuSheet";
 import TransactionMenuSheet from "@/components/ActionSheets/TransactionMenuSheet";
+import { registerSheet, SheetDefinition } from "react-native-actions-sheet";
 
 registerSheet("example-sheet", ExampleSheet);
 registerSheet("new-transaction-sheet", NewTransactionSheet);
@@ -14,6 +15,7 @@ registerSheet("accounts-drawer-sheet", AccountsDrawerSheet);
 registerSheet("account-menu-sheet", AccountMenuSheet);
 registerSheet("date-period-menu-sheet", DatePeriodMenuSheet);
 registerSheet("transaction-menu-sheet", TransactionMenuSheet);
+registerSheet("budget-sheet", BudgetSheet);
 
 // We extend some of the types here to give us great intellisense
 // across the app for all registered sheets.
@@ -32,6 +34,14 @@ declare module "react-native-actions-sheet" {
         accountId: string;
         categoryId: string;
         amount: number;
+      };
+    }>;
+    "budget-sheet": SheetDefinition<{
+      payload: {
+        categoryId: string;
+        name: string;
+        budgetAmount: number;
+        budgetId: string | null;
       };
     }>;
   }

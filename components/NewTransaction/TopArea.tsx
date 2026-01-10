@@ -13,7 +13,6 @@ export default function TopArea({ isMenu = false }) {
           if (isMenu) {
             SheetManager.hide("transaction-menu-sheet");
             setTimeout(() => {
-
               SheetManager.show("new-transaction-sheet");
               setTimeout(() => {
                 SheetManager.show("accounts-drawer-sheet");
@@ -27,7 +26,9 @@ export default function TopArea({ isMenu = false }) {
       >
         <View style={styles.pillGroup}>
           <CreditCard strokeWidth={1.5} />
-          <Text style={styles.pillText}>{account?.name || "-"}</Text>
+          <Text style={styles.pillText} numberOfLines={1}>
+            {account?.name || "-"}
+          </Text>
         </View>
         <ChevronDown strokeWidth={1.5} />
       </Pressable>
@@ -50,7 +51,9 @@ export default function TopArea({ isMenu = false }) {
       >
         <View style={styles.pillGroup}>
           <Utensils strokeWidth={1.5} />
-          <Text style={styles.pillText}>{category?.name || "-"}</Text>
+          <Text style={styles.pillText} numberOfLines={1}>
+            {category?.name || "-"}
+          </Text>
         </View>
         <ChevronDown strokeWidth={1.5} />
       </Pressable>
@@ -72,13 +75,15 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   topAreaPill: {
+    flex: 1,
     width: "45%",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingVertical: 15,
-    paddingHorizontal: 20,
+    paddingHorizontal: 10,
     borderRadius: 50,
+    gap: 10,
   },
   leftSide: {
     backgroundColor: "#5489de",
@@ -87,12 +92,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#dea059",
   },
   pillGroup: {
+    flex: 1,
+    width: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
   },
   pillText: {
     fontSize: 17,
+    width: "85%",
     fontWeight: "500",
     color: "#121212",
   },

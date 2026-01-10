@@ -1,9 +1,12 @@
 import { format, formatInTimeZone } from "date-fns-tz";
 
+const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 export const formatDateRange = (toFormat: Date, type: string): string => {
   let format = "yyyy-MM-dd ";
   format += type === "start" ? "00:00" : "23:59";
-  return formatInTimeZone(toFormat, "UTC", format);
+  let localFormatted = formatInTimeZone(toFormat, deviceTimeZone, format);
+  return localFormatted
 };
 
 export const formatDateBar = (toFormat: Date): string => {
