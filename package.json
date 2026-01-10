@@ -26,7 +26,6 @@
     "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.44.2",
     "drizzle-seed": "^0.3.1",
-    "eas-cli": "^16.28.0",
     "expo": "^54.0.0",
     "expo-auth-session": "~7.0.10",
     "expo-blur": "~15.0.8",
