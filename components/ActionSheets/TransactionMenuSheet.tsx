@@ -18,7 +18,6 @@ export default function TransactionMenuSheet(
   return (
     <ActionSheet
       containerStyle={{
-        height: "50%",
         borderTopLeftRadius: 40,
         borderTopRightRadius: 40,
         padding: 10,
@@ -43,6 +42,8 @@ export default function TransactionMenuSheet(
         <TextInput style={styles.commentText} placeholder="Add Comment..." />
       </Pressable>
 
+      <View style={styles.separator} />
+
       <View style={styles.container}>
         <Pressable style={styles.iconButton}>
           <SquarePen />
@@ -65,7 +66,7 @@ export default function TransactionMenuSheet(
           <Trash2 />
           <Text>Delete</Text>
         </Pressable>
-        <Pressable
+        {/* <Pressable
           style={styles.iconButton}
           onPress={() => {
             SheetManager.hide("transaction-menu-sheet");
@@ -73,7 +74,7 @@ export default function TransactionMenuSheet(
         >
           <ReceiptText />
           <Text>Transactions</Text>
-        </Pressable>
+        </Pressable> */}
       </View>
     </ActionSheet>
   );
@@ -103,5 +104,12 @@ const styles = StyleSheet.create({
     width: "auto",
     alignItems: "center",
     padding: 10,
+  },
+  separator: {
+    height: 1.5, // thin horizontal line
+    backgroundColor: "#aaaaaaff", // light gray color
+    marginVertical: 10, // space above and below
+    width: "92%", // full width of parent
+    margin: "auto"
   },
 });

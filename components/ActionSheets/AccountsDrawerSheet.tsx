@@ -28,6 +28,8 @@ export default function AccountsDrawerSheet() {
     <ActionSheet
       containerStyle={{
         height: "60%",
+        padding: 10,
+        paddingVertical: 20,
       }}
       gestureEnabled={true}
       indicatorStyle={{
@@ -38,6 +40,10 @@ export default function AccountsDrawerSheet() {
       <View style={styles.container}>
         <FlatList
           data={toRender}
+          numColumns={2}
+          columnWrapperStyle={{ gap: 8 }}
+          contentContainerStyle={{ gap: 12 }}
+          style={{ flex: 1, width: "100%" }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <Pressable
@@ -53,7 +59,7 @@ export default function AccountsDrawerSheet() {
               ]}
             >
               <Text style={styles.accountName}>{item.name}</Text>
-              <Text>*BALANCE HERE*</Text>
+              {/* <Text>*BALANCE HERE*</Text> */}
             </Pressable>
           )}
         />
@@ -69,10 +75,14 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   accountCard: {
+    flex: 1,
+    padding: 8,
+    paddingHorizontal: 12,
     flexDirection: "row",
     alignContent: "center",
     alignItems: "center",
     borderWidth: 1,
+    borderRadius: 10,
     justifyContent: "space-between",
   },
   accountName: {

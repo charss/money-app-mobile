@@ -8,10 +8,13 @@ import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
 import { format } from "date-fns-tz";
 import { SheetManager } from "react-native-actions-sheet";
-import { CURRENCY } from "@/constants/General";
+import { CATEGORY_TYPES, CURRENCY } from "@/constants/General";
+import useTransactionStore from "@/helper/store/useTransactionStore";
 
 export default function TransactionScreen() {
   const db = useDatabase();
+  const setAccount = useTransactionStore((state) => state.setAccount);
+  const setCategory = useTransactionStore((state) => state.setCategory);
   const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
@@ -67,9 +70,9 @@ export default function TransactionScreen() {
   const bgColorStyle = (transactionType: string) => {
     let color = "#6B7280";
 
-    if (transactionType === "expense") {
+    if (transactionType === CATEGORY_TYPES.EXPENSE) {
       color = "#DD4B2B";
-    } else if (transactionType === "income") {
+    } else if (transactionType === CATEGORY_TYPES.INCOME) {
       color = "#14B745";
     }
     return { color };
@@ -97,6 +100,18 @@ export default function TransactionScreen() {
                 style={styles.card}
                 key={item.id}
                 onPress={() => {
+                  setAccount({
+                    id: item.accountId!,
+                    name: item.accountName!,
+                    balance: 0
+                  });
+                  setCategory({
+                    id: item.categoryId,
+                    name: item.categoryName!,
+                    type: item.type!,
+                  })
+                  
+
                   SheetManager.show("transaction-menu-sheet", {
                     payload: {
                       id: item.id,

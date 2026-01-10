@@ -1,4 +1,5 @@
 import DateBar from "@/components/DateBar";
+import { CATEGORY_TYPES } from "@/constants/General";
 import { accounts, categories, transactions } from "@/db/schema";
 import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
@@ -30,23 +31,6 @@ export default function CategoryScreen() {
       )
     );
   }
-
-  // const query = db
-  //   .select({
-  //     id: categories.id,
-  //     name: categories.name,
-  //     type: categories.type,
-  //     latestAccountId: categories.latest_account,
-  //     latestAccount: accounts.name,
-  //     latestAccountBalance: accounts.balance,
-  //     transferAccId: categories.transfer_acc_id,
-  //     total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
-  //   })
-  //   .from(categories)
-  //   .leftJoin(accounts, eq(categories.latest_account, accounts.id))
-  //   .leftJoin(transactions, and(...whereConditions))
-  //   .where(ne(categories.type, "transfer"))
-  //   .groupBy(categories.id);
 
   const query = db
     .select({
@@ -94,7 +78,7 @@ export default function CategoryScreen() {
             ]}
             key={item.id}
           >
-            <View style={styles.progressBar} />
+            {/* <View style={styles.progressBar} /> */}
             <Text style={styles.categoryName}>{item.name}</Text>
             <Text style={styles.total}>{item.total}</Text>
           </Pressable>
@@ -107,8 +91,8 @@ export default function CategoryScreen() {
     <View style={styles.parent}>
       <DateBar />
       <ScrollView style={styles.container}>
-        {renderCategories("expense")}
-        {renderCategories("income")}
+        {renderCategories(CATEGORY_TYPES.EXPENSE)}
+        {renderCategories(CATEGORY_TYPES.INCOME)}
       </ScrollView>
     </View>
   );

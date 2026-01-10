@@ -1,4 +1,5 @@
 import InlineDropdown from "@/components/InlineDropdown";
+import { CATEGORY_TYPE_LIST, CATEGORY_TYPES } from "@/constants/General";
 import * as schema from "@/db/schema";
 import { newCategory } from "@/services/CategoryService";
 import { drizzle } from "drizzle-orm/expo-sqlite";
@@ -8,11 +9,10 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const CATEGORY_TYPES = ["Expense", "Income"];
 
 export default function NewCategoryModal() {
   const [categoryName, setCategoryName] = useState("");
-  const [categoryType, setCategoryType] = useState("");
+  const [categoryType, setCategoryType] = useState(CATEGORY_TYPE_LIST[0]);
 
   const context = useSQLiteContext();
   const db = drizzle(context, { schema });
@@ -20,7 +20,7 @@ export default function NewCategoryModal() {
   const handleAddAccount = async () => {
     let toAdd: schema.NewCategory = {
       name: categoryName,
-      type: categoryType.toLowerCase(),
+      type: categoryType,
     };
     newCategory(db, toAdd);
   };
@@ -43,7 +43,7 @@ export default function NewCategoryModal() {
         value={categoryName}
         placeholder="Category Name*"
       />
-      <InlineDropdown data={CATEGORY_TYPES} onSelect={setCategoryType} />
+      <InlineDropdown data={CATEGORY_TYPE_LIST} onSelect={setCategoryType} />
     </SafeAreaView>
   );
 }

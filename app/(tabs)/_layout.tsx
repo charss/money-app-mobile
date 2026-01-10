@@ -14,15 +14,15 @@ import { SheetManager } from "react-native-actions-sheet";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
-  const { user, loading } = useAuthStore();
+  // const { user, loading } = useAuthStore();
 
-  if (!user && !loading) {
-    return <Redirect href="/(auth)/login" />;
-  }
+  // if (!user && !loading) {
+  //   return <Redirect href="/(auth)/login" />;
+  // }
 
-  if (loading) {
-    return <LoadingScreen />;
-  }
+  // if (loading) {
+  //   return <LoadingScreen />;
+  // }
 
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: "green" }}>

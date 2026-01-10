@@ -3,16 +3,16 @@ import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import ActionSheet, { SheetManager } from "react-native-actions-sheet";
 import { categories } from "@/db/schema";
-import { ne } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 
 export default function CategoriesDrawerSheet() {
   const db = useDatabase();
-  const activeCategory = useTransactionStore((state) => state.category)
+  const activeCategory = useTransactionStore((state) => state.category!)
   const setCategory = useTransactionStore((state) => state.setCategory);
 
   const { data } = useLiveQuery(
-    db.select().from(categories).where(ne(categories.type, "transfer"))
+    db.select().from(categories).where(eq(categories.type, activeCategory?.type))
   );
 
   const toRender = data.filter(
@@ -23,6 +23,8 @@ export default function CategoriesDrawerSheet() {
     <ActionSheet
       containerStyle={{
         height: "60%",
+        padding: 10,
+        paddingVertical: 20,
       }}
       gestureEnabled={true}
       indicatorStyle={{
@@ -33,6 +35,10 @@ export default function CategoriesDrawerSheet() {
       <View style={styles.container}>
         <FlatList
           data={toRender}
+          numColumns={2}
+          columnWrapperStyle={{ gap: 8 }}
+          contentContainerStyle={{ gap: 12 }}
+          style={{ flex: 1, width: "100%" }}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <Pressable
@@ -48,7 +54,7 @@ export default function CategoriesDrawerSheet() {
               ]}
             >
               <Text style={styles.categoryName}>{item.name}</Text>
-              <Text>*BALANCE HERE*</Text>
+              {/* <Text>*BALANCE HERE*</Text> */}
             </Pressable>
           )}
         />
@@ -64,14 +70,19 @@ const styles = StyleSheet.create({
     // justifyContent: "center",
     // backgroundColor: "green",
     borderColor: "black",
+    width: "100%",
     height: "100%",
     // borderWidth: 1,
   },
   categoryCard: {
+    flex: 1,
+    padding: 8,
+    paddingHorizontal: 12,
     flexDirection: "row",
     alignContent: "center",
     alignItems: "center",
     borderWidth: 1,
+    borderRadius: 10,
     justifyContent: "space-between",
   },
   categoryName: {

@@ -1,3 +1,4 @@
+import { CATEGORY_TYPES } from "@/constants/General";
 import * as schema from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
@@ -21,7 +22,7 @@ export const newTransaction = async (
       .where(eq(schema.categories.id, newTransaction.category_id))
       .returning();
 
-    let sign = category[0].type === "expense" ? -1 : 1;
+    let sign = category[0].type === CATEGORY_TYPES.EXPENSE ? -1 : 1;
     await db
       .update(schema.accounts)
       .set({ balance: accountBalance + newTransaction.amount * sign })
@@ -53,7 +54,7 @@ export const deleteTransaction = async (
     toUpdate = latestTransaction[0].account_id;
   }
 
-  let sign = type === "expense" ? 1 : -1;
+  let sign = type === CATEGORY_TYPES.EXPENSE ? 1 : -1;
 
   await db
     .update(schema.accounts)

@@ -25,20 +25,20 @@ async function migrateDbIfNeeded(db: any) {
 // ------------------------------
 
 export default function RootLayout() {
-  const { user, loading, initializeAuth } = useAuthStore();
-  const [ready, setReady] = useState(false);
+  // const { user, loading, initializeAuth } = useAuthStore();
+  // const [ready, setReady] = useState(false);
   const colorScheme = useColorScheme();
 
   const { success, error } = useMigrations(db, migrations);
 
   // Initialize auth and set ready state
-  useEffect(() => {
-    const init = async () => {
-      await initializeAuth();
-      setReady(true);
-    };
-    init();
-  }, []);
+  // useEffect(() => {
+  //   const init = async () => {
+  //     await initializeAuth();
+  //     setReady(true);
+  //   };
+  //   init();
+  // }, []);
 
   // Reset date store on mount
   useEffect(() => {
@@ -56,7 +56,8 @@ export default function RootLayout() {
   }
 
   // Handle Initial Loading (Auth/DB Migration)
-  if (!ready || loading || !success) {
+  // if (!ready || loading || !success) {
+  if (!success) {
     return (
       <View className="flex-1 justify-center items-center">
         <ActivityIndicator size="large" />
@@ -81,10 +82,16 @@ export default function RootLayout() {
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
-          <SheetProvider>
+          {/* <SheetProvider>
             {user ? <SyncListener /> : null}
             <Stack screenOptions={{ headerShown: false }}>
               {renderScreens(user)}
+              <Stack.Screen name="[...unmatched]" redirect />
+            </Stack>
+          </SheetProvider> */}
+          <SheetProvider>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />;
               <Stack.Screen name="[...unmatched]" redirect />
             </Stack>
           </SheetProvider>

@@ -1,5 +1,5 @@
 import DateBarBudget from "@/components/DateBarBudget";
-import { CURRENCY } from "@/constants/General";
+import { CATEGORY_TYPES, CURRENCY } from "@/constants/General";
 import { budgets, categories, transactions } from "@/db/schema";
 import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
@@ -91,7 +91,7 @@ export default function BudgetScreen() {
 
     let totalRemainingBudget = totalBudget - totalAmount;
 
-    if (type === "income") {
+    if (type === CATEGORY_TYPES.INCOME) {
       typeBgColor = "#59874e";
       totalRemainingBudget = totalAmount - totalBudget;
     }
@@ -143,7 +143,7 @@ export default function BudgetScreen() {
               percent = 1.2;
             }
             let remainingBudget = item.budgetAmount - item.total;
-            if (item.type === "income") {
+            if (item.type === CATEGORY_TYPES.INCOME) {
               remainingBudget = item.total - item.budgetAmount;
             }
 
@@ -245,8 +245,8 @@ export default function BudgetScreen() {
     <View style={styles.parent}>
       <DateBarBudget />
       <ScrollView style={styles.container}>
-        {renderCategories("expense")}
-        {renderCategories("income")}
+        {renderCategories(CATEGORY_TYPES.EXPENSE)}
+        {renderCategories(CATEGORY_TYPES.INCOME)}
       </ScrollView>
     </View>
   );
