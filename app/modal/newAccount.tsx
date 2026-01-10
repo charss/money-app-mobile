@@ -5,6 +5,7 @@ import { newAccount } from "@/services/AccountService";
 import { Link } from "expo-router";
 import { useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const ACCOUNT_TYPES = ["Regular", "Debt", "Savings"];
 export default function NewAccountModal() {
@@ -32,7 +33,7 @@ export default function NewAccountModal() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.headerDiv}>
         <Link href="../">
           <Text>Cancel</Text>
@@ -50,7 +51,7 @@ export default function NewAccountModal() {
         placeholder="Account Name*"
       />
       <InlineDropdown data={ACCOUNT_TYPES} onSelect={setAccountType} />
-    </View>
+    </SafeAreaView>
   );
 }
 const styles = StyleSheet.create({

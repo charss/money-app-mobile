@@ -6,6 +6,7 @@ import { Link } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const CATEGORY_TYPES = ["Expense", "Income"];
 
@@ -25,7 +26,7 @@ export default function NewCategoryModal() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.headerDiv}>
         <Link href="../">
           <Text>Cancel</Text>
@@ -43,7 +44,7 @@ export default function NewCategoryModal() {
         placeholder="Category Name*"
       />
       <InlineDropdown data={CATEGORY_TYPES} onSelect={setCategoryType} />
-    </View>
+    </SafeAreaView>
   );
 }
 
