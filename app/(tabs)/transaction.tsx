@@ -7,14 +7,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
 import { format } from "date-fns-tz";
-import { getLocales } from "expo-localization";
 import { SheetManager } from "react-native-actions-sheet";
+import { CURRENCY } from "@/constants/General";
 
 export default function TransactionScreen() {
   const db = useDatabase();
   const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
-
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
 
   const whereConditions = [];
@@ -115,8 +114,7 @@ export default function TransactionScreen() {
                 </View>
 
                 <Text style={[styles.amount, bgColorStyle(item.type!)]}>
-                  {getLocales()[0].currencySymbol}
-                  {item.amount}
+                  {`${CURRENCY}${item.amount}`}
                 </Text>
               </Pressable>
             ))}
