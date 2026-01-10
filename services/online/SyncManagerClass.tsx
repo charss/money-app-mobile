@@ -4,9 +4,13 @@ import { updateLocalRecord } from "@/repositories/localRepository";
 import { v4 as uuidv4 } from "uuid";
 import * as schema from "@/db/schema";
 import { db } from "@/db";
+import * as SecureStore from "expo-secure-store";
+import { LAST_SYNC_KEY } from "@/constants/storageKeys";
+import { syncAccounts } from "../AccountService";
 
 class SyncManagerClass {
   private syncing = false;
+  private hasSynced = false;
 
   async isOnline() {
     return await canReachServer();
@@ -103,15 +107,33 @@ class SyncManagerClass {
   }
 
   async syncAll() {
+    if (this.hasSynced) return;
+    this.hasSynced = true;
+
+    let newDate = new Date().toISOString();
+    await SecureStore.setItemAsync(LAST_SYNC_KEY, newDate);
+
     await this.trySync();
-    // await this.pullUpdates();
+    await this.pullUpdates();
   }
 
   async pullUpdates() {
-    const res = await api("/v1/sync/deltas", { method: 'GET"' });
+    let lastSyncAt = await SecureStore.getItemAsync(LAST_SYNC_KEY);
+    console.log(lastSyncAt);
+    const res: any = await api(`/api/v1/sync/deltas?since=${lastSyncAt}`, { method: 'GET' });
+    // const res: any = await api(`/api/v1/sync/deltas`, { method: 'GET' });
+
     if (res.ok) {
+      const { accounts } = res.data.data;
+
+      await syncAccounts(accounts);
       console.log("Pulled", (res.data as any[]).length, "transactions");
     }
+  }
+
+  async pushUpdatesBatch() {
+    
+
   }
 }
 
