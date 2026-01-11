@@ -55,6 +55,12 @@
           }
         }
       ],
+      [
+        "react-native-app-auth",
+        {
+          "redirectScheme": "moneyapp"
+        }
+      ],
       "expo-localization",
       "expo-font",
       "expo-web-browser"
