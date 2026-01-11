@@ -16,6 +16,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Suspense, useEffect, useState } from "react";
 import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { SheetProvider } from "react-native-actions-sheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -82,19 +83,21 @@ export default function RootLayout() {
         <ThemeProvider
           value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
-          {/* <SheetProvider>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            {/* <SheetProvider>
             {user ? <SyncListener /> : null}
             <Stack screenOptions={{ headerShown: false }}>
               {renderScreens(user)}
               <Stack.Screen name="[...unmatched]" redirect />
             </Stack>
           </SheetProvider> */}
-          <SheetProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />;
-              <Stack.Screen name="[...unmatched]" redirect />
-            </Stack>
-          </SheetProvider>
+            <SheetProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="[...unmatched]" redirect />
+              </Stack>
+            </SheetProvider>
+          </GestureHandlerRootView>
         </ThemeProvider>
       </SQLiteProvider>
     </Suspense>
