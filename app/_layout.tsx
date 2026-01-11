@@ -17,6 +17,7 @@ import { Suspense, useEffect, useState } from "react";
 import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { SheetProvider } from "react-native-actions-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import "./sheet"
 
 WebBrowser.maybeCompleteAuthSession();
 

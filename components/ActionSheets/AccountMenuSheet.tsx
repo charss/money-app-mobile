@@ -9,6 +9,7 @@ export default function AccountMenuSheet() {
   return (
     <ActionSheet
       containerStyle={{
+        minHeight: 100,
         height: "50%",
         borderTopLeftRadius: 40,
         borderTopRightRadius: 40,

@@ -28,6 +28,7 @@ export default function NewTransactionSheet() {
   return (
     <ActionSheet
       containerStyle={{
+        minHeight: 300,
         height: "70%",
         borderTopLeftRadius: 40,
         borderTopRightRadius: 40,
