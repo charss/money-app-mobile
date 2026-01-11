@@ -31,7 +31,7 @@ export default function NewCategoryModal() {
         <Link href="../">
           <Text>Cancel</Text>
         </Link>
-        <Text style={styles.headerText}>Account</Text>
+        <Text style={styles.headerText}>Category</Text>
         <Link href="../" onPress={handleAddAccount}>
           <Text>Done</Text>
         </Link>

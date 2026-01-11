@@ -81,7 +81,8 @@ export default function RootLayout() {
         useSuspense
       >
         <ThemeProvider
-          value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
+          value={DefaultTheme}
+          // value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
           <GestureHandlerRootView style={{ flex: 1 }}>
             {/* <SheetProvider>
@@ -91,7 +92,7 @@ export default function RootLayout() {
               <Stack.Screen name="[...unmatched]" redirect />
             </Stack>
           </SheetProvider> */}
-            <SheetProvider>
+            <SheetProvider context="global">
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="[...unmatched]" redirect />

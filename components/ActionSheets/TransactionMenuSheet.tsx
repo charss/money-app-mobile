@@ -18,6 +18,7 @@ export default function TransactionMenuSheet(
   return (
     <ActionSheet
       containerStyle={{
+        height: "48%",
         borderTopLeftRadius: 40,
         borderTopRightRadius: 40,
         padding: 10,
