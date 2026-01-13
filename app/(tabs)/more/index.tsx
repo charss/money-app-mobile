@@ -176,12 +176,12 @@ export default function MoreScreen() {
               </Pressable>
             </View>
           </View>
-          <View style={styles.logoutDiv}>
+          {/* <View style={styles.logoutDiv}>
             <Text>*LOGOUT SECTION HERE*</Text>
             <TouchableOpacity onPress={handleLogout}>
               <Text>Logout</Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
