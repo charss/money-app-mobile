@@ -21,12 +21,12 @@ export default function DatePeriodMenuSheet() {
   const setDatePeriod = useDateStore((state) => state.setDatePeriod);
   const setDateRange = useDateStore((state) => state.setDateRange);
   const setIsPresent = useDateStore((state) => state.setIsPresent);
-  const setDefaultState = useDateStore((state) => state.setDefaultState);
 
   const timezone = getCalendars()[0].timeZone;
-  const CURRENT_DATE: Date = new Date();
 
   const handleChangeDateRange = (newDateRange: string) => {
+    const CURRENT_DATE: Date = new Date();
+
     let newStartDate: string | null = null;
     let newEndDate: string | null = null;
     let newDatePeriod: string = "ALL TIME";
@@ -95,12 +95,6 @@ export default function DatePeriodMenuSheet() {
     setStartDate(newStartDate);
     setEndDate(newEndDate);
     setDatePeriod(newDatePeriod);
-    setDefaultState({
-      dateRange: newDateRange,
-      datePeriod: newDatePeriod,
-      startDate: newStartDate,
-      endDate: newEndDate,
-    });
 
     SheetManager.hide("date-period-menu-sheet");
   };

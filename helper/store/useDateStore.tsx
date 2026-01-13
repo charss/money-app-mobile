@@ -21,8 +21,6 @@ interface DateState {
   setEndDate: (newEndDate: string | null) => void;
   isPresent: boolean;
   setIsPresent: (newIsPresent: boolean) => void;
-  defaultState: DefaultState;
-  setDefaultState: (newDefaultState: DefaultState) => void;
   reset: () => void;
 }
 
@@ -39,20 +37,13 @@ export const useDateStore = create<DateState>()(
       setEndDate: (newEndDate) => set({ endDate: newEndDate }),
       isPresent: true,
       setIsPresent: (newIsPresent) => set({ isPresent: newIsPresent }),
-      defaultState: {
-        dateRange: "today",
-        datePeriod: formatDateBar(new Date()),
-        startDate: formatDateRange(new Date(), "start"),
-        endDate: formatDateRange(new Date(), "end"),
-      },
-      setDefaultState: (newDefaultState) =>
-        set({ defaultState: newDefaultState }),
       reset: () => {
+        const now = new Date();
         set({
-          dateRange: get().defaultState.dateRange,
-          datePeriod: get().defaultState.datePeriod,
-          startDate: get().defaultState.startDate,
-          endDate: get().defaultState.endDate,
+          dateRange: "today",
+          datePeriod: formatDateBar(now),
+          startDate: formatDateRange(now, "start"),
+          endDate: formatDateRange(now, "end"),
           isPresent: true,
         });
       },
