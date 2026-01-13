@@ -29,6 +29,7 @@ export const categories = sqliteTable("categories", {
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
   _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
+  _derived_updated_at: text("_derived_updated_at"),
 })
 
 export const transactions = sqliteTable("transactions", {
@@ -82,7 +83,7 @@ export const operations = sqliteTable('operations', {
   base_revision: integer('base_revision').notNull(),
   status: text('status').notNull(),
   retry_count: integer('retry_count').default(0),
-  _created_at: integer('_created_at').notNull(),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
 });
 
 export const syncMeta = sqliteTable('sync_meta', {

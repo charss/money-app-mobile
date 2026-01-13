@@ -1,7 +1,10 @@
 import { NewTransaction } from "@/db/schema";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
-import { newTransaction } from "@/services/TransactionServices";
+import {
+  editTransaction,
+  newTransaction,
+} from "@/services/TransactionServices";
 import { StyleSheet, View } from "react-native";
 import ActionSheet from "react-native-actions-sheet";
 import TopArea from "../NewTransaction/TopArea";
@@ -11,6 +14,9 @@ export default function NewTransactionSheet() {
   const db = useDatabase();
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
+  const amount = useTransactionStore((state) => state.amount);
+  const transactionId = useTransactionStore((state) => state.id);
+  const transactionType = useTransactionStore((state) => state.type);
 
   const handleAddTransaction = async (amount: number) => {
     if (amount === 0) {
@@ -22,7 +28,12 @@ export default function NewTransactionSheet() {
       account_id: account?.id!,
       category_id: category?.id!,
     };
-    newTransaction(db, toAdd, account?.balance!);
+
+    if (transactionType === "edit") {
+      editTransaction(db, transactionId!, toAdd);
+    } else {
+      newTransaction(db, toAdd, account?.balance!);
+    }
   };
 
   return (
@@ -38,7 +49,11 @@ export default function NewTransactionSheet() {
     >
       <View style={styles.container}>
         <TopArea />
-        <NumberPad actionDone={handleAddTransaction} inputTitle={category?.type!} />
+        <NumberPad
+          actionDone={handleAddTransaction}
+          inputTitle={category?.type!}
+          defaultInput={amount}
+        />
       </View>
     </ActionSheet>
   );

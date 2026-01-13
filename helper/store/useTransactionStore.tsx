@@ -3,6 +3,8 @@ import { ActiveCategory } from "@/types/CategoryTypes";
 import { create } from "zustand";
 
 interface TransactionState {
+  id: string | null;
+  setId: (newId: string) => void;
   amount: number;
   setAmount: (newAmount: number) => void;
   account: ActiveAccount | null;
@@ -14,6 +16,8 @@ interface TransactionState {
 }
 
 const useTransactionStore = create<TransactionState>((set) => ({
+  id: null,
+  setId: (newId) => set({ id: newId }),
   amount: 0.0,
   setAmount: (newAmount) => set({ amount: newAmount }),
   account: null,

@@ -1,0 +1,1 @@
+ALTER TABLE `categories` ADD `_derived_updated_at` text;

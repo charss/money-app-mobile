@@ -87,7 +87,7 @@ export default function TabLayout() {
                 overflow: "hidden",
               }}
               onPress={async () => {
-                SheetManager.show("new-transaction-sheet", {});
+                SheetManager.show("new-transaction-sheet");
               }}
             >
               <Plus size={30} />

@@ -15,6 +15,8 @@ export default function TransactionScreen() {
   const db = useDatabase();
   const setAccount = useTransactionStore((state) => state.setAccount);
   const setCategory = useTransactionStore((state) => state.setCategory);
+  const setId = useTransactionStore((state) => state.setId);
+  const setAmount = useTransactionStore((state) => state.setAmount);
   const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
@@ -110,8 +112,9 @@ export default function TransactionScreen() {
                     name: item.categoryName!,
                     type: item.type!,
                   })
+                  setId(item.id);
+                  setAmount(item.amount);
                   
-
                   SheetManager.show("transaction-menu-sheet", {
                     payload: {
                       id: item.id,

@@ -15,6 +15,8 @@ export default function CategoryScreen() {
   const db = useDatabase();
   const setAccount = useTransactionStore((state) => state.setAccount);
   const setCategory = useTransactionStore((state) => state.setCategory);
+  const setAmount = useTransactionStore((state) => state.setAmount);
+  const setTransactionType = useTransactionStore((state) => state.setType);
   const { startDate, endDate } = useDateStore();
 
   let d: Date = new Date();
@@ -42,6 +44,7 @@ export default function CategoryScreen() {
       latestAccountBalance: accounts.balance,
       transferAccId: categories.transfer_acc_id,
       total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
+      _updated_at: sql<string>`MAX(${transactions._updated_at})`
     })
     .from(categories)
     .leftJoin(accounts, eq(categories.latest_account, accounts.id))
@@ -68,6 +71,8 @@ export default function CategoryScreen() {
                 balance: item.latestAccountBalance!,
               });
               setCategory(item);
+              setAmount(0);
+              setTransactionType("new")
               SheetManager.show("new-transaction-sheet");
             }}
             style={({ pressed }) => [

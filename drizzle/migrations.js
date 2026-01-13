@@ -24,6 +24,8 @@ import m0019 from './0019_lovely_the_twelve.sql';
 import m0020 from './0020_overrated_wendell_rand.sql';
 import m0021 from './0021_blushing_scrambler.sql';
 import m0022 from './0022_premium_vermin.sql';
+import m0023 from './0023_gray_wallop.sql';
+import m0024 from './0024_silly_spirit.sql';
 
   export default {
     journal,
@@ -50,7 +52,9 @@ m0018,
 m0019,
 m0020,
 m0021,
-m0022
+m0022,
+m0023,
+m0024
     }
   }
   

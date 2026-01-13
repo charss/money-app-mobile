@@ -1,18 +1,21 @@
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { deleteTransaction } from "@/services/TransactionServices";
-import { ReceiptText, SquarePen, Trash2 } from "lucide-react-native";
+import { Trash2 } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import ActionSheet, {
   SheetManager,
   SheetProps,
 } from "react-native-actions-sheet";
 import TopArea from "../NewTransaction/TopArea";
+import useTransactionStore from "@/helper/store/useTransactionStore";
 
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">
 ) {
   const db = useDatabase();
+  const setTransactionType = useTransactionStore((state) => state.setType);
+  setTransactionType("edit")
 
   return (
     <ActionSheet
@@ -26,11 +29,7 @@ export default function TransactionMenuSheet(
         onPress={() => {
           SheetManager.hide("transaction-menu-sheet");
           setTimeout(() => {
-            SheetManager.show("new-transaction-sheet", {
-              payload: {
-                transactionType: "edit",
-              },
-            });
+            SheetManager.show("new-transaction-sheet");
           }, 190);
         }}
       >
