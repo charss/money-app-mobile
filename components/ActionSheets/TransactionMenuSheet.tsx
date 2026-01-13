@@ -12,17 +12,11 @@ import TopArea from "../NewTransaction/TopArea";
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">
 ) {
-  console.log(props.payload);
   const db = useDatabase();
 
   return (
     <ActionSheet
-      containerStyle={{
-        height: "48%",
-        borderTopLeftRadius: 40,
-        borderTopRightRadius: 40,
-        padding: 10,
-      }}
+      containerStyle={[styles.actionContainer]}
       gestureEnabled={true}
     >
       <TopArea isMenu={true} />
@@ -32,7 +26,11 @@ export default function TransactionMenuSheet(
         onPress={() => {
           SheetManager.hide("transaction-menu-sheet");
           setTimeout(() => {
-            SheetManager.show("new-transaction-sheet");
+            SheetManager.show("new-transaction-sheet", {
+              payload: {
+                transactionType: "edit",
+              },
+            });
           }, 190);
         }}
       >
@@ -46,10 +44,6 @@ export default function TransactionMenuSheet(
       <View style={styles.separator} />
 
       <View style={styles.container}>
-        <Pressable style={styles.iconButton}>
-          <SquarePen />
-          <Text>Edit</Text>
-        </Pressable>
         <Pressable
           style={styles.iconButton}
           onPress={() => {
@@ -81,6 +75,15 @@ export default function TransactionMenuSheet(
   );
 }
 const styles = StyleSheet.create({
+  actionContainer: {
+    minHeight: 300,
+    maxHeight: "85%",
+    backgroundColor: "white",
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    paddingHorizontal: 16,
+  },
+
   container: {
     flexDirection: "row",
     justifyContent: "space-evenly",
@@ -111,6 +114,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#aaaaaaff", // light gray color
     marginVertical: 10, // space above and below
     width: "92%", // full width of parent
-    margin: "auto"
+    margin: "auto",
   },
 });
