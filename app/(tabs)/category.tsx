@@ -5,7 +5,7 @@ import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { and, between, eq, ne, sql } from "drizzle-orm";
+import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -26,33 +26,37 @@ export default function CategoryScreen() {
 
   if (startDate && endDate) {
     whereConditions.push(
-      between(
+      gte(
         sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate,
+        startDate
+      ),
+      lte(
+        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
         endDate
       )
     );
   }
 
-  const query = db
-    .select({
-      id: categories.id,
-      name: categories.name,
-      type: categories.type,
-      latestAccountId: categories.latest_account,
-      latestAccount: accounts.name,
-      latestAccountBalance: accounts.balance,
-      transferAccId: categories.transfer_acc_id,
-      total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
-      _updated_at: sql<string>`MAX(${transactions._updated_at})`
-    })
-    .from(categories)
-    .leftJoin(accounts, eq(categories.latest_account, accounts.id))
-    .leftJoin(transactions, and(...whereConditions))
-    .where(ne(categories.type, "transfer"))
-    .groupBy(categories.id);
-
-  const { data } = useLiveQuery(query);
+  const { data } = useLiveQuery(
+    db
+      .select({
+        id: categories.id,
+        name: categories.name,
+        type: categories.type,
+        latestAccountId: categories.latest_account,
+        latestAccount: accounts.name,
+        latestAccountBalance: accounts.balance,
+        transferAccId: categories.transfer_acc_id,
+        total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
+        _updated_at: sql<string>`MAX(${transactions._updated_at})`,
+      })
+      .from(categories)
+      .leftJoin(accounts, eq(categories.latest_account, accounts.id))
+      .leftJoin(transactions, and(...whereConditions))
+      .where(ne(categories.type, "transfer"))
+      .groupBy(categories.id),
+    [startDate, endDate]
+  );
 
   const renderCategories = (type: string) => {
     const toRender = data.filter((category) => category.type === type);
@@ -72,7 +76,7 @@ export default function CategoryScreen() {
               });
               setCategory(item);
               setAmount(0);
-              setTransactionType("new")
+              setTransactionType("new");
               SheetManager.show("new-transaction-sheet");
             }}
             style={({ pressed }) => [
