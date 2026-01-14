@@ -79,6 +79,13 @@ export default function CategoryScreen() {
               setTransactionType("new");
               SheetManager.show("new-transaction-sheet");
             }}
+            onLongPress={async () => {
+              SheetManager.show("category-menu-sheet", {
+                payload: {
+                  id: item.id,
+                },
+              });
+            }}
             style={({ pressed }) => [
               styles.card,
               {

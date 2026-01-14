@@ -2,6 +2,7 @@ import * as schema from "@/db/schema";
 import { CategorySyncDto } from "@/types/sync/CategorySyncDto";
 import { eq } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+import { Alert } from "react-native";
 
 export const newCategory = async (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -23,8 +24,16 @@ export const deleteCategory = async (
 ) => {
   try {
     await db.delete(schema.categories).where(eq(schema.categories.id, id));
-  } catch (err) {
-    console.error(err);
+  } catch (err: any) {
+    if (err.message.includes("FOREIGN KEY constraint failed")) {
+      Alert.alert(
+        "Cannot delete category",
+        "This category has transactions assigned. Please move or delete them first"
+      );
+    } else {
+      console.error(err);
+      Alert.alert("Error", "Failed to delete category.");
+    }
   }
 };
 

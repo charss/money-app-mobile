@@ -35,7 +35,11 @@ export default function AccountScreen() {
         {toRender.map((item) => (
           <Pressable
             onPress={async () => {
-              SheetManager.show("account-menu-sheet");
+              SheetManager.show("account-menu-sheet", {
+                payload: {
+                  id: item.id,
+                },
+              });
             }}
             style={({ pressed }) => [
               styles.card,

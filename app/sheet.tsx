@@ -16,6 +16,7 @@ registerSheet("account-menu-sheet", AccountMenuSheet);
 registerSheet("date-period-menu-sheet", DatePeriodMenuSheet);
 registerSheet("transaction-menu-sheet", TransactionMenuSheet);
 registerSheet("budget-sheet", BudgetSheet);
+registerSheet("category-menu-sheet", CategoryMenuSheet);
 
 // We extend some of the types here to give us great intellisense
 // across the app for all registered sheets.
@@ -25,7 +26,16 @@ declare module "react-native-actions-sheet" {
     "new-transaction-sheet": SheetDefinition;
     "categories-drawer-sheet": SheetDefinition;
     "accounts-drawer-sheet": SheetDefinition;
-    "account-menu-sheet": SheetDefinition;
+    "account-menu-sheet": SheetDefinition<{
+      payload: {
+        id: string;
+      };
+    }>;
+    "category-menu-sheet": SheetDefinition<{
+      payload: {
+        id: string;
+      };
+    }>;
     "date-period-menu-sheet": SheetDefinition;
     "transaction-menu-sheet": SheetDefinition<{
       payload: {

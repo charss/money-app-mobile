@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { SyncManager } from "./online/SyncManagerClass";
 import { db } from "@/db";
+import { Alert } from "react-native";
 
 export const newAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -62,8 +63,16 @@ export const deleteAccount = async (
       .delete(schema.categories)
       .where(eq(schema.categories.transfer_acc_id, id));
     await db.delete(schema.accounts).where(eq(schema.accounts.id, id));
-  } catch (err) {
-    console.error(err);
+  } catch (err: any) {
+    if (err.message.includes("FOREIGN KEY constraint failed")) {
+      Alert.alert(
+        "Cannot delete account",
+        "This account has transactions assigned. Please move or delete them first"
+      );
+    } else {
+      console.error(err);
+      Alert.alert("Error", "Failed to delete account.");
+    }
   }
 };
 
@@ -95,29 +104,25 @@ export const bulkInsertAccounts = async (
   }
 };
 
-export const syncAccounts = async (
-  delta: {
-    created?: any[];
-    updated?: any[];
-    deleted?: any[];
-  }
-) => {
+export const syncAccounts = async (delta: {
+  created?: any[];
+  updated?: any[];
+  deleted?: any[];
+}) => {
   if (!delta) return;
 
   if (delta.created) {
     for (const acc of delta.created) {
-      console.log(acc)
-      await db.insert(schema.accounts).values(
-        {
-          id: acc.id,
-          name: acc.name,
-          balance: acc.balance,
-          is_fave_account: acc.isFaveAccount,
-          account_type: acc.accountType,
-          _created_at: acc.createdAt,
-          _updated_at: acc.updatedAt
-        }
-      );
+      console.log(acc);
+      await db.insert(schema.accounts).values({
+        id: acc.id,
+        name: acc.name,
+        balance: acc.balance,
+        is_fave_account: acc.isFaveAccount,
+        account_type: acc.accountType,
+        _created_at: acc.createdAt,
+        _updated_at: acc.updatedAt,
+      });
     }
   }
   if (delta.updated) {
