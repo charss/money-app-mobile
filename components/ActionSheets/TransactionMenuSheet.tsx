@@ -9,17 +9,22 @@ import ActionSheet, {
 } from "react-native-actions-sheet";
 import TopArea from "../NewTransaction/TopArea";
 import useTransactionStore from "@/helper/store/useTransactionStore";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">
 ) {
+  const insets = useSafeAreaInsets();
   const db = useDatabase();
   const setTransactionType = useTransactionStore((state) => state.setType);
-  setTransactionType("edit")
+  setTransactionType("edit");
 
   return (
     <ActionSheet
-      containerStyle={[styles.actionContainer]}
+      containerStyle={[
+        styles.actionContainer,
+        { paddingBottom: insets.bottom },
+      ]}
       gestureEnabled={true}
     >
       <TopArea isMenu={true} />

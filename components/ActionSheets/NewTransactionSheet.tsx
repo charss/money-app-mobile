@@ -9,8 +9,10 @@ import { StyleSheet, View } from "react-native";
 import ActionSheet from "react-native-actions-sheet";
 import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function NewTransactionSheet() {
+  const insets = useSafeAreaInsets();
   const db = useDatabase();
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
@@ -38,13 +40,10 @@ export default function NewTransactionSheet() {
 
   return (
     <ActionSheet
-      containerStyle={{
-        minHeight: 300,
-        height: "70%",
-        borderTopLeftRadius: 40,
-        borderTopRightRadius: 40,
-        padding: 10,
-      }}
+      containerStyle={[
+        styles.actionContainer,
+        { paddingBottom: insets.bottom },
+      ]}
       gestureEnabled={true}
     >
       <View style={styles.container}>
@@ -60,42 +59,15 @@ export default function NewTransactionSheet() {
 }
 
 const styles = StyleSheet.create({
+  actionContainer: {
+    minHeight: 300,
+    height: "80%",
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    padding: 10,
+  },
   container: {
     alignItems: "center",
     height: "100%",
   },
-  topArea: {
-    flexDirection: "row",
-    justifyContent: "space-evenly",
-    width: "100%",
-    padding: 10,
-    paddingTop: 30,
-    gap: 15,
-  },
-  topAreaPill: {
-    width: "45%",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    borderRadius: 50,
-  },
-  leftSide: {
-    backgroundColor: "#5489de",
-  },
-  rightSide: {
-    backgroundColor: "#dea059",
-  },
-  pillGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  pillText: {
-    fontSize: 17,
-    fontWeight: "500",
-    color: "#121212",
-  },
-  pillIcon: {},
 });

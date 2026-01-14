@@ -1,3 +1,4 @@
+import { CATEGORY_TYPES } from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { ChevronDown, CreditCard, Utensils } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -6,57 +7,75 @@ import { SheetManager } from "react-native-actions-sheet";
 export default function TopArea({ isMenu = false }) {
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
+
+  const isIncome = category?.type === CATEGORY_TYPES.INCOME;
+  const accountPill = (
+    <Pressable
+      onPress={() => {
+        if (isMenu) {
+          SheetManager.hide("transaction-menu-sheet");
+          setTimeout(() => {
+            SheetManager.show("new-transaction-sheet");
+            setTimeout(() => {
+              SheetManager.show("accounts-drawer-sheet");
+            }, 200);
+          }, 190);
+        } else {
+          SheetManager.show("accounts-drawer-sheet");
+        }
+      }}
+      style={({ pressed }) => [{}, styles.leftSide, styles.topAreaPill]}
+    >
+      <View style={styles.pillGroup}>
+        <CreditCard strokeWidth={1.5} />
+        <Text style={styles.pillText} numberOfLines={1}>
+          {account?.name || "-"}
+        </Text>
+      </View>
+      <ChevronDown strokeWidth={1.5} />
+    </Pressable>
+  );
+
+  const categoryPill = (
+    <Pressable
+      onPress={async () => {
+        if (isMenu) {
+          SheetManager.hide("transaction-menu-sheet");
+          setTimeout(() => {
+            SheetManager.show("new-transaction-sheet");
+            setTimeout(() => {
+              SheetManager.show("categories-drawer-sheet");
+            }, 200);
+          }, 200);
+        } else {
+          SheetManager.show("categories-drawer-sheet");
+        }
+      }}
+      style={({ pressed }) => [{}, styles.rightSide, styles.topAreaPill]}
+    >
+      <View style={styles.pillGroup}>
+        <Utensils strokeWidth={1.5} />
+        <Text style={styles.pillText} numberOfLines={1}>
+          {category?.name || "-"}
+        </Text>
+      </View>
+      <ChevronDown strokeWidth={1.5} />
+    </Pressable>
+  );
+
   return (
     <View style={styles.topArea}>
-      <Pressable
-        onPress={() => {
-          if (isMenu) {
-            SheetManager.hide("transaction-menu-sheet");
-            setTimeout(() => {
-              SheetManager.show("new-transaction-sheet");
-              setTimeout(() => {
-                SheetManager.show("accounts-drawer-sheet");
-              }, 200);
-            }, 190);
-          } else {
-            SheetManager.show("accounts-drawer-sheet");
-          }
-        }}
-        style={({ pressed }) => [{}, styles.leftSide, styles.topAreaPill]}
-      >
-        <View style={styles.pillGroup}>
-          <CreditCard strokeWidth={1.5} />
-          <Text style={styles.pillText} numberOfLines={1}>
-            {account?.name || "-"}
-          </Text>
-        </View>
-        <ChevronDown strokeWidth={1.5} />
-      </Pressable>
-
-      <Pressable
-        onPress={async () => {
-          if (isMenu) {
-            SheetManager.hide("transaction-menu-sheet");
-            setTimeout(() => {
-              SheetManager.show("new-transaction-sheet");
-              setTimeout(() => {
-                SheetManager.show("categories-drawer-sheet");
-              }, 200);
-            }, 200);
-          } else {
-            SheetManager.show("categories-drawer-sheet");
-          }
-        }}
-        style={({ pressed }) => [{}, styles.rightSide, styles.topAreaPill]}
-      >
-        <View style={styles.pillGroup}>
-          <Utensils strokeWidth={1.5} />
-          <Text style={styles.pillText} numberOfLines={1}>
-            {category?.name || "-"}
-          </Text>
-        </View>
-        <ChevronDown strokeWidth={1.5} />
-      </Pressable>
+      {!isIncome ? (
+        <>
+          {accountPill}
+          {categoryPill}
+        </>
+      ) : (
+        <>
+          {categoryPill}
+          {accountPill}
+        </>
+      )}
     </View>
   );
 }
