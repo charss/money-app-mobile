@@ -41,3 +41,4 @@ app-example
 # builds
 ios/
 android/
+*.apk
