@@ -190,23 +190,23 @@ export const deleteTransaction = async (
 ) => {
   await db.delete(schema.transactions).where(eq(schema.transactions.id, id));
 
-  let latestTransaction = await db
+  let [latestTransaction] = await db
     .select()
     .from(schema.transactions)
     .where(eq(schema.transactions.category_id, categoryId))
     .orderBy(sql`${schema.transactions.transaction_date} DESC`)
     .limit(1);
 
-  let toUpdate: string | null = null;
-  if (latestTransaction.length > 0) {
-    toUpdate = latestTransaction[0].account_id;
-  }
+  let toUpdate = latestTransaction.account_id ?? null;
 
-  let sign = type === CATEGORY_TYPES.EXPENSE ? 1 : -1;
+  const rawAdjustment = type === CATEGORY_TYPES.EXPENSE ? amount : -amount;
+  const safeAdjustment = cleanMath(rawAdjustment);
 
   await db
     .update(schema.accounts)
-    .set({ balance: sql`${schema.accounts.balance} + ${amount * sign}` })
+    .set({
+      balance: sql`ROUND(${schema.accounts.balance} + ${safeAdjustment}, 2)`,
+    })
     .where(eq(schema.accounts.id, accountId));
 
   await db
