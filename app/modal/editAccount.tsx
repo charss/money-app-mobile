@@ -1,70 +1,21 @@
+import { accountStyles as styles } from "@/assets/styles/accountStyles";
+import { AccountForm } from "@/components/AccountForm";
 import { NewAccount } from "@/db/schema";
 import { useAccountStore } from "@/helper/store/useAccountStore";
-import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { updateAccount } from "@/services/AccountService";
-import { AccountType, AccountRow } from "@/types/AccountTypes";
 import { router } from "expo-router";
 import {
   Alert,
   Pressable,
-  StyleSheet,
   Text,
-  TextInput,
-  View,
+  View
 } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EditAccountModal() {
   const { account, updateField, reset } = useAccountStore();
   const db = useDatabase();
-
-  const ACCOUNT_FIELDS: Record<
-    AccountType,
-    { label: string; key: keyof AccountRow; inputTitle?: string }[]
-  > = {
-    regular: [
-      {
-        label: "Account Balance",
-        key: "balance",
-        inputTitle: "Account Balance",
-      },
-      {
-        label: "Credit Limit",
-        key: "credit_limit",
-        inputTitle: "Credit Limit",
-      },
-    ],
-    savings: [
-      {
-        label: "Account Balance",
-        key: "balance",
-        inputTitle: "Account Balance",
-      },
-      { label: "Goal", key: "goal", inputTitle: "Goal" },
-    ],
-    debt: [
-      { label: "I am owed", key: "owed", inputTitle: "I am owed" },
-      { label: "Total Debt", key: "total_debt", inputTitle: "Total Debt" },
-    ],
-  };
-
-  const handleOpenNumpad = (key: keyof AccountRow, inputTitle?: string) => {
-    if (!inputTitle) return;
-
-    const value = account[key];
-
-    SheetManager.show("numpad-sheet", {
-      payload: {
-        inputTitle,
-        onSubmit: (newValue: number) => {
-          updateField(key, newValue);
-        },
-        // input: typeof value === "number" ? value : 0, // safe fallback
-      },
-    });
-  };
 
   const handleUpdateAccount = async () => {
     // TODO: UPDATING ACCOUNT SHOULD ADD TRANSACTION FOR BOOK KEEPING
@@ -94,31 +45,11 @@ export default function EditAccountModal() {
     router.back();
   };
 
-  const renderAdditionalInfo = () => {
-    const fields = ACCOUNT_FIELDS[account.account_type];
-    return (
-      <View style={styles.infoDiv}>
-        {fields.map(({ label, key, inputTitle }) => (
-          <Pressable
-            key={key as string}
-            // onPress={() => handleOpenNumpad(key, inputTitle)}
-          >
-            <Text style={[styles.inputTitle, styles.textDisabled]}>
-              {label}
-            </Text>
-            <Text style={[styles.infoText, styles.textDisabled]}>
-              {account[key]}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-    );
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.headerDiv}>
         <Pressable
+          style={styles.actionButton}
           onPress={() => {
             reset();
             router.back();
@@ -128,97 +59,28 @@ export default function EditAccountModal() {
         </Pressable>
         <Text style={styles.headerText}>Edit Account</Text>
 
-        <Pressable onPress={handleUpdateAccount}>
-          <Text>Update</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.mainInfoDiv}>
-        <TextInput
-          style={styles.accountName}
-          onChangeText={(text) => updateField("name", text)}
-          value={account.name}
-          placeholder="Name*"
-        />
         <Pressable
-          // onPress={async () => {
-          //   SheetManager.show("account-type-drawer-sheet");
-          // }}
-          style={[styles.typeDiv, styles.typeDivDisabled]}
+          disabled={!account.name}
+          style={({ pressed }) => [
+            styles.actionButton,
+            styles.doneButton,
+            !account.name && styles.doneDisabled,
+            pressed && account.name && styles.donePressed,
+          ]}
+          onPress={handleUpdateAccount}
         >
-          <Text style={[styles.inputTitle, styles.textDisabled]}>
-            Account Type
-          </Text>
-          <Text style={[styles.typeText, styles.textDisabled]}>
-            {toTitleCase(account.account_type)}
+          <Text
+            style={[
+              styles.doneText,
+              !account.name && styles.dontTextDisabled,
+            ]}
+          >
+            Update
           </Text>
         </Pressable>
       </View>
 
-      <View style={styles.separator} />
-      <View style={styles.addtlInfoDiv}>
-        <Text style={styles.addtlInfo}>Additional Info</Text>
-        {renderAdditionalInfo()}
-      </View>
+      <AccountForm mode="edit" />
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
-  container: {
-    gap: 13,
-  },
-  headerDiv: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-around",
-  },
-  headerText: {
-    fontSize: 20,
-  },
-  mainInfoDiv: {
-    paddingHorizontal: 20,
-  },
-  accountName: {
-    height: 40,
-    fontSize: 35,
-    marginTop: 10,
-    marginBottom: 15,
-  },
-  typeDiv: {},
-  inputTitle: {
-    fontWeight: 200,
-    fontSize: 13,
-  },
-  infoDiv: {
-    gap: 15,
-  },
-  infoText: {
-    fontSize: 25,
-  },
-  typeText: {
-    marginTop: 4,
-    fontSize: 25,
-    fontWeight: 500,
-  },
-  addtlInfo: {
-    fontSize: 25,
-    marginBottom: 10,
-  },
-  addtlInfoDiv: {
-    paddingHorizontal: 20,
-  },
-  separator: {
-    height: 1.1,
-    backgroundColor: "#aaaaaaff",
-    marginVertical: 10,
-    width: "100%",
-    margin: "auto",
-  },
-  typeDivDisabled: {
-    backgroundColor: "#f0f0f0",
-    borderColor: "#ddd",
-  },
-  textDisabled: {
-    color: "#999",
-  },
-});
