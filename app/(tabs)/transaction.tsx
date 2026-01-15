@@ -13,7 +13,7 @@ import useTransactionStore from "@/helper/store/useTransactionStore";
 
 export default function TransactionScreen() {
   const db = useDatabase();
-  const { setAccount, setCategory, setId, setAmount, setDescription } =
+  const { setAccount, setCategory, setId, setAmount, setDescription, setTransactionDate } =
     useTransactionStore();
   const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
@@ -114,6 +114,7 @@ export default function TransactionScreen() {
                   setId(item.id);
                   setAmount(item.amount);
                   setDescription(item.description ?? "");
+                  setTransactionDate(item.transactionDate);
 
                   SheetManager.show("transaction-menu-sheet", {
                     payload: {

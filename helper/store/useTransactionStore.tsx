@@ -15,6 +15,8 @@ interface TransactionState {
   setType: (newType: string) => void;
   description: string | null;
   setDescription: (desc: string) => void;
+  transactionDate: string;
+  setTransactionDate: (date: string) => void;
 
   shouldFocusComment: boolean;
   triggerFocus: () => void;
@@ -34,6 +36,8 @@ const useTransactionStore = create<TransactionState>((set) => ({
   setType: (newType) => set({ type: newType }),
   description: null,
   setDescription: (desc: string) => set({ description: desc }),
+  transactionDate: new Date().toISOString(),
+  setTransactionDate: (date) => set({ transactionDate: date }),
 
   shouldFocusComment: false,
   triggerFocus: () => set({ shouldFocusComment: true }),

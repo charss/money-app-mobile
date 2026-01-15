@@ -63,15 +63,16 @@ export const updateTransaction = async (
     updates.amount !== undefined ? cleanMath(updates.amount) : oldTx.amount;
   const newAccountId = updates.account_id ?? oldTx.account_id;
   const newCategoryId = updates.category_id ?? oldTx.category_id;
-
   const newDescription =
     updates.description !== undefined ? updates.description : oldTx.description;
+  const newDate = updates.transaction_date ?? oldTx.transaction_date;
 
   const isNoOp =
     newAmount === oldTx.amount &&
     newAccountId === oldTx.account_id &&
     newCategoryId === oldTx.category_id &&
-    newDescription === oldTx.description;
+    newDescription === oldTx.description &&
+    newDate === oldTx.transaction_date;
 
   if (isNoOp) {
     // nothing changed → do NOTHING
@@ -148,6 +149,7 @@ export const updateTransaction = async (
     ...updates,
     amount: newAmount,
     description: newDescription,
+    transaction_date: newDate,
   };
 
   await db

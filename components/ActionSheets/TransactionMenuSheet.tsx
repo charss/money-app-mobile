@@ -1,8 +1,14 @@
+import DateTimePicker, {
+  DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { deleteTransaction } from "@/services/TransactionServices";
-import { Trash2 } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  deleteTransaction,
+  updateTransaction,
+} from "@/services/TransactionServices";
+import { Calendar, Trash2 } from "lucide-react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import ActionSheet, {
   SheetManager,
   SheetProps,
@@ -10,18 +16,40 @@ import ActionSheet, {
 import TopArea from "../NewTransaction/TopArea";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">
 ) {
   const insets = useSafeAreaInsets();
   const db = useDatabase();
-  const { setType, description } = useTransactionStore();
+  const { description, transactionDate, setType, setTransactionDate } =
+    useTransactionStore();
+
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   useEffect(() => {
     setType("edit");
   }, []);
+
+  const onDateChange = async (
+    event: DateTimePickerEvent,
+    selectedDate?: Date
+  ) => {
+    setShowDatePicker(false);
+
+    if (event.type === "set" && selectedDate && props.payload?.id) {
+      const isoDate = selectedDate.toISOString();
+
+      setTransactionDate(isoDate);
+
+      await updateTransaction(db, props.payload.id, {
+        transaction_date: isoDate,
+      }).then(() => {
+        SheetManager.hide("transaction-menu-sheet");
+      });
+    }
+  };
 
   return (
     <ActionSheet
@@ -75,6 +103,15 @@ export default function TransactionMenuSheet(
         <Pressable
           style={styles.iconButton}
           onPress={() => {
+            setShowDatePicker(true);
+          }}
+        >
+          <Calendar />
+          <Text>Date</Text>
+        </Pressable>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => {
             deleteTransaction(
               db,
               props.payload?.id!,
@@ -99,6 +136,14 @@ export default function TransactionMenuSheet(
           <Text>Transactions</Text>
         </Pressable> */}
       </View>
+      {showDatePicker && (
+        <DateTimePicker
+          value={transactionDate ? new Date(transactionDate) : new Date()}
+          mode="date"
+          display="default"
+          onChange={onDateChange}
+        />
+      )}
     </ActionSheet>
   );
 }
