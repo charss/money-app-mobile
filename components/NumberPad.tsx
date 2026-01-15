@@ -1,8 +1,9 @@
+import { cleanMath } from "@/helper/mathUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import { Check, Delete } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
 
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
@@ -22,11 +23,22 @@ export default function NumberPad({
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
   const [operator, setOperator] = useState("");
+  const account = useTransactionStore((state) => state.account);
+  const category = useTransactionStore((state) => state.category);
 
   const decimalTarget = !operator ? decimalCount : decimalCount2;
   const decimalAction = !operator ? setDecimalCount : setDecimalCount2;
 
   const handleDone = () => {
+    if (!account?.id || !category?.id) {
+      let missing = "";
+      if (!account?.id && !category?.id) missing = "account and category";
+      else if (!account?.id) missing = "account";
+      else if (!category?.id) missing = "category";
+
+      Alert.alert("Error", `Invalid transaction. Missing ${missing}.`);
+      return;
+    }
     actionDone(parseFloat(amount));
     SheetManager.hide("new-transaction-sheet");
     SheetManager.hide("budget-sheet");
@@ -52,10 +64,14 @@ export default function NumberPad({
       newAmount = numbers[0] / numbers[1];
     }
 
+    newAmount = cleanMath(newAmount);
+
     if (Number.isInteger(newAmount)) setDecimalCount(-1);
     else setDecimalCount(2);
+
     setOperator("");
     setDecimalCount2(-1);
+
     let formatted = isNaN(newAmount) ? "0" : formatAmount(newAmount);
     return formatted;
   };
@@ -244,7 +260,7 @@ const styles = StyleSheet.create({
   commentText: {
     padding: 10,
     margin: 10,
-    color: "black"
+    color: "black",
   },
   amountText: {
     wordWrap: "ellipsis",

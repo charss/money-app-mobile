@@ -1,6 +1,7 @@
 import DateBar from "@/components/DateBar";
 import { CATEGORY_TYPES } from "@/constants/General";
 import { accounts, categories, transactions } from "@/db/schema";
+import { cleanMath } from "@/helper/mathUtil";
 import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { toTitleCase } from "@/helper/textUtil";
@@ -96,7 +97,7 @@ export default function CategoryScreen() {
           >
             {/* <View style={styles.progressBar} /> */}
             <Text style={styles.categoryName}>{item.name}</Text>
-            <Text style={styles.total}>{item.total}</Text>
+            <Text style={styles.total}>{cleanMath(parseFloat(item.total))}</Text>
           </Pressable>
         ))}
       </View>

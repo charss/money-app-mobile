@@ -1,6 +1,7 @@
 import { CATEGORY_TYPES } from "@/constants/General";
 import * as schema from "@/db/schema";
 import { accounts, transactions, categories, operations } from "@/db/schema";
+import { cleanMath } from "@/helper/mathUtil";
 import { eq, sql } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
@@ -9,9 +10,10 @@ export const newTransaction = async (
   newTransaction: schema.NewTransaction,
   accountBalance: number
 ) => {
+  const cleanedAmount = cleanMath(newTransaction.amount);
   try {
     await db.insert(transactions).values({
-      amount: newTransaction.amount,
+      amount: cleanedAmount,
       account_id: newTransaction.account_id,
       category_id: newTransaction.category_id,
       transaction_date: newTransaction.transaction_date,
@@ -24,12 +26,13 @@ export const newTransaction = async (
       .returning();
 
     let sign = category[0].type === CATEGORY_TYPES.EXPENSE ? -1 : 1;
+    let updatedBalance = cleanMath(accountBalance + cleanedAmount * sign);
     await db
       .update(accounts)
-      .set({ balance: accountBalance + newTransaction.amount * sign })
+      .set({ balance: updatedBalance })
       .where(eq(accounts.id, newTransaction.account_id));
   } catch (err) {
-    console.error(err);
+    console.error("Error creating transaction", newTransaction, err);
   }
 };
 
@@ -55,7 +58,8 @@ export const updateTransaction = async (
 
   if (!oldCategory) throw new Error("Old category not found");
 
-  const newAmount = updates.amount ?? oldTx.amount;
+  const newAmount =
+    updates.amount !== undefined ? cleanMath(updates.amount) : oldTx.amount;
   const newAccountId = updates.account_id ?? oldTx.account_id;
   const newCategoryId = updates.category_id ?? oldTx.category_id;
 
@@ -103,13 +107,13 @@ export const updateTransaction = async (
   if (!newAccount) throw new Error("New account not found");
 
   if (oldTx.account_id === newAccountId) {
-    const delta = -oldTx.amount * oldSign + newAmount * newSign;
+    const delta = cleanMath(-oldTx.amount * oldSign + newAmount * newSign);
 
     if (delta !== 0) {
       await db
         .update(accounts)
         .set({
-          balance: oldAccount.balance + delta,
+          balance: cleanMath(oldAccount.balance + delta),
           _updated_at: new Date().toISOString(),
         })
         .where(eq(accounts.id, oldTx.account_id));
@@ -118,7 +122,7 @@ export const updateTransaction = async (
     await db
       .update(accounts)
       .set({
-        balance: oldAccount.balance - oldTx.amount * oldSign,
+        balance: cleanMath(oldAccount.balance - oldTx.amount * oldSign),
         _updated_at: new Date().toISOString(),
       })
       .where(eq(accounts.id, oldTx.account_id));
@@ -126,7 +130,7 @@ export const updateTransaction = async (
     await db
       .update(accounts)
       .set({
-        balance: newAccount.balance + newAmount * newSign,
+        balance: cleanMath(newAccount.balance + newAmount * newSign),
         _updated_at: new Date().toISOString(),
       })
       .where(eq(accounts.id, newAccountId));
@@ -135,10 +139,12 @@ export const updateTransaction = async (
   const newRevision = (oldTx.base_revision ?? 0) + 1;
   const updatedAt = new Date().toISOString();
 
+  const cleanedUpdates = { ...updates, amount: newAmount };
+
   await db
     .update(transactions)
     .set({
-      ...updates,
+      ...cleanedUpdates,
       base_revision: newRevision,
       _updated_at: updatedAt,
     })
@@ -168,7 +174,7 @@ export const updateTransaction = async (
 
   return {
     ...oldTx,
-    ...updates,
+    ...cleanedUpdates,
     base_revision: newRevision,
     _updated_at: updatedAt,
   };
