@@ -45,6 +45,7 @@ export default function NewTransactionSheet() {
         { paddingBottom: insets.bottom },
       ]}
       gestureEnabled={true}
+      keyboardHandlerEnabled={false}
     >
       <View style={styles.container}>
         <TopArea />

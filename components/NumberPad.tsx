@@ -2,8 +2,15 @@ import { cleanMath } from "@/helper/mathUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import { Check, Delete } from "lucide-react-native";
-import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
 
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
@@ -26,8 +33,23 @@ export default function NumberPad({
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
 
+  const commentInputRef = useRef<TextInput>(null);
+  const { shouldFocusComment, resetFocus } = useTransactionStore();
+
   const decimalTarget = !operator ? decimalCount : decimalCount2;
   const decimalAction = !operator ? setDecimalCount : setDecimalCount2;
+
+  useEffect(() => {
+  if (shouldFocusComment && commentInputRef.current) {
+    const timer = setTimeout(() => {
+      commentInputRef.current?.blur();
+      commentInputRef.current?.focus();
+      resetFocus();
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }
+}, [shouldFocusComment]);
 
   const handleDone = () => {
     if (!account?.id || !category?.id) {
@@ -206,7 +228,11 @@ export default function NumberPad({
           {amount}
         </Text>
         {withComments && (
-          <TextInput style={styles.commentText} placeholder="Add Comment..." />
+          <TextInput
+            ref={commentInputRef}
+            style={styles.commentText}
+            placeholder="Add Comment..."
+          />
         )}
       </View>
       <View style={styles.numpadArea}>

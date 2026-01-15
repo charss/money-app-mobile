@@ -42,7 +42,19 @@ export default function TransactionMenuSheet(
         <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
           {props.payload?.amount}
         </Text>
-        <TextInput style={styles.commentText} placeholder="Add Comment..." />
+
+        <Pressable
+          onPress={() => {
+            SheetManager.hide("transaction-menu-sheet");
+
+            setTimeout(() => {
+              useTransactionStore.getState().triggerFocus();
+              SheetManager.show("new-transaction-sheet");
+            }, 200);
+          }}
+        >
+          <Text style={styles.commentText}>Add Comment...</Text>
+        </Pressable>
       </Pressable>
 
       <View style={styles.separator} />
