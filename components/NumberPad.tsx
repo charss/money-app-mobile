@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
   commentText: {
     padding: 10,
     margin: 10,
+    color: "black"
   },
   amountText: {
     wordWrap: "ellipsis",
