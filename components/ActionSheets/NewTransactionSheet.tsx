@@ -20,13 +20,14 @@ export default function NewTransactionSheet() {
   const transactionId = useTransactionStore((state) => state.id);
   const transactionType = useTransactionStore((state) => state.type);
 
-  const handleAddTransaction = async (amount: number) => {
+  const handleAddTransaction = async (amount: number, description: string | null) => {
     if (amount === 0) {
       return;
     }
 
     let toAdd: NewTransaction = {
       amount: amount,
+      description: description,
       account_id: account?.id!,
       category_id: category?.id!,
     };

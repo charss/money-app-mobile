@@ -13,6 +13,8 @@ interface TransactionState {
   setCategory: (newCategory: ActiveCategory) => void;
   type: string | null;
   setType: (newType: string) => void;
+  description: string | null;
+  setDescription: (desc: string) => void;
 
   shouldFocusComment: boolean;
   triggerFocus: () => void;
@@ -30,6 +32,8 @@ const useTransactionStore = create<TransactionState>((set) => ({
   setCategory: (newCategory) => set({ category: newCategory }),
   type: "",
   setType: (newType) => set({ type: newType }),
+  description: null,
+  setDescription: (desc: string) => set({ description: desc }),
 
   shouldFocusComment: false,
   triggerFocus: () => set({ shouldFocusComment: true }),

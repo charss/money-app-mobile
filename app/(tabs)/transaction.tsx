@@ -13,10 +13,8 @@ import useTransactionStore from "@/helper/store/useTransactionStore";
 
 export default function TransactionScreen() {
   const db = useDatabase();
-  const setAccount = useTransactionStore((state) => state.setAccount);
-  const setCategory = useTransactionStore((state) => state.setCategory);
-  const setId = useTransactionStore((state) => state.setId);
-  const setAmount = useTransactionStore((state) => state.setAmount);
+  const { setAccount, setCategory, setId, setAmount, setDescription } =
+    useTransactionStore();
   const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
@@ -46,6 +44,7 @@ export default function TransactionScreen() {
         categoryId: transactions.category_id,
         categoryName: categories.name,
         type: categories.type,
+        description: transactions.description,
         transactionDate: sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + 28800, 'unixepoch')`,
       })
       .from(transactions)
@@ -105,16 +104,17 @@ export default function TransactionScreen() {
                   setAccount({
                     id: item.accountId!,
                     name: item.accountName!,
-                    balance: 0
+                    balance: 0,
                   });
                   setCategory({
                     id: item.categoryId,
                     name: item.categoryName!,
                     type: item.type!,
-                  })
+                  });
                   setId(item.id);
                   setAmount(item.amount);
-                  
+                  setDescription(item.description ?? "");
+
                   SheetManager.show("transaction-menu-sheet", {
                     payload: {
                       id: item.id,
@@ -129,11 +129,21 @@ export default function TransactionScreen() {
                 <View style={styles.leftSide}>
                   <Text style={styles.category}>{item.categoryName}</Text>
                   <Text style={styles.account}>{item.accountName}</Text>
+
+                  {item.description && item.description.trim() !== "" && (
+                    <Text style={styles.descriptionText} numberOfLines={1}>
+                      {item.description}
+                    </Text>
+                  )}
                 </View>
 
-                <Text style={[styles.amount, bgColorStyle(item.type!)]}>
-                  {`${CURRENCY}${item.amount}`}
-                </Text>
+                <View style={styles.rightSide}>
+                  <Text style={[styles.amountText, bgColorStyle(item.type!)]}>
+                    {item.type === CATEGORY_TYPES.EXPENSE ? "-" : "+"}
+                    {CURRENCY}
+                    {Math.abs(item.amount).toLocaleString()}
+                  </Text>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -184,27 +194,57 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: "row",
-    alignContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#DCDCDC",
+    alignItems: "flex-start",
+    borderColor: "#FFF",
     justifyContent: "space-between",
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderRadius: 5,
     backgroundColor: "#FFF",
   },
   leftSide: {
-    gap: 3,
+    flex: 1,
+    paddingRight: 10,
+    justifyContent: "flex-start",
   },
   amount: {
     fontSize: 20,
     fontWeight: "600",
   },
   category: {
-    fontSize: 15,
+    fontSize: 17,
+    fontWeight: 700,
+    color: "#1C1C1E",
+    lineHeight: 22,
   },
   account: {
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: 400,
+    color: "#8E8E93",
+    marginTop: 2,
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+  },
+  descriptionText: {
+    fontSize: 13,
+    color: "#A1A1A6",
+    marginTop: 6,
+    fontStyle: "italic",
+    paddingLeft: 10,
+    borderLeftWidth: 2,
+    borderLeftColor: "#E5E5EA",
+    lineHeight: 18,
+  },
+  rightSide: {
+    alignItems: "flex-end",
+    justifyContent: "flex-start",
+    paddingTop: 1,
+  },
+  amountText: {
+    fontSize: 20,
+    fontWeight: "300",
+    textAlign: "right",
+    lineHeight: 22,
+    fontVariant: ["tabular-nums"],
   },
 });

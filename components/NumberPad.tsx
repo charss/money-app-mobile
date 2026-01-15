@@ -30,26 +30,31 @@ export default function NumberPad({
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
   const [operator, setOperator] = useState("");
-  const account = useTransactionStore((state) => state.account);
-  const category = useTransactionStore((state) => state.category);
+  const {
+    account,
+    category,
+    description,
+    setDescription,
+    shouldFocusComment,
+    resetFocus,
+  } = useTransactionStore();
 
   const commentInputRef = useRef<TextInput>(null);
-  const { shouldFocusComment, resetFocus } = useTransactionStore();
 
   const decimalTarget = !operator ? decimalCount : decimalCount2;
   const decimalAction = !operator ? setDecimalCount : setDecimalCount2;
 
   useEffect(() => {
-  if (shouldFocusComment && commentInputRef.current) {
-    const timer = setTimeout(() => {
-      commentInputRef.current?.blur();
-      commentInputRef.current?.focus();
-      resetFocus();
-    }, 500);
+    if (shouldFocusComment && commentInputRef.current) {
+      const timer = setTimeout(() => {
+        commentInputRef.current?.blur();
+        commentInputRef.current?.focus();
+        resetFocus();
+      }, 500);
 
-    return () => clearTimeout(timer);
-  }
-}, [shouldFocusComment]);
+      return () => clearTimeout(timer);
+    }
+  }, [shouldFocusComment]);
 
   const handleDone = () => {
     if (!account?.id || !category?.id) {
@@ -61,7 +66,7 @@ export default function NumberPad({
       Alert.alert("Error", `Invalid transaction. Missing ${missing}.`);
       return;
     }
-    actionDone(parseFloat(amount));
+    actionDone(parseFloat(amount), description);
     SheetManager.hide("new-transaction-sheet");
     SheetManager.hide("budget-sheet");
   };
@@ -231,7 +236,10 @@ export default function NumberPad({
           <TextInput
             ref={commentInputRef}
             style={styles.commentText}
-            placeholder="Add Comment..."
+            placeholder="Add Description..."
+            value={description ?? ""}
+            onChangeText={setDescription}
+            disableFullscreenUI={true}
           />
         )}
       </View>
@@ -284,9 +292,8 @@ const styles = StyleSheet.create({
     // borderWidth: 2,
   },
   commentText: {
-    padding: 10,
-    margin: 10,
-    color: "black",
+    color: "#4B5563",
+    fontStyle: "italic",
   },
   amountText: {
     wordWrap: "ellipsis",

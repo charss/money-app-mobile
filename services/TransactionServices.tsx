@@ -17,6 +17,7 @@ export const newTransaction = async (
       account_id: newTransaction.account_id,
       category_id: newTransaction.category_id,
       transaction_date: newTransaction.transaction_date,
+      description: newTransaction.description,
     });
 
     let category = await db
@@ -63,10 +64,14 @@ export const updateTransaction = async (
   const newAccountId = updates.account_id ?? oldTx.account_id;
   const newCategoryId = updates.category_id ?? oldTx.category_id;
 
+  const newDescription =
+    updates.description !== undefined ? updates.description : oldTx.description;
+
   const isNoOp =
     newAmount === oldTx.amount &&
     newAccountId === oldTx.account_id &&
-    newCategoryId === oldTx.category_id;
+    newCategoryId === oldTx.category_id &&
+    newDescription === oldTx.description;
 
   if (isNoOp) {
     // nothing changed → do NOTHING
@@ -139,7 +144,11 @@ export const updateTransaction = async (
   const newRevision = (oldTx.base_revision ?? 0) + 1;
   const updatedAt = new Date().toISOString();
 
-  const cleanedUpdates = { ...updates, amount: newAmount };
+  const cleanedUpdates = {
+    ...updates,
+    amount: newAmount,
+    description: newDescription,
+  };
 
   await db
     .update(transactions)

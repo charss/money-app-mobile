@@ -10,14 +10,18 @@ import ActionSheet, {
 import TopArea from "../NewTransaction/TopArea";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect } from "react";
 
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">
 ) {
   const insets = useSafeAreaInsets();
   const db = useDatabase();
-  const setTransactionType = useTransactionStore((state) => state.setType);
-  setTransactionType("edit");
+  const { setType, description } = useTransactionStore();
+
+  useEffect(() => {
+    setType("edit");
+  }, []);
 
   return (
     <ActionSheet
@@ -53,7 +57,15 @@ export default function TransactionMenuSheet(
             }, 200);
           }}
         >
-          <Text style={styles.commentText}>Add Comment...</Text>
+          <Text
+            style={[
+              styles.descriptionBase,
+              !description && styles.placeholderColor,
+            ]}
+            numberOfLines={1}
+          >
+            {description || "Add description..."}
+          </Text>
         </Pressable>
       </Pressable>
 
@@ -111,10 +123,6 @@ const styles = StyleSheet.create({
     padding: 10,
     // borderWidth: 2,
   },
-  commentText: {
-    padding: 10,
-    margin: 10,
-  },
   amountText: {
     wordWrap: "ellipsis",
     fontSize: 40,
@@ -131,5 +139,14 @@ const styles = StyleSheet.create({
     marginVertical: 10, // space above and below
     width: "92%", // full width of parent
     margin: "auto",
+  },
+  descriptionBase: {
+    fontSize: 13,
+    color: "#4B5563",
+    marginTop: 1,
+    fontStyle: "italic",
+  },
+  placeholderColor: {
+    color: "#aaaaaa",
   },
 });

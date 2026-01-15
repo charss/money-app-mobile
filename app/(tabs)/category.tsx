@@ -14,10 +14,8 @@ import { SheetManager } from "react-native-actions-sheet";
 
 export default function CategoryScreen() {
   const db = useDatabase();
-  const setAccount = useTransactionStore((state) => state.setAccount);
-  const setCategory = useTransactionStore((state) => state.setCategory);
-  const setAmount = useTransactionStore((state) => state.setAmount);
-  const setTransactionType = useTransactionStore((state) => state.setType);
+  const { setAccount, setCategory, setAmount, setType, setDescription } =
+    useTransactionStore();
   const { startDate, endDate } = useDateStore();
 
   let d: Date = new Date();
@@ -77,7 +75,8 @@ export default function CategoryScreen() {
               });
               setCategory(item);
               setAmount(0);
-              setTransactionType("new");
+              setDescription("");
+              setType("new");
               SheetManager.show("new-transaction-sheet");
             }}
             onLongPress={async () => {
@@ -97,7 +96,9 @@ export default function CategoryScreen() {
           >
             {/* <View style={styles.progressBar} /> */}
             <Text style={styles.categoryName}>{item.name}</Text>
-            <Text style={styles.total}>{cleanMath(parseFloat(item.total))}</Text>
+            <Text style={styles.total}>
+              {cleanMath(parseFloat(item.total))}
+            </Text>
           </Pressable>
         ))}
       </View>

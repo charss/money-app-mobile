@@ -49,6 +49,7 @@ export const transactions = sqliteTable("transactions", {
   account_id: text().notNull().references(() => accounts.id),
   category_id: text().notNull().references(() => categories.id),
   amount: integer({ mode: 'number' }).notNull(),
+  description: text("description"),
 
   base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
