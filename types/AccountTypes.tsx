@@ -3,3 +3,29 @@ export type ActiveAccount = {
   name: string;
   balance: number;
 };
+
+export enum AccountType {
+  regular = "regular",
+  debt = "debt",
+  savings = "savings",
+}
+
+export interface AccountRow {
+  id: string;
+  name: string;
+  account_type: AccountType;
+
+  // Regular fields
+  balance: number;
+  credit_limit: number;
+
+  // Debt fields
+  owed: number;
+  total_debt: number;
+
+  // Savings fields
+  goal: number;
+
+  // Optional metadata
+  is_fave_account: boolean;
+}

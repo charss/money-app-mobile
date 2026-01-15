@@ -33,7 +33,7 @@ export const newTransaction = async (
   }
 };
 
-export const editTransaction = async (
+export const updateTransaction = async (
   db: ExpoSQLiteDatabase<typeof schema>,
   id: string,
   updates: Partial<schema.NewTransaction>

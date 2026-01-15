@@ -10,7 +10,7 @@ const KEY_COLOR = "#f3f3f3";
 export default function NumberPad({
   actionDone,
   inputTitle,
-  defaultInput = 0, 
+  defaultInput = 0,
   withComments = true,
 }: {
   actionDone: Function;
@@ -18,7 +18,6 @@ export default function NumberPad({
   defaultInput?: number;
   withComments?: boolean;
 }) {
-  const category = useTransactionStore((state) => state.category);
   const [amount, setAmount] = useState(defaultInput.toString());
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
@@ -40,9 +39,7 @@ export default function NumberPad({
       numbers = numbers.slice(1);
     }
 
-    if (isNaN(numbers[1])) {
-      return "";
-    }
+    if (isNaN(numbers[1])) return "";
 
     let newAmount = 0;
     if (operator === "+") {
@@ -55,12 +52,8 @@ export default function NumberPad({
       newAmount = numbers[0] / numbers[1];
     }
 
-    if (Number.isInteger(newAmount)) {
-      setDecimalCount(-1);
-    } else {
-      setDecimalCount(2);
-    }
-
+    if (Number.isInteger(newAmount)) setDecimalCount(-1);
+    else setDecimalCount(2);
     setOperator("");
     setDecimalCount2(-1);
     let formatted = isNaN(newAmount) ? "0" : formatAmount(newAmount);
@@ -75,9 +68,7 @@ export default function NumberPad({
       return;
     }
 
-    if (amount === "-" && symbol === "-") {
-      return;
-    }
+    if (amount === "-" && symbol === "-") return;
 
     if (operator) {
       tempAmount = handleDoEquation();
@@ -109,9 +100,7 @@ export default function NumberPad({
     //   variable = operand;
     // }
 
-    if (digit === "." && decimalTarget >= 0) {
-      return;
-    }
+    if (digit === "." && decimalTarget >= 0) return;
 
     if (digit === "." && decimalTarget === -1) {
       setAmount(amount + digit);
@@ -125,32 +114,22 @@ export default function NumberPad({
       return;
     }
 
-    if (decimalTarget >= 2) {
-      return;
-    } else if (decimalTarget !== -1 && decimalTarget <= 2) {
+    if (decimalTarget >= 2) return;
+    else if (decimalTarget !== -1 && decimalTarget <= 2)
       decimalAction(decimalTarget + 1);
-    }
 
     setAmount(amount + digit);
   };
 
   const handleBackspace = () => {
-    if (amount === "0") {
-      return;
-    }
+    if (amount === "0") return;
     let newAmount = amount.substring(0, amount.length - 1);
 
-    if (newAmount === "") {
-      newAmount = "0";
-    }
+    if (newAmount === "") newAmount = "0";
 
-    if (MATH_SYMBOLS.includes(amount[amount.length - 1])) {
-      setOperator("");
-    }
+    if (MATH_SYMBOLS.includes(amount[amount.length - 1])) setOperator("");
 
-    if (decimalTarget >= 0) {
-      decimalAction(decimalTarget - 1);
-    }
+    if (decimalTarget >= 0) decimalAction(decimalTarget - 1);
 
     setAmount(newAmount);
   };
@@ -206,7 +185,6 @@ export default function NumberPad({
   return (
     <View style={styles.container}>
       <View style={styles.amountArea}>
-        {/* <Text>{toTitleCase(category?.type!)}</Text> */}
         <Text>{toTitleCase(inputTitle)}</Text>
         <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
           {amount}
@@ -287,7 +265,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     flex: 1,
-    borderColor: "gray",
+    borderColor: "#E0E0E0",
     borderRadius: 9,
     width: "100%",
   },

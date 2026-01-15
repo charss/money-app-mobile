@@ -2,7 +2,7 @@ import { NewTransaction } from "@/db/schema";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
 import {
-  editTransaction,
+  updateTransaction,
   newTransaction,
 } from "@/services/TransactionServices";
 import { StyleSheet, View } from "react-native";
@@ -32,7 +32,7 @@ export default function NewTransactionSheet() {
     };
 
     if (transactionType === "edit") {
-      editTransaction(db, transactionId!, toAdd);
+      updateTransaction(db, transactionId!, toAdd);
     } else {
       newTransaction(db, toAdd, account?.balance!);
     }

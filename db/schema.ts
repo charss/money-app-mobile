@@ -6,9 +6,20 @@ import { AnySQLiteColumn, integer, sqliteTable, text, unique } from 'drizzle-orm
 export const accounts = sqliteTable("accounts", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
   name: text().notNull(),
-  balance: integer({ mode: 'number' }).notNull().default(0.0),
-  is_fave_account: integer({ mode: 'boolean' }),
-  account_type: text().notNull(),
+  account_type: text().notNull(), // "Regular" | "Debt" | "Savings"
+
+  // Regular account fields
+  balance: integer({ mode: "number" }).notNull().default(0),
+  credit_limit: integer({ mode: "number" }).notNull().default(0),
+
+  // Debt account fields
+  owed: integer({ mode: "number" }).notNull().default(0),
+  total_debt: integer({ mode: "number" }).notNull().default(0),
+
+  // Savings account fields
+  goal: integer({ mode: "number" }).notNull().default(0),
+
+  is_fave_account: integer({ mode: "boolean" }),
 
   base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),

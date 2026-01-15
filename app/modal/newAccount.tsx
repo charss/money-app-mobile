@@ -1,62 +1,166 @@
-import InlineDropdown from "@/components/InlineDropdown";
-import * as schema from "@/db/schema";
+import { NewAccount } from "@/db/schema";
+import { useAccountStore } from "@/helper/store/useAccountStore";
+import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { newAccount } from "@/services/AccountService";
-import { Link } from "expo-router";
-import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccountType, AccountRow } from "@/types/AccountTypes";
+import { router } from "expo-router";
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SheetManager } from "react-native-actions-sheet";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const ACCOUNT_TYPES = ["Regular", "Debt", "Savings"];
 export default function NewAccountModal() {
-  const [accountName, setAccountName] = useState("");
-  const [accountType, setAccountType] = useState(ACCOUNT_TYPES[0]);
+  const { account, updateField, reset } = useAccountStore();
 
   const db = useDatabase();
 
+  const ACCOUNT_FIELDS: Record<
+    AccountType,
+    { label: string; key: keyof AccountRow; inputTitle?: string }[]
+  > = {
+    regular: [
+      {
+        label: "Account Balance",
+        key: "balance",
+        inputTitle: "Account Balance",
+      },
+      {
+        label: "Credit Limit",
+        key: "credit_limit",
+        inputTitle: "Credit Limit",
+      },
+    ],
+    savings: [
+      {
+        label: "Account Balance",
+        key: "balance",
+        inputTitle: "Account Balance",
+      },
+      { label: "Goal", key: "goal", inputTitle: "Goal" },
+    ],
+    debt: [
+      { label: "I am owed", key: "owed", inputTitle: "I am owed" },
+      { label: "Total Debt", key: "total_debt", inputTitle: "Total Debt" },
+    ],
+  };
+
+  const handleOpenNumpad = (key: keyof AccountRow, inputTitle?: string) => {
+    if (!inputTitle) return;
+
+    const value = account[key];
+
+    SheetManager.show("numpad-sheet", {
+      payload: {
+        inputTitle,
+        onSubmit: (newValue: number) => {
+          updateField(key, newValue);
+        },
+        // input: typeof value === "number" ? value : 0, // safe fallback
+      },
+    });
+  };
+
   const handleAddAccount = async () => {
-    if (!accountName || !accountType) {
+    if (!account.name || !account.account_type) {
       let missing = "";
-      if (!accountName && !accountType) missing = "name and type";
-      else if (!accountName) missing = "name";
-      else if (!accountType) missing = "type";
+      if (!account.name && !account.account_type) missing = "name and type";
+      else if (!account.name) missing = "name";
+      else if (!account.account_type) missing = "type";
 
       Alert.alert("Error", `Invalid account. Missing ${missing}.`);
       return;
     }
 
-    let toAdd: schema.NewAccount = {
-      name: accountName,
-      account_type: accountType,
+    const toAdd: NewAccount = {
+      name: account.name,
+      account_type: account.account_type,
+      balance: account.balance,
+      credit_limit: account.credit_limit,
+      owed: account.owed,
+      total_debt: account.total_debt,
+      goal: account.goal,
+      is_fave_account: account.is_fave_account,
     };
-    newAccount(db, toAdd);
+
+    await newAccount(db, toAdd);
+    reset();
+    router.back();
+  };
+
+  const renderAdditionalInfo = () => {
+    const fields = ACCOUNT_FIELDS[account.account_type];
+    return (
+      <View style={styles.infoDiv}>
+        {fields.map(({ label, key, inputTitle }) => (
+          <Pressable
+            key={key as string}
+            onPress={() => handleOpenNumpad(key, inputTitle)}
+          >
+            <Text style={styles.inputTitle}>{label}</Text>
+            <Text style={styles.infoText}>{account[key]}</Text>
+          </Pressable>
+        ))}
+      </View>
+    );
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.headerDiv}>
-        <Link href="../">
+        <Pressable
+          onPress={() => {
+            reset();
+            router.back();
+          }}
+        >
           <Text>Cancel</Text>
-        </Link>
-        <Text style={styles.headerText}>Account</Text>
-        <Link href="../" onPress={handleAddAccount}>
+        </Pressable>
+        <Text style={styles.headerText}>New Account</Text>
+
+        <Pressable onPress={handleAddAccount}>
           <Text>Done</Text>
-        </Link>
+        </Pressable>
       </View>
 
-      <TextInput
-        style={styles.input}
-        onChangeText={setAccountName}
-        value={accountName}
-        placeholder="Account Name*"
-      />
-      <InlineDropdown data={ACCOUNT_TYPES} onSelect={setAccountType} />
+      <View style={styles.mainInfoDiv}>
+        <TextInput
+          style={styles.accountName}
+          onChangeText={(text) => updateField("name", text)}
+          value={account.name}
+          placeholder="Name*"
+        />
+
+        <Pressable
+          onPress={async () => {
+            SheetManager.show("account-type-drawer-sheet");
+          }}
+          style={styles.typeDiv}
+        >
+          <Text style={styles.inputTitle}>Account Type</Text>
+          <Text style={styles.typeText}>
+            {toTitleCase(account.account_type)}
+          </Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.separator} />
+      <View style={styles.addtlInfoDiv}>
+        <Text style={styles.addtlInfo}>Additional Info</Text>
+        {renderAdditionalInfo()}
+      </View>
     </SafeAreaView>
   );
 }
 const styles = StyleSheet.create({
   container: {
-    padding: 4,
+    gap: 13,
   },
   headerDiv: {
     alignItems: "center",
@@ -66,10 +170,43 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 20,
   },
-  input: {
+  mainInfoDiv: {
+    paddingHorizontal: 20,
+  },
+  accountName: {
     height: 40,
-    margin: 12,
-    borderWidth: 1,
-    padding: 10,
+    fontSize: 35,
+    marginTop: 10,
+    marginBottom: 15,
+  },
+  typeDiv: {},
+  inputTitle: {
+    fontWeight: 200,
+    fontSize: 13,
+  },
+  infoDiv: {
+    gap: 15,
+  },
+  infoText: {
+    fontSize: 25,
+  },
+  typeText: {
+    marginTop: 4,
+    fontSize: 25,
+    fontWeight: 500,
+  },
+  addtlInfo: {
+    fontSize: 25,
+    marginBottom: 10,
+  },
+  addtlInfoDiv: {
+    paddingHorizontal: 20,
+  },
+  separator: {
+    height: 1.1,
+    backgroundColor: "#aaaaaaff",
+    marginVertical: 10,
+    width: "100%",
+    margin: "auto",
   },
 });

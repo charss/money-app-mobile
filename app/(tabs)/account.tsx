@@ -1,22 +1,16 @@
-import * as schema from "@/db/schema";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { SheetManager } from "react-native-actions-sheet";
 
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { accounts } from "@/db/schema";
 import { toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import "react-native-get-random-values";
 
 export default function AccountScreen() {
   const db = useDatabase();
-  const { data } = useLiveQuery(db.select().from(schema.accounts));
+  const { data } = useLiveQuery(db.select().from(accounts));
 
   const renderAccounts = (type: string) => {
     let title = toTitleCase(type);
@@ -63,12 +57,6 @@ export default function AccountScreen() {
         {renderAccounts("regular")}
         {renderAccounts("savings")}
         {renderAccounts("debt")}
-        {/* <Button
-          title="Add Account"
-          onPress={async () => {
-            SheetManager.show("example-sheet");
-          }}
-        /> */}
       </ScrollView>
     </View>
   );
