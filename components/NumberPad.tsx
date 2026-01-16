@@ -28,7 +28,7 @@ export default function NumberPad({
   withComments?: boolean;
   isBudget?: boolean;
 }) {
-  const [amount, setAmount] = useState(defaultInput.toString());
+  const [amount, setAmount] = useState("0");
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
   const [operator, setOperator] = useState("");
@@ -45,6 +45,31 @@ export default function NumberPad({
 
   const decimalTarget = !operator ? decimalCount : decimalCount2;
   const decimalAction = !operator ? setDecimalCount : setDecimalCount2;
+
+  const formatDisplay = (val: string) => {
+    if (val === "-") return "-";
+    const parts = val.split(/([\+\-\*\/])/);
+    return parts
+      .map((part) => {
+        if (MATH_SYMBOLS.includes(part) || part === "") return part;
+        const [integer, decimal] = part.split(".");
+        const formattedInt = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return decimal !== undefined
+          ? `${formattedInt}.${decimal}`
+          : formattedInt;
+      })
+      .join("");
+  };
+
+  useEffect(() => {
+    if (defaultInput !== undefined) {
+      const strVal = defaultInput.toString();
+      setAmount(strVal);
+      if (strVal.includes(".")) {
+        setDecimalCount(strVal.split(".")[1].length);
+      }
+    }
+  }, [defaultInput]);
 
   useEffect(() => {
     if (shouldFocusComment && commentInputRef.current) {
@@ -68,7 +93,13 @@ export default function NumberPad({
       Alert.alert("Error", `Invalid transaction. Missing ${missing}.`);
       return;
     }
-    actionDone(parseFloat(amount), description);
+
+    let finalValue = parseFloat(amount);
+    if (isBudget && finalValue < 0) {
+      finalValue = Math.abs(finalValue);
+    }
+    actionDone(finalValue, description);
+
     SheetManager.hide("new-transaction-sheet");
     SheetManager.hide("budget-sheet");
   };
@@ -83,20 +114,20 @@ export default function NumberPad({
     if (isNaN(numbers[1])) return "";
 
     let newAmount = 0;
-    if (operator === "+") {
-      newAmount = numbers[0] + numbers[1];
-    } else if (operator === "-") {
-      newAmount = numbers[0] - numbers[1];
-    } else if (operator === "*") {
-      newAmount = numbers[0] * numbers[1];
-    } else if (operator === "/") {
-      newAmount = numbers[0] / numbers[1];
-    }
+    if (operator === "+") newAmount = numbers[0] + numbers[1];
+    else if (operator === "-") newAmount = numbers[0] - numbers[1];
+    else if (operator === "*") newAmount = numbers[0] * numbers[1];
+    else if (operator === "/") newAmount = numbers[0] / numbers[1];
 
     newAmount = cleanMath(newAmount);
 
-    if (Number.isInteger(newAmount)) setDecimalCount(-1);
-    else setDecimalCount(2);
+    const resultStr = newAmount.toString();
+    if (resultStr.includes(".")) {
+      setDecimalCount(resultStr.split(".")[1].length);
+    } else {
+      setDecimalCount(-1);
+    }
+    setDecimalCount2(-1);
 
     setOperator("");
     setDecimalCount2(-1);
@@ -109,6 +140,7 @@ export default function NumberPad({
     let tempAmount: string = amount;
 
     if (amount === "0" && symbol === "-") {
+      if (isBudget) return
       setAmount("-");
       return;
     }
@@ -137,14 +169,6 @@ export default function NumberPad({
   };
 
   const handleNumberClick = (digit: string) => {
-    // let action = setAmount;
-    // let variable = amount;
-
-    // if (operator) {
-    //   action = setOperand;
-    //   variable = operand;
-    // }
-
     if (digit === "." && decimalTarget >= 0) return;
 
     if (digit === "." && decimalTarget === -1) {
@@ -154,7 +178,6 @@ export default function NumberPad({
     }
 
     if (amount === "0") {
-      setAmount(digit);
       setAmount(digit);
       return;
     }
@@ -168,14 +191,21 @@ export default function NumberPad({
 
   const handleBackspace = () => {
     if (amount === "0") return;
-    let newAmount = amount.substring(0, amount.length - 1);
+    const lastChar = amount[amount.length - 1];
+    const newAmount = amount.slice(0, -1) || "0";
 
-    if (newAmount === "") newAmount = "0";
-
-    if (MATH_SYMBOLS.includes(amount[amount.length - 1])) setOperator("");
-
-    if (decimalTarget >= 0) decimalAction(decimalTarget - 1);
-
+    if (MATH_SYMBOLS.includes(lastChar)) {
+      setOperator("");
+    } else {
+      // Heal decimal state based on current operand
+      const parts = newAmount.split(/[\+\-\*\/]/);
+      const current = parts[parts.length - 1];
+      if (!current.includes(".")) {
+        decimalAction(-1);
+      } else {
+        decimalAction(current.split(".")[1].length);
+      }
+    }
     setAmount(newAmount);
   };
 
@@ -232,7 +262,7 @@ export default function NumberPad({
       <View style={styles.amountArea}>
         <Text>{toTitleCase(inputTitle)}</Text>
         <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
-          {amount}
+          {formatDisplay(amount)}
         </Text>
         {withComments && (
           <TextInput
