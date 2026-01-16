@@ -113,7 +113,7 @@ export default function MoreScreen() {
                   { backgroundColor: budgetAction.bgColor },
                 ]}
                 onPress={() => {
-                  router.push("/more/budget");
+                  router.push("/(tabs)/budget");
                 }}
               >
                 <Coins

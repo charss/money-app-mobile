@@ -3,6 +3,7 @@ import { useAuthStore } from "@/helper/store/useAuthStore";
 import { Link, Redirect, Tabs } from "expo-router";
 import {
   ChartPie,
+  Coins,
   House,
   Menu,
   Plus,
@@ -102,6 +103,13 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => (
             <ReceiptText size={ICON_SIZE} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="budget"
+        options={{
+          title: "Budget",
+          tabBarIcon: ({ color }) => <Coins size={ICON_SIZE} color={color} />,
         }}
       />
       <Tabs.Screen

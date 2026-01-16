@@ -20,11 +20,13 @@ export default function NumberPad({
   inputTitle,
   defaultInput = 0,
   withComments = true,
+  isBudget = false,
 }: {
   actionDone: Function;
   inputTitle: string;
   defaultInput?: number;
   withComments?: boolean;
+  isBudget?: boolean;
 }) {
   const [amount, setAmount] = useState(defaultInput.toString());
   const [decimalCount, setDecimalCount] = useState(-1);
@@ -57,7 +59,7 @@ export default function NumberPad({
   }, [shouldFocusComment]);
 
   const handleDone = () => {
-    if (!account?.id || !category?.id) {
+    if (!isBudget && (!account?.id || !category?.id)) {
       let missing = "";
       if (!account?.id && !category?.id) missing = "account and category";
       else if (!account?.id) missing = "account";

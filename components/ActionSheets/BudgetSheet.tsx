@@ -1,21 +1,16 @@
-import { NewBudget, NewTransaction } from "@/db/schema";
-import useTransactionStore from "@/helper/store/useTransactionStore";
+import { NewBudget } from "@/db/schema";
+import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
 import useDatabase from "@/hooks/useDatabase";
-import { newTransaction } from "@/services/TransactionServices";
+import { newBudget } from "@/services/BudgetService";
 import { StyleSheet, View } from "react-native";
 import ActionSheet, { SheetProps } from "react-native-actions-sheet";
-import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
-import { newBudget } from "@/services/BudgetService";
-import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
 
 export default function BudgetSheet(props: SheetProps<"budget-sheet">) {
   const db = useDatabase();
 
   const month = useDateBudgetStore((state) => state.month);
   const year = useDateBudgetStore((state) => state.year);
-  const account = useTransactionStore((state) => state.account);
-  // const category = useTransactionStore((state) => state.category);
   const triggerUpdate = useDateBudgetStore((state) => state.triggerUpdate);
 
   const handleAddTransaction = async (amount: number) => {
@@ -48,6 +43,7 @@ export default function BudgetSheet(props: SheetProps<"budget-sheet">) {
           inputTitle={`Budget for ${props.payload?.name}`}
           defaultInput={props.payload?.budgetAmount}
           withComments={false}
+          isBudget={true}
         />
       </View>
     </ActionSheet>
