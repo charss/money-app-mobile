@@ -10,11 +10,18 @@ import { format } from "date-fns-tz";
 import { SheetManager } from "react-native-actions-sheet";
 import { CATEGORY_TYPES, CURRENCY } from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
+import { formatAmount } from "@/helper/textUtil";
 
 export default function TransactionScreen() {
   const db = useDatabase();
-  const { setAccount, setCategory, setId, setAmount, setDescription, setTransactionDate } =
-    useTransactionStore();
+  const {
+    setAccount,
+    setCategory,
+    setId,
+    setAmount,
+    setDescription,
+    setTransactionDate,
+  } = useTransactionStore();
   const { startDate, endDate } = useDateStore();
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
@@ -142,7 +149,7 @@ export default function TransactionScreen() {
                   <Text style={[styles.amountText, bgColorStyle(item.type!)]}>
                     {item.type === CATEGORY_TYPES.EXPENSE ? "-" : "+"}
                     {CURRENCY}
-                    {Math.abs(item.amount).toLocaleString()}
+                    {formatAmount(Math.abs(item.amount))}
                   </Text>
                 </View>
               </Pressable>

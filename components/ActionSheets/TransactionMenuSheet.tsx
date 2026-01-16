@@ -1,7 +1,7 @@
 import DateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { toTitleCase } from "@/helper/textUtil";
+import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import {
   deleteTransaction,
@@ -72,7 +72,7 @@ export default function TransactionMenuSheet(
       >
         <Text>{toTitleCase(props.payload?.type!)}</Text>
         <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
-          {props.payload?.amount}
+          {formatAmount(props.payload!.amount)}
         </Text>
 
         <Pressable

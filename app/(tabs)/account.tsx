@@ -4,7 +4,7 @@ import { SheetManager } from "react-native-actions-sheet";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { accounts } from "@/db/schema";
-import { toTitleCase } from "@/helper/textUtil";
+import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import "react-native-get-random-values";
 
@@ -44,7 +44,7 @@ export default function AccountScreen() {
             key={item.id}
           >
             <Text style={styles.accountName}>{item.name}</Text>
-            <Text>{item.balance}</Text>
+            <Text>{formatAmount(item.balance)}</Text>
           </Pressable>
         ))}
       </View>

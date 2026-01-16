@@ -6,8 +6,11 @@ export const toTitleCase = (str: string): string => {
 
 export const formatAmount = (amount: number) => {
   if (Number.isInteger(amount)) {
-    return amount.toString();
+    return amount.toLocaleString();
   } else {
-    return amount.toFixed(2)
+    return amount.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   }
-}
+};

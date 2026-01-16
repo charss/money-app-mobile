@@ -4,7 +4,7 @@ import { accounts, categories, transactions } from "@/db/schema";
 import { cleanMath } from "@/helper/mathUtil";
 import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
-import { toTitleCase } from "@/helper/textUtil";
+import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
@@ -97,7 +97,7 @@ export default function CategoryScreen() {
             {/* <View style={styles.progressBar} /> */}
             <Text style={styles.categoryName}>{item.name}</Text>
             <Text style={styles.total}>
-              {cleanMath(parseFloat(item.total))}
+              {formatAmount(parseFloat(item.total))}
             </Text>
           </Pressable>
         ))}
