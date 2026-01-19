@@ -39,6 +39,7 @@ export function AccountForm({ mode }: AccountFormProps) {
     SheetManager.show("numpad-sheet", {
       payload: {
         inputTitle,
+        defaultValue: (account[key as keyof typeof account] as number) || 0,
         onSubmit: (newValue: number) => updateField(key, newValue),
       },
     });

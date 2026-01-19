@@ -1,7 +1,6 @@
 import AccountMenuSheet from "@/components/ActionSheets/AccountMenuSheet";
 import AccountsDrawerSheet from "@/components/ActionSheets/AccountsDrawerSheet";
 import AccountTypeDrawerSheet from "@/components/ActionSheets/AccountTypeDrawerSheet";
-import BudgetSheet from "@/components/ActionSheets/BudgetSheet";
 import CategoriesDrawerSheet from "@/components/ActionSheets/CategoriesDrawerSheet";
 import CategoryMenuSheet from "@/components/ActionSheets/CategoryMenuSheet";
 import CategoryTypeDrawerSheet from "@/components/ActionSheets/CategoryTypeDrawerSheet";
@@ -19,7 +18,6 @@ registerSheet("accounts-drawer-sheet", AccountsDrawerSheet);
 registerSheet("account-menu-sheet", AccountMenuSheet);
 registerSheet("date-period-menu-sheet", DatePeriodMenuSheet);
 registerSheet("transaction-menu-sheet", TransactionMenuSheet);
-registerSheet("budget-sheet", BudgetSheet);
 registerSheet("category-menu-sheet", CategoryMenuSheet);
 registerSheet("account-type-drawer-sheet", AccountTypeDrawerSheet);
 registerSheet("category-type-drawer-sheet", CategoryTypeDrawerSheet);
@@ -53,19 +51,12 @@ declare module "react-native-actions-sheet" {
         amount: number;
       };
     }>;
-    "budget-sheet": SheetDefinition<{
-      payload: {
-        categoryId: string;
-        name: string;
-        budgetAmount: number;
-        budgetId: string | null;
-      };
-    }>;
     "account-type-drawer-sheet": SheetDefinition;
     "category-type-drawer-sheet": SheetDefinition;
     "numpad-sheet": SheetDefinition<{
       payload: {
         inputTitle: string;
+        defaultValue: number;
         onSubmit: (value: number) => void;
       };
     }>;

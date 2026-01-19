@@ -17,7 +17,7 @@ const COLORS = {
 };
 
 export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
-  const [currentInput, setCurrentInput] = useState("0");
+  const [currentInput, setCurrentInput] = useState(props.payload!.defaultValue.toString());
   const insets = useSafeAreaInsets();
 
   const [mode, setMode] = useState<"CREDIT" | "BALANCE">("BALANCE");
