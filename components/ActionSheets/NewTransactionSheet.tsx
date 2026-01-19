@@ -1,15 +1,17 @@
 import { NewTransaction } from "@/db/schema";
+import { formatDateBar } from "@/helper/dateUtil";
+import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
 import {
-  updateTransaction,
   newTransaction,
+  updateTransaction,
 } from "@/services/TransactionServices";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import ActionSheet from "react-native-actions-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function NewTransactionSheet() {
   const insets = useSafeAreaInsets();
@@ -19,6 +21,8 @@ export default function NewTransactionSheet() {
   const amount = useTransactionStore((state) => state.amount);
   const transactionId = useTransactionStore((state) => state.id);
   const transactionType = useTransactionStore((state) => state.type);
+  const {startDate} = useDateStore();
+  let newTransactionDate = new Date(`${startDate!}Z`);
 
   const handleAddTransaction = async (amount: number, description: string | null) => {
     if (amount === 0) {
@@ -30,6 +34,7 @@ export default function NewTransactionSheet() {
       description: description,
       account_id: account?.id!,
       category_id: category?.id!,
+      transaction_date: startDate!
     };
 
     if (transactionType === "edit") {
@@ -56,6 +61,7 @@ export default function NewTransactionSheet() {
           defaultInput={amount}
         />
       </View>
+      <Text style={styles.transactionDate}>{formatDateBar(newTransactionDate)}</Text>
     </ActionSheet>
   );
 }
@@ -72,4 +78,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: "100%",
   },
+  transactionDate: {
+    textAlign: "center",
+    fontWeight: 600
+  }
 });

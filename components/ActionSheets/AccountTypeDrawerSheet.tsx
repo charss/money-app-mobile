@@ -4,12 +4,9 @@ import { AccountType } from "@/types/AccountTypes";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import ActionSheet, {
   SheetManager,
-  SheetProps,
 } from "react-native-actions-sheet";
 
-export default function AccountTypeDrawerSheet(
-  props: SheetProps<"account-menu-sheet">
-) {
+export default function AccountTypeDrawerSheet() {
   const { account, updateField, changeType } = useAccountStore();
 
   const handleSetAccountType = (type: AccountType) => {
@@ -29,7 +26,9 @@ export default function AccountTypeDrawerSheet(
           ]}
           onPress={() => handleSetAccountType(AccountType.regular)}
         >
-          <Text style={styles.accountType}>{toTitleCase(AccountType.regular)}</Text>
+          <Text style={styles.accountType}>
+            {toTitleCase(AccountType.regular)}
+          </Text>
         </Pressable>
         <Pressable
           style={[
@@ -38,7 +37,9 @@ export default function AccountTypeDrawerSheet(
           ]}
           onPress={() => handleSetAccountType(AccountType.debt)}
         >
-          <Text style={styles.accountType}>{toTitleCase(AccountType.debt)}</Text>
+          <Text style={styles.accountType}>
+            {toTitleCase(AccountType.debt)}
+          </Text>
         </Pressable>
         <Pressable
           style={[
@@ -47,7 +48,9 @@ export default function AccountTypeDrawerSheet(
           ]}
           onPress={() => handleSetAccountType(AccountType.savings)}
         >
-          <Text style={styles.accountType}>{toTitleCase(AccountType.savings)}</Text>
+          <Text style={styles.accountType}>
+            {toTitleCase(AccountType.savings)}
+          </Text>
         </Pressable>
       </View>
     </ActionSheet>

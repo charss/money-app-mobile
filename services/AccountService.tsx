@@ -2,14 +2,16 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { accounts } from "@/db/schema";
 import { AccountSyncDto } from "@/types/sync/AccountSyncDto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { Alert } from "react-native";
 import { SyncManager } from "./online/SyncManagerClass";
+import { SYSTEM_CATEGORY_ID } from "@/constants/General";
+import { CategoryTypes } from "@/types/CategoryTypes";
 
 export const getAccountById = async (
   db: ExpoSQLiteDatabase<typeof schema>,
-  accountId: string
+  accountId: string,
 ): Promise<schema.Accounts | null> => {
   try {
     const account = await db
@@ -29,10 +31,10 @@ export const getAccountById = async (
 
 export const newAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
-  newAccount: schema.NewAccount
+  newAccount: schema.NewAccount,
 ) => {
-  try {
-    const insertRes = await db
+  await db.transaction(async (tx) => {
+    const [insertAccount] = await tx
       .insert(schema.accounts)
       .values({
         name: newAccount.name,
@@ -46,48 +48,51 @@ export const newAccount = async (
       })
       .returning();
 
-    const accountId = insertRes[0].id;
+    const savedAccountId = insertAccount.id;
 
-    const categoryInsertRes = await db
+    const [insertCategory] = await tx
       .insert(schema.categories)
       .values({
         name: newAccount.name,
-        type: "transfer",
-        transfer_acc_id: accountId,
+        type: CategoryTypes.TRANSFER,
+        transfer_acc_id: savedAccountId,
       })
-      .returning()
-      .catch(async (err) => {
-        await deleteAccount(db, accountId);
-        throw new Error("Error creating transfer category.");
-      });
+      .returning();
 
-    const categoryId = categoryInsertRes[0].id;
+    const initialBalance = newAccount.balance || 0;
+    if (initialBalance !== 0) {
+      await tx.insert(schema.transactions).values({
+        account_id: savedAccountId,
+        category_id: SYSTEM_CATEGORY_ID,
+        amount: initialBalance,
+        description: "Opening Balance",
+        _localOnly: false,
+      });
+    }
 
     await SyncManager.enqueue("CREATE_ACCOUNT", {
-      id: accountId,
-      name: newAccount.name,
-      type: newAccount.account_type.toUpperCase(),
-      balance: newAccount.balance ?? 0,
-      creditLimit: newAccount.credit_limit ?? 0,
-      owed: newAccount.owed ?? 0,
-      totalDebt: newAccount.total_debt ?? 0,
-      goal: newAccount.goal ?? 0,
+      id: savedAccountId,
+      name: insertAccount.name,
+      type: insertAccount.account_type.toUpperCase(),
+      balance: insertAccount,
+      creditLimit: insertAccount.credit_limit,
+      owed: insertAccount.owed,
+      totalDebt: insertAccount.total_debt,
+      goal: insertAccount.goal,
       inTotalBalance: true,
       description: null,
       category: {
-        id: categoryId,
+        id: insertCategory.id,
         name: newAccount.name,
         type: "transfer",
       },
     });
-  } catch (err) {
-    console.error("Failed to create new account:", err);
-  }
+  });
 };
 
 export const deleteAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
-  id: string
+  id: string,
 ) => {
   try {
     await db
@@ -98,7 +103,7 @@ export const deleteAccount = async (
     if (err.message.includes("FOREIGN KEY constraint failed")) {
       Alert.alert(
         "Cannot delete account",
-        "This account has transactions assigned. Please move or delete them first"
+        "This account has transactions assigned. Please move or delete them first",
       );
     } else {
       console.error(err);
@@ -110,7 +115,7 @@ export const deleteAccount = async (
 export const bulkInsertAccounts = async (
   db: ExpoSQLiteDatabase<typeof schema>,
   accounts: AccountSyncDto[],
-  fromServer: boolean = false
+  fromServer: boolean = false,
 ): Promise<void> => {
   try {
     await db
@@ -126,7 +131,7 @@ export const bulkInsertAccounts = async (
             _localOnly: !fromServer,
           };
           return mapped;
-        })
+        }),
       )
       .returning();
   } catch (err) {
@@ -138,14 +143,43 @@ export const bulkInsertAccounts = async (
 export const updateAccount = async (
   db: ExpoSQLiteDatabase<typeof schema>,
   id: string,
-  account: schema.NewAccount
+  toEdit: schema.NewAccount,
 ): Promise<void> => {
   try {
-    await db.update(accounts).set(account).where(eq(accounts.id, id));
+    await db.transaction(async (tx) => {
+      const current = await tx.query.accounts.findFirst({
+        where: eq(accounts.id, id),
+      });
 
-    console.log(`Account ${id} updated successfully.`);
+      if (!current) throw new Error("Account not found");
+
+      const oldBalance = Number(current.balance || 0);
+      const newBalance = Number(toEdit.balance || 0);
+      const diff = newBalance - oldBalance;
+
+      await tx
+        .update(accounts)
+        .set({
+          ...toEdit,
+          _updated_at: sql`(current_timestamp)`,
+        })
+        .where(eq(accounts.id, id));
+
+      if (diff !== 0) {
+        await db.insert(schema.transactions).values({
+          account_id: id,
+          category_id: SYSTEM_CATEGORY_ID,
+          amount: Number(diff),
+          description: `Balance Adjustment (from ${oldBalance} to ${newBalance})`,
+          _localOnly: false,
+        });
+      }
+
+      console.log(`Account and adjustment transaction updated successfully`);
+    });
   } catch (error) {
-    console.error("Error updating account:", error);
+    console.error("Failed to update account:", error);
+    throw error;
   }
 };
 

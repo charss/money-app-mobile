@@ -80,7 +80,7 @@ export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
           <Text style={styles.amountText}>{currentInput} ₱</Text>
         </View>
 
-        <View style={styles.modeRow}>
+        {/* <View style={styles.modeRow}>
           <Pressable
             style={[styles.modeButton, mode === "CREDIT" && styles.activeMode]}
             onPress={() => setMode("CREDIT")}
@@ -107,7 +107,7 @@ export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
               BALANCE
             </Text>
           </Pressable>
-        </View>
+        </View> */}
 
         <View style={styles.grid}>
           <View style={styles.mainGridRow}>

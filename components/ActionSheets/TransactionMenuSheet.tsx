@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
 
 export default function TransactionMenuSheet(
-  props: SheetProps<"transaction-menu-sheet">
+  props: SheetProps<"transaction-menu-sheet">,
 ) {
   const insets = useSafeAreaInsets();
   const db = useDatabase();
@@ -27,6 +27,7 @@ export default function TransactionMenuSheet(
     useTransactionStore();
 
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const isAdjustment = props.payload?.type === "system";
 
   useEffect(() => {
     setType("edit");
@@ -34,7 +35,7 @@ export default function TransactionMenuSheet(
 
   const onDateChange = async (
     event: DateTimePickerEvent,
-    selectedDate?: Date
+    selectedDate?: Date,
   ) => {
     setShowDatePicker(false);
 
@@ -59,9 +60,15 @@ export default function TransactionMenuSheet(
       ]}
       gestureEnabled={true}
     >
-      <TopArea isMenu={true} />
+      <View
+        pointerEvents={isAdjustment ? "none" : "auto"}
+        style={isAdjustment && { opacity: 0.7 }}
+      >
+        <TopArea isMenu={true} />
+      </View>
 
       <Pressable
+        disabled={isAdjustment}
         style={styles.amountArea}
         onPress={() => {
           SheetManager.hide("transaction-menu-sheet");
@@ -70,12 +77,19 @@ export default function TransactionMenuSheet(
           }, 190);
         }}
       >
-        <Text>{toTitleCase(props.payload?.type!)}</Text>
-        <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
+        <Text style={styles.typeLabel}>
+          {toTitleCase(props.payload?.type!)}
+        </Text>
+        <Text
+          style={[styles.amountText, isAdjustment && styles.disabledText]}
+          numberOfLines={1}
+          ellipsizeMode="head"
+        >
           {formatAmount(props.payload!.amount)}
         </Text>
 
         <Pressable
+          disabled={isAdjustment}
           onPress={() => {
             SheetManager.hide("transaction-menu-sheet");
 
@@ -84,15 +98,19 @@ export default function TransactionMenuSheet(
               SheetManager.show("new-transaction-sheet");
             }, 200);
           }}
+          style={styles.descriptionWrapper}
         >
           <Text
             style={[
               styles.descriptionBase,
               !description && styles.placeholderColor,
+              isAdjustment && styles.disabledSubText,
             ]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
-            {description || "Add description..."}
+            {isAdjustment
+              ? `System Correction: ${description}`
+              : description || "Add description..."}
           </Text>
         </Pressable>
       </Pressable>
@@ -101,13 +119,12 @@ export default function TransactionMenuSheet(
 
       <View style={styles.container}>
         <Pressable
-          style={styles.iconButton}
-          onPress={() => {
-            setShowDatePicker(true);
-          }}
+          disabled={isAdjustment}
+          style={[styles.iconButton, isAdjustment && styles.disabledIcon]}
+          onPress={() => setShowDatePicker(true)}
         >
-          <Calendar />
-          <Text>Date</Text>
+          <Calendar color={isAdjustment ? "#CBD5E1" : "#1E293B"} />
+          <Text style={isAdjustment && styles.disabledSubText}>Date</Text>
         </Pressable>
         <Pressable
           style={styles.iconButton}
@@ -118,23 +135,14 @@ export default function TransactionMenuSheet(
               props.payload?.type!,
               props.payload?.accountId!,
               props.payload?.amount!,
-              props.payload?.categoryId!
+              props.payload?.categoryId!,
             );
             SheetManager.hide("transaction-menu-sheet");
           }}
         >
-          <Trash2 />
-          <Text>Delete</Text>
+          <Trash2 color="#EF4444" />
+          <Text style={{ color: "#EF4444" }}>Delete</Text>
         </Pressable>
-        {/* <Pressable
-          style={styles.iconButton}
-          onPress={() => {
-            SheetManager.hide("transaction-menu-sheet");
-          }}
-        >
-          <ReceiptText />
-          <Text>Transactions</Text>
-        </Pressable> */}
       </View>
       {showDatePicker && (
         <DateTimePicker
@@ -166,12 +174,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 10,
-    // borderWidth: 2,
   },
   amountText: {
-    wordWrap: "ellipsis",
     fontSize: 40,
-    fontWeight: "500",
+    fontWeight: "700",
+    marginBottom: 10,
+    color: "#1E293B",
+    textAlign: "center",
   },
   iconButton: {
     width: "auto",
@@ -179,19 +188,43 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   separator: {
-    height: 1.5, // thin horizontal line
-    backgroundColor: "#aaaaaaff", // light gray color
-    marginVertical: 10, // space above and below
-    width: "92%", // full width of parent
+    height: 1.5,
+    backgroundColor: "#aaaaaaff",
+    marginVertical: 10,
+    width: "92%",
     margin: "auto",
   },
+  descriptionWrapper: {
+    paddingHorizontal: 30,
+    marginTop: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   descriptionBase: {
-    fontSize: 13,
-    color: "#4B5563",
-    marginTop: 1,
-    fontStyle: "italic",
+    fontSize: 14,
+    color: "#64748B",
+    textAlign: "center",
+    lineHeight: 20,
   },
   placeholderColor: {
-    color: "#aaaaaa",
+    color: "#94A3B8",
+  },
+  typeLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#64748B",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  disabledText: {
+    color: "#94A3B8",
+  },
+  disabledSubText: {
+    color: "#CBD5E1",
+    fontStyle: "normal",
+  },
+  disabledIcon: {
+    opacity: 0.4,
   },
 });

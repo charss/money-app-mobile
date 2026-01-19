@@ -1,19 +1,13 @@
 import { accountStyles as styles } from "@/assets/styles/accountStyles";
+import { globalStyles } from "@/assets/styles/globalStyles";
 import { AccountForm } from "@/components/AccountForm";
 import { NewAccount } from "@/db/schema";
 import { useAccountStore } from "@/helper/store/useAccountStore";
 import useDatabase from "@/hooks/useDatabase";
 import { newAccount } from "@/services/AccountService";
 import { router } from "expo-router";
-import {
-  Alert,
-  Pressable,
-  Text,
-  View
-} from "react-native";
-import {
-  SafeAreaView
-} from "react-native-safe-area-context";
+import { Alert, Pressable, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NewAccountModal() {
   const { account, reset } = useAccountStore();
@@ -48,32 +42,28 @@ export default function NewAccountModal() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.headerDiv}>
+      <View style={globalStyles.header}>
         <Pressable
-          style={styles.actionButton}
+          style={globalStyles.textBtn}
           onPress={() => {
             reset();
             router.back();
           }}
         >
-          <Text>Cancel</Text>
+          <Text style={globalStyles.cancelText}>Cancel</Text>
         </Pressable>
-        <Text style={styles.headerText}>New Account</Text>
+        <Text style={globalStyles.headerTitle}>New Account</Text>
         <Pressable
           disabled={!account.name}
-          style={({ pressed }) => [
-            styles.actionButton,
-            styles.doneButton,
-            !account.name && styles.doneDisabled,
-            pressed && account.name && styles.donePressed,
-          ]}
           onPress={handleAddAccount}
+          style={({ pressed }) => [
+            globalStyles.doneBtn,
+            !account.name && globalStyles.disabledBtn,
+            pressed && account.name && globalStyles.donePressed,
+          ]}
         >
           <Text
-            style={[
-              styles.doneText,
-              !account.name && styles.dontTextDisabled,
-            ]}
+            style={[globalStyles.doneText, !account.name && globalStyles.doneTextDisabled]}
           >
             Done
           </Text>

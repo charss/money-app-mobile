@@ -9,6 +9,7 @@ export default function TopArea({ isMenu = false }) {
   const category = useTransactionStore((state) => state.category);
 
   const isIncome = category?.type === CategoryTypes.INCOME;
+  const isSystem = category?.type === CategoryTypes.SYSTEM;
   const accountPill = (
     <Pressable
       onPress={() => {
@@ -32,10 +33,11 @@ export default function TopArea({ isMenu = false }) {
           {account?.name || "-"}
         </Text>
       </View>
-      <ChevronDown strokeWidth={1.5} />
+      {!isSystem && <ChevronDown strokeWidth={1.5} />}
     </Pressable>
   );
 
+  let categoryName = isSystem ? "System" : category?.name || "-";
   const categoryPill = (
     <Pressable
       onPress={async () => {
@@ -56,24 +58,24 @@ export default function TopArea({ isMenu = false }) {
       <View style={styles.pillGroup}>
         <Utensils strokeWidth={1.5} />
         <Text style={styles.pillText} numberOfLines={1}>
-          {category?.name || "-"}
+          {categoryName}
         </Text>
       </View>
-      <ChevronDown strokeWidth={1.5} />
+      {!isSystem && <ChevronDown strokeWidth={1.5} />}
     </Pressable>
   );
 
   return (
     <View style={styles.topArea}>
-      {!isIncome ? (
+      {isIncome || isSystem ? (
         <>
-          {accountPill}
           {categoryPill}
+          {accountPill}
         </>
       ) : (
         <>
-          {categoryPill}
           {accountPill}
+          {categoryPill}
         </>
       )}
     </View>

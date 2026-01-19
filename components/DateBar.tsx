@@ -11,22 +11,18 @@ import {
   isThisYear,
   isToday,
 } from "date-fns";
-import { ChevronDown, ChevronsLeft, ChevronsRight } from "lucide-react-native";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
+
 export default function DateBar() {
-  const datePeriod = useDateStore((state) => state.datePeriod);
-  const dateRange = useDateStore((state) => state.dateRange);
-  const startDate = useDateStore((state) => state.startDate);
-  const isPresent = useDateStore((state) => state.isPresent);
-  const setIsPresent = useDateStore((state) => state.setIsPresent);
-  const setDatePeriod = useDateStore((state) => state.setDatePeriod);
-  const setStartDate = useDateStore((state) => state.setStartDate);
-  const setEndDate = useDateStore((state) => state.setEndDate);
+  const { 
+    datePeriod, dateRange, startDate, isPresent, 
+    setIsPresent, setDatePeriod, setStartDate, setEndDate 
+  } = useDateStore();
 
   const handleIncOrDecDate = (type: string) => {
     const addOrSub = type === "add" ? 1 : -1;
-
     let newStartDate = new Date(`${startDate!}Z`);
     let newEndDate = newStartDate;
     let formatDate = "";
@@ -39,17 +35,16 @@ export default function DateBar() {
       newStartDate = add(newStartDate, { years: addOrSub });
       newEndDate = endOfYear(newStartDate);
       setIsPresent(isThisYear(newStartDate));
-      formatDate = format(newStartDate, "'Year' yyy");
+      formatDate = format(newStartDate, "'Year' yyyy");
     } else if (dateRange === "month") {
       newStartDate = add(newStartDate, { months: addOrSub });
       newEndDate = endOfMonth(newStartDate);
       setIsPresent(isThisMonth(newStartDate));
-      formatDate = format(newStartDate, "MMMM yyy");
+      formatDate = format(newStartDate, "MMMM yyyy");
     } else if (dateRange === "week") {
       newStartDate = add(newStartDate, { weeks: addOrSub });
       newEndDate = endOfWeek(newStartDate);
       setIsPresent(isThisWeek(newStartDate));
-
       let formatStartDate = newStartDate.getDate().toString();
       if (newStartDate.getFullYear() !== newEndDate.getFullYear()) {
         formatStartDate = format(newStartDate, "dd MMM yyy");
@@ -67,83 +62,97 @@ export default function DateBar() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.dateSection}>
+      <Pressable
+        onPress={() => handleIncOrDecDate("sub")}
+        style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}
+        disabled={dateRange === "all time"}
+      >
+        <ChevronLeft
+          strokeWidth={2}
+          size={24}
+          color={dateRange === "all time" ? "#CBD5E1" : "#1E293B"}
+        />
+      </Pressable>
+
+      <View style={styles.centerContainer}>
         <Pressable
-          onPress={async () => handleIncOrDecDate("sub")}
-          style={styles.dateControl}
-          disabled={dateRange === "all time"}
+          style={[
+            styles.pill,
+            !isPresent && styles.notPresentPill
+          ]}
+          onPress={() => SheetManager.show("date-period-menu-sheet")}
         >
-          <ChevronsLeft
-            strokeWidth={1.25}
-            size={36}
-            color={dateRange === "all time" ? "#bababa" : "#000"}
-          />
-        </Pressable>
-        <View style={styles.datePeriodView}>
-          <Pressable
-            style={[
-              styles.datePeriod,
-              {
-                backgroundColor: !isPresent ? "#fab770" : "#e3e3e3",
-              },
-            ]}
-            onPress={() => {
-              SheetManager.show("date-period-menu-sheet");
-            }}
-          >
-            <Text style={styles.datePeriodText}>{datePeriod}</Text>
-            <ChevronDown strokeWidth={1.8} size={18} />
-          </Pressable>
-        </View>
-        <Pressable
-          onPress={async () => handleIncOrDecDate("add")}
-          style={styles.dateControl}
-          disabled={dateRange === "all time"}
-        >
-          <ChevronsRight
-            strokeWidth={1.25}
-            size={36}
-            color={dateRange === "all time" ? "#bababa" : "#000"}
+          <Text style={[styles.dateText, !isPresent && styles.notPresentText]}>
+            {datePeriod}
+          </Text>
+          <ChevronDown 
+            strokeWidth={2.5} 
+            size={14} 
+            color={!isPresent ? "#B45309" : "#64748B"} 
           />
         </Pressable>
       </View>
+
+      <Pressable
+        onPress={() => handleIncOrDecDate("add")}
+        style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}
+        disabled={dateRange === "all time"}
+      >
+        <ChevronRight
+          strokeWidth={2}
+          size={24}
+          color={dateRange === "all time" ? "#CBD5E1" : "#1E293B"}
+        />
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    maxHeight: 50,
-    justifyContent: "center",
-  },
-  dateSection: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  datePeriodView: {
-    flex: 2,
-    textAlign: "center",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  datePeriod: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#e3e3e3",
-    padding: 8,
-    paddingLeft: 15,
+    paddingHorizontal: 16,
+    height: 60,
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  navButton: {
+    width: 44,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 22,
+  },
+  pressed: {
+    backgroundColor: "#F1F5F9",
+  },
+  centerContainer: {
+    flex: 1,
+    alignItems: "center",
+  },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F1F5F9",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     borderRadius: 20,
   },
-  datePeriodText: {
-    fontSize: 15,
-    marginRight: 10,
+  notPresentPill: {
+    backgroundColor: "#FEF3C7",
+    borderWidth: 1,
+    borderColor: "#FDE68A",
   },
-  dateControl: {
-    justifyContent: "center",
-    padding: 20,
-    paddingHorizontal: 10,
+  dateText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1E293B",
+    marginRight: 6,
+  },
+  notPresentText: {
+    color: "#B45309",
   },
 });

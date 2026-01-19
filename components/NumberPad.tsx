@@ -326,6 +326,7 @@ const styles = StyleSheet.create({
   commentText: {
     color: "#4B5563",
     fontStyle: "italic",
+    margin: 10
   },
   amountText: {
     wordWrap: "ellipsis",

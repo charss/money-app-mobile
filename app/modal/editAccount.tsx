@@ -1,16 +1,12 @@
 import { accountStyles as styles } from "@/assets/styles/accountStyles";
+import { globalStyles } from "@/assets/styles/globalStyles";
 import { AccountForm } from "@/components/AccountForm";
 import { NewAccount } from "@/db/schema";
 import { useAccountStore } from "@/helper/store/useAccountStore";
 import useDatabase from "@/hooks/useDatabase";
 import { updateAccount } from "@/services/AccountService";
 import { router } from "expo-router";
-import {
-  Alert,
-  Pressable,
-  Text,
-  View
-} from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EditAccountModal() {
@@ -18,7 +14,6 @@ export default function EditAccountModal() {
   const db = useDatabase();
 
   const handleUpdateAccount = async () => {
-    // TODO: UPDATING ACCOUNT SHOULD ADD TRANSACTION FOR BOOK KEEPING
     if (!account.name || !account.account_type) {
       let missing = "";
       if (!account.name && !account.account_type) missing = "name and type";
@@ -40,40 +35,40 @@ export default function EditAccountModal() {
       is_fave_account: account.is_fave_account,
     };
 
-    await updateAccount(db, account.id, toEdit);
-    reset();
-    router.back();
+    try {
+      await updateAccount(db, account.id, toEdit);
+      reset();
+      router.back();
+    } catch {
+      Alert.alert("Error", "The update failed. Please try again.");
+    }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.headerDiv}>
+      <View style={globalStyles.header}>
         <Pressable
-          style={styles.actionButton}
+          style={globalStyles.textBtn}
           onPress={() => {
             reset();
             router.back();
           }}
         >
-          <Text>Cancel</Text>
+          <Text style={globalStyles.cancelText}>Cancel</Text>
         </Pressable>
-        <Text style={styles.headerText}>Edit Account</Text>
+        <Text style={globalStyles.headerTitle}>Edit Account</Text>
 
         <Pressable
           disabled={!account.name}
-          style={({ pressed }) => [
-            styles.actionButton,
-            styles.doneButton,
-            !account.name && styles.doneDisabled,
-            pressed && account.name && styles.donePressed,
-          ]}
           onPress={handleUpdateAccount}
+          style={({ pressed }) => [
+            globalStyles.doneBtn,
+            !account.name && globalStyles.disabledBtn,
+            pressed && account.name && globalStyles.donePressed,
+          ]}
         >
           <Text
-            style={[
-              styles.doneText,
-              !account.name && styles.dontTextDisabled,
-            ]}
+            style={[globalStyles.doneText, !account.name && globalStyles.doneTextDisabled]}
           >
             Update
           </Text>
