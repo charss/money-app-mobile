@@ -1,4 +1,3 @@
-import { CATEGORY_TYPES } from "@/constants/General";
 import { cleanMath } from "@/helper/mathUtil";
 import { BudgetQueryResult } from "@/types/BudgetTypes";
 import { useMemo } from "react";
@@ -7,6 +6,7 @@ import BudgetHeader from "./BudgetHeader";
 import BudgetCard from "./BudgetCard";
 import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
 import UnbudgetedCard from "./UnbudgetedCard";
+import { CategoryTypes } from "@/types/CategoryTypes";
 
 interface CategoryGroupProps {
   allCategories: BudgetQueryResult[];
@@ -19,7 +19,7 @@ export default function CategoryGroup({
   categoryType,
   onPressItem,
 }: CategoryGroupProps) {
-  const isIncome = categoryType === CATEGORY_TYPES.INCOME;
+  const isIncome = categoryType === CategoryTypes.INCOME;
 
   const { allocatedCategories, unallocatedCategories, summaryTotals } =
     useMemo(() => {

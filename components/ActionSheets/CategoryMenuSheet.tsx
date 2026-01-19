@@ -13,7 +13,6 @@ export default function CategoryMenuSheet(
 ) {
   const router = useRouter();
   const db = useDatabase();
-  console.log(props.payload?.id)
 
   return (
     <ActionSheet containerStyle={styles.actionContainer} gestureEnabled={true}>

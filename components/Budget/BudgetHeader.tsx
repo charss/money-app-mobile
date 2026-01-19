@@ -1,6 +1,7 @@
 import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
-import { CATEGORY_TYPES, CURRENCY } from "@/constants/General";
+import { CURRENCY } from "@/constants/General";
 import { formatAmount } from "@/helper/textUtil";
+import { CategoryTypes } from "@/types/CategoryTypes";
 import { Text, View } from "react-native";
 
 export default function BudgetHeader({
@@ -14,7 +15,7 @@ export default function BudgetHeader({
   expected: number;
   remaining: number;
 }) {
-  const isIncome = type === CATEGORY_TYPES.INCOME;
+  const isIncome = type === CategoryTypes.INCOME;
   
   const bgColor = isIncome ? "#699a6c" : "#c35a5a";
 

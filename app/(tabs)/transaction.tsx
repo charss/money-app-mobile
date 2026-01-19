@@ -8,9 +8,12 @@ import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
 import { format } from "date-fns-tz";
 import { SheetManager } from "react-native-actions-sheet";
-import { CATEGORY_TYPES, CURRENCY } from "@/constants/General";
+import {
+  CURRENCY,
+} from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
+import { CategoryTypes } from "@/types/CategoryTypes";
 
 export default function TransactionScreen() {
   const db = useDatabase();
@@ -32,12 +35,12 @@ export default function TransactionScreen() {
     whereConditions.push(
       gte(
         sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate
+        startDate,
       ),
       lte(
         sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        endDate
-      )
+        endDate,
+      ),
     );
   }
 
@@ -59,7 +62,7 @@ export default function TransactionScreen() {
       .leftJoin(categories, eq(transactions.category_id, categories.id))
       .where(and(...whereConditions))
       .orderBy(sql`${transactions.transaction_date} DESC`),
-    [startDate, endDate]
+    [startDate, endDate],
   );
 
   let toRender = new Map<string, typeof data>();
@@ -78,9 +81,9 @@ export default function TransactionScreen() {
   const bgColorStyle = (transactionType: string) => {
     let color = "#6B7280";
 
-    if (transactionType === CATEGORY_TYPES.EXPENSE) {
+    if (transactionType === CategoryTypes.EXPENSE) {
       color = "#DD4B2B";
-    } else if (transactionType === CATEGORY_TYPES.INCOME) {
+    } else if (transactionType === CategoryTypes.INCOME) {
       color = "#14B745";
     }
     return { color };
@@ -135,7 +138,11 @@ export default function TransactionScreen() {
                 }}
               >
                 <View style={styles.leftSide}>
-                  <Text style={styles.category}>{item.categoryName}</Text>
+                  <Text style={styles.category}>
+                    {item.type === CategoryTypes.SYSTEM
+                      ? "Balance Adjustment"
+                      : item.categoryName}
+                  </Text>
                   <Text style={styles.account}>{item.accountName}</Text>
 
                   {item.description && item.description.trim() !== "" && (
@@ -147,7 +154,13 @@ export default function TransactionScreen() {
 
                 <View style={styles.rightSide}>
                   <Text style={[styles.amountText, bgColorStyle(item.type!)]}>
-                    {item.type === CATEGORY_TYPES.EXPENSE ? "-" : "+"}
+                    {item.type === CategoryTypes.SYSTEM
+                      ? item.amount >= 0
+                        ? "+"
+                        : "-"
+                      : item.type === CategoryTypes.EXPENSE
+                        ? "-"
+                        : "+"}
                     {CURRENCY}
                     {formatAmount(Math.abs(item.amount))}
                   </Text>

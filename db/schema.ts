@@ -2,6 +2,7 @@ import uuid from 'react-native-uuid';
 
 import { sql } from 'drizzle-orm';
 import { AnySQLiteColumn, integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
+import { CategoryTypes } from '@/types/CategoryTypes';
 
 export const accounts = sqliteTable("accounts", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
@@ -31,7 +32,7 @@ export const categories = sqliteTable("categories", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
 
   name: text().notNull(),
-  type: text().notNull(),
+  type: text().notNull().$type<CategoryTypes>(),
   transfer_acc_id: text().references(() => accounts.id, { onDelete: 'restrict' }),
   friendship_id: integer(), // TODO: add reference of friends
   latest_account: text().references(() => accounts.id, { onDelete: 'restrict' }),

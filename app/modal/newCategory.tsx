@@ -1,34 +1,36 @@
-import InlineDropdown from "@/components/InlineDropdown";
-import { CATEGORY_TYPE_LIST } from "@/constants/General";
 import * as schema from "@/db/schema";
+import { useCategoryStore } from "@/helper/store/useCategoryStore";
+import { toTitleCase } from "@/helper/textUtil";
 import { newCategory } from "@/services/CategoryService";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import { useState } from "react";
+import { ChevronRight } from "lucide-react-native";
 import {
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { SheetManager } from "react-native-actions-sheet";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { globalStyles } from "@/assets/styles/globalStyles";
 
 export default function NewCategoryModal() {
-  const [categoryName, setCategoryName] = useState("");
-  const [categoryType, setCategoryType] = useState(CATEGORY_TYPE_LIST[0]);
-
+  const { category, reset, updateField } = useCategoryStore();
   const context = useSQLiteContext();
   const db = drizzle(context, { schema });
 
   const handleAddCategory = async () => {
-    if (!categoryName || !categoryType) {
+    if (!category.name || !category.type) {
       let missing = "";
-      if (!categoryName && !categoryType) missing = "name and type";
-      else if (!categoryName) missing = "name";
-      else if (!categoryType) missing = "type";
+      if (!category.name && !category.type) missing = "name and type";
+      else if (!category.name) missing = "name";
+      else if (!category.type) missing = "type";
 
       Alert.alert("Error", `Invalid category. Missing ${missing}.`);
       router.back();
@@ -36,102 +38,113 @@ export default function NewCategoryModal() {
     }
 
     let toAdd: schema.NewCategory = {
-      name: categoryName,
-      type: categoryType,
+      name: category.name,
+      type: category.type,
     };
     newCategory(db, toAdd);
+    reset();
     router.back();
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.headerDiv}>
-        <Pressable
-          style={[styles.actionButton, styles.cancelButton]}
-          onPress={() => router.back()}
-        >
-          <Text>Cancel</Text>
-        </Pressable>
-        <Text style={styles.headerText}>New Category</Text>
-        <Pressable
-          disabled={!categoryName}
-          onPress={handleAddCategory}
-          style={({ pressed }) => [
-            styles.actionButton,
-            styles.doneButton,
-            !categoryName && styles.doneDisabled,
-            pressed && categoryName && styles.donePressed,
-          ]}
-        >
-          <Text style={styles.doneText}>Done</Text>
-        </Pressable>
-      </View>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+      >
+        <View style={globalStyles.header}>
+          <Pressable
+            onPress={() => {
+              reset();
+              router.back();
+            }}
+            style={globalStyles.textBtn}
+          >
+            <Text style={globalStyles.cancelText}>Cancel</Text>
+          </Pressable>
+          <Text style={globalStyles.headerTitle}>New Category</Text>
+          <Pressable
+            disabled={!category.name}
+            onPress={handleAddCategory}
+            style={[globalStyles.doneBtn, !category.name && globalStyles.disabledBtn]}
+          >
+            <Text
+              style={[globalStyles.doneText, !category.name && globalStyles.disabledText]}
+            >
+              Done
+            </Text>
+          </Pressable>
+        </View>
 
-      <TextInput
-        style={styles.input}
-        onChangeText={setCategoryName}
-        value={categoryName}
-        placeholder="Category Name*"
-      />
-      <InlineDropdown data={CATEGORY_TYPE_LIST} onSelect={setCategoryType} />
+        <View style={styles.form}>
+          <View style={styles.inputGroup}>
+            <Text style={globalStyles.inputLabel}>CATEGORY NAME</Text>
+            <TextInput
+              style={globalStyles.nameInput}
+              onChangeText={(text) => updateField("name", text)}
+              value={category.name}
+              placeholder="e.g. Groceries"
+              placeholderTextColor="#94a3b8"
+              autoFocus
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <Pressable
+            onPress={() => SheetManager.show("category-type-drawer-sheet")}
+            style={styles.selectorRow}
+          >
+            <View>
+              <Text style={globalStyles.inputLabel}>TYPE</Text>
+              <Text style={globalStyles.typeText}>
+                {category.type ? toTitleCase(category.type) : "Select Type"}
+              </Text>
+            </View>
+            <ChevronRight size={24} color="#cbd5e1" />
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 4,
-  },
-  headerDiv: {
-    alignItems: "center",
-    flexDirection: "row",
-    paddingTop: 10,
-    paddingHorizontal: 5,
-  },
-  headerText: {
     flex: 1,
-    fontSize: 20,
-    flexGrow: 2,
-    textAlign: "center",
-    fontWeight: "600",
-    margin: 5,
   },
-  input: {
-    height: 40,
-    margin: 12,
-    borderWidth: 1,
-    padding: 10,
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#1e293b",
   },
-  actionButton: {
-    minWidth: 64,
-    height: 30,
-    paddingHorizontal: 15,
-    justifyContent: "center",
+  textBtn: {
+    paddingVertical: 4,
+  },
+  cancelText: {
+    color: "#ef4444",
+    fontSize: 16,
+  },
+  form: {
+    marginTop: 20,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "#f1f5f9",
+  },
+  inputGroup: {
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#f1f5f9",
+    marginLeft: 20,
+  },
+  selectorRow: {
+    flexDirection: "row",
     alignItems: "center",
-    borderRadius: 30,
-    fontSize: 100,
-    backgroundColor: "#e5e7eb",
-  },
-  doneButton: {
-    backgroundColor: "#22c55e",
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 999,
-  },
-  donePressed: {
-    transform: [{ scale: 0.97 }],
-    opacity: 0.9,
-  },
-  doneDisabled: { backgroundColor: "#d1d5db" },
-  doneText: {
-    color: "white",
-    fontSize: 15,
-    fontWeight: 600,
-  },
-  dontTextDisabled: {
-    color: "#9ca3af",
-  },
-  cancelButton: {
-    // backgroundColor: "red",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
   },
 });

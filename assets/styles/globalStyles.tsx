@@ -1,0 +1,78 @@
+import { StyleSheet } from "react-native";
+
+export const globalStyles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#1e293b",
+  },
+  textBtn: {
+    paddingVertical: 4,
+  },
+  cancelText: {
+    color: "#ef4444",
+    fontSize: 16,
+  },
+  doneBtn: {
+    backgroundColor: "#22c55e",
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  disabledBtn: {
+    backgroundColor: "#f1f5f9",
+  },
+  doneText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  disabledText: {
+    color: "#cbd5e1",
+  },
+  inputLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#94A3B8",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: 8,
+  },
+  nameInput: {
+    fontSize: 22,
+    color: "#1E293B",
+    fontWeight: "400",
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  donePressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.9,
+  },
+  doneDisabled: { backgroundColor: "#d1d5db" },
+  doneTextDisabled: {
+    color: "#9ca3af",
+  },
+  selectableRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    minHeight: 44,
+  },
+  typeText: {
+    fontSize: 20,
+    fontWeight: "500",
+    color: "#1E293B",
+  },
+});

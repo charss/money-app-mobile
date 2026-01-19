@@ -1,7 +1,8 @@
 import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
-import { CATEGORY_TYPES, CURRENCY } from "@/constants/General";
+import { CURRENCY } from "@/constants/General";
 import { formatAmount } from "@/helper/textUtil";
 import { BudgetQueryResult } from "@/types/BudgetTypes";
+import { CategoryTypes } from "@/types/CategoryTypes";
 import { Pressable, Text, View } from "react-native";
 
 export default function BudgetCard({
@@ -11,7 +12,7 @@ export default function BudgetCard({
   item: BudgetQueryResult;
   onPress: () => void;
 }) {
-  const isIncome = item.type === CATEGORY_TYPES.INCOME;
+  const isIncome = item.type === CategoryTypes.INCOME;
 
   const progressPercent =
     item.budgetAmount > 0 ? (item.total / item.budgetAmount) * 100 : 0;

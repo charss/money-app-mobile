@@ -17,7 +17,11 @@ import { Suspense, useEffect, useState } from "react";
 import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { SheetProvider } from "react-native-actions-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import "./sheet"
+import "./sheet";
+import { categories } from "@/db/schema";
+import { SYSTEM_CATEGORY_ID } from "@/constants/General";
+import { CategoryTypes } from "@/types/CategoryTypes";
+import { sql } from "drizzle-orm";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -41,6 +45,34 @@ export default function RootLayout() {
   //   };
   //   init();
   // }, []);
+
+  useEffect(() => {
+    if (success) {
+      const ensureRequiredCategory = async () => {
+        try {
+          await db.update(categories).set({
+            type: sql`lower(${categories.type})`,
+          });
+
+          await db
+            .insert(categories)
+            .values({
+              id: SYSTEM_CATEGORY_ID,
+              name: "__adjustment__",
+              type: CategoryTypes.SYSTEM,
+              _localOnly: false,
+            })
+            .onConflictDoNothing();
+
+          console.log("Required category verified/inserted");
+        } catch (err) {
+          console.error("Safety insert failed:", err);
+        }
+      };
+
+      ensureRequiredCategory();
+    }
+  }, [success]);
 
   // Reset date store on mount
   useEffect(() => {

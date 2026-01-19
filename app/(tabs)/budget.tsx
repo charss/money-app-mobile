@@ -1,10 +1,10 @@
 import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
 import CategoryGroup from "@/components/Budget/CategoryGroup";
 import DateBarBudget from "@/components/DateBarBudget";
-import { CATEGORY_TYPES } from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { useBudgetQuery } from "@/hooks/useBudgetQuery";
 import { BudgetQueryResult } from "@/types/BudgetTypes";
+import { CategoryTypes } from "@/types/CategoryTypes";
 import { ScrollView, View } from "react-native";
 
 import { SheetManager } from "react-native-actions-sheet";
@@ -31,12 +31,12 @@ export default function BudgetScreen() {
       <ScrollView style={styles.scrollContainer}>
         <CategoryGroup
           allCategories={data ?? []}
-          categoryType={CATEGORY_TYPES.EXPENSE}
+          categoryType={CategoryTypes.EXPENSE}
           onPressItem={handlePress}
         ></CategoryGroup>
         <CategoryGroup
           allCategories={data ?? []}
-          categoryType={CATEGORY_TYPES.INCOME}
+          categoryType={CategoryTypes.INCOME}
           onPressItem={handlePress}
         ></CategoryGroup>
       </ScrollView>

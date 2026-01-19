@@ -1,22 +1,24 @@
-import DateBar from "@/components/DateBar";
-import { CATEGORY_TYPES } from "@/constants/General";
-import { accounts, categories, transactions } from "@/db/schema";
-import { cleanMath } from "@/helper/mathUtil";
-import { useDateStore } from "@/helper/store/useDateStore";
-import useTransactionStore from "@/helper/store/useTransactionStore";
-import { formatAmount, toTitleCase } from "@/helper/textUtil";
-import useDatabase from "@/hooks/useDatabase";
+import React, { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SheetManager } from "react-native-actions-sheet";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { SheetManager } from "react-native-actions-sheet";
+import DateBar from "@/components/DateBar";
+import { accounts, categories, transactions } from "@/db/schema";
+import { useDateStore } from "@/helper/store/useDateStore";
+import useTransactionStore from "@/helper/store/useTransactionStore";
+import { formatAmount } from "@/helper/textUtil";
+import useDatabase from "@/hooks/useDatabase";
+import { CategoryTypes } from "@/types/CategoryTypes";
 
 export default function CategoryScreen() {
   const db = useDatabase();
   const { setAccount, setCategory, setAmount, setType, setDescription } =
     useTransactionStore();
   const { startDate, endDate } = useDateStore();
+
+  const [activeTab, setActiveTab] = useState(CategoryTypes.EXPENSE);
 
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
@@ -27,12 +29,12 @@ export default function CategoryScreen() {
     whereConditions.push(
       gte(
         sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate
+        startDate,
       ),
       lte(
         sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        endDate
-      )
+        endDate,
+      ),
     );
   }
 
@@ -52,21 +54,25 @@ export default function CategoryScreen() {
       .from(categories)
       .leftJoin(accounts, eq(categories.latest_account, accounts.id))
       .leftJoin(transactions, and(...whereConditions))
-      .where(ne(categories.type, "transfer"))
+      .where(ne(categories.type, CategoryTypes.TRANSFER))
       .groupBy(categories.id),
-    [startDate, endDate]
+    [startDate, endDate],
   );
 
-  const renderCategories = (type: string) => {
-    const toRender = data.filter((category) => category.type === type);
-
-    if (toRender.length === 0) return;
+  const renderCategories = (type: CategoryTypes) => {
+    const toRender = data?.filter((category) => category.type === type) || [];
+    if (toRender.length === 0)
+      return (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyText}>No {type} categories found</Text>
+        </View>
+      );
 
     return (
-      <View>
-        <Text style={styles.typeTitle}>{toTitleCase(type)}</Text>
-        {toRender.map((item) => (
+      <View style={styles.cardGroup}>
+        {toRender.map((item, index) => (
           <Pressable
+            key={item.id}
             onPress={async () => {
               setAccount({
                 id: item.latestAccountId!,
@@ -79,26 +85,31 @@ export default function CategoryScreen() {
               setType("new");
               SheetManager.show("new-transaction-sheet");
             }}
-            onLongPress={async () => {
+            onLongPress={() =>
               SheetManager.show("category-menu-sheet", {
-                payload: {
-                  id: item.id,
-                },
-              });
-            }}
+                payload: { id: item.id },
+              })
+            }
             style={({ pressed }) => [
-              styles.card,
-              {
-                backgroundColor: pressed ? "rgb(210, 230, 255)" : "white",
-              },
+              styles.row,
+              { backgroundColor: pressed ? "#f8fafc" : "white" },
             ]}
-            key={item.id}
           >
-            {/* <View style={styles.progressBar} /> */}
             <Text style={styles.categoryName}>{item.name}</Text>
-            <Text style={styles.total}>
-              {formatAmount(parseFloat(item.total))}
-            </Text>
+            <View style={styles.amountContainer}>
+              <Text
+                style={[
+                  styles.total,
+                  {
+                    color:
+                      type === CategoryTypes.EXPENSE ? "#ef4444" : "#22c55e",
+                  },
+                ]}
+              >
+                {formatAmount(parseFloat(item.total))}
+              </Text>
+            </View>
+            {index !== toRender.length - 1 && <View style={styles.divider} />}
           </Pressable>
         ))}
       </View>
@@ -108,9 +119,51 @@ export default function CategoryScreen() {
   return (
     <View style={styles.parent}>
       <DateBar />
-      <ScrollView style={styles.container}>
-        {renderCategories(CATEGORY_TYPES.EXPENSE)}
-        {renderCategories(CATEGORY_TYPES.INCOME)}
+
+      <View style={styles.tabWrapper}>
+        <View style={styles.segmentedControl}>
+          <Pressable
+            onPress={() => setActiveTab(CategoryTypes.EXPENSE)}
+            style={[
+              styles.segment,
+              activeTab === CategoryTypes.EXPENSE && styles.activeSegment,
+            ]}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === CategoryTypes.EXPENSE && styles.activeSegmentText,
+              ]}
+            >
+              Expense
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setActiveTab(CategoryTypes.INCOME)}
+            style={[
+              styles.segment,
+              activeTab === CategoryTypes.INCOME && styles.activeSegment,
+            ]}
+          >
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === CategoryTypes.INCOME && styles.activeSegmentText,
+              ]}
+            >
+              Income
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {renderCategories(activeTab)}
       </ScrollView>
     </View>
   );
@@ -119,43 +172,89 @@ export default function CategoryScreen() {
 const styles = StyleSheet.create({
   parent: {
     flex: 1,
+    backgroundColor: "#f8fafc",
   },
   container: {
-    gap: 15,
-    height: "80%",
-    padding: 10,
-    marginBottom: 20,
+    flex: 1,
+    paddingHorizontal: 16,
   },
-  card: {
+  tabWrapper: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  segmentedControl: {
     flexDirection: "row",
-    alignContent: "center",
+    backgroundColor: "#F1F5F9",
+    borderRadius: 12,
+    padding: 3,
+    height: 46,
+  },
+  segment: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
+    borderRadius: 10,
+  },
+  activeSegment: {
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    borderWidth: 0.5,
+    borderColor: "#E2E8F0",
+  },
+  segmentText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#64748B",
+  },
+  activeSegmentText: {
+    color: "#1E293B",
+  },
+  cardGroup: {
+    backgroundColor: "white",
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#DCDCDC",
-    justifyContent: "space-between",
-    margin: 2,
-    paddingVertical: 10,
-    borderRadius: 5,
-    backgroundColor: "#FFF",
+    borderColor: "#e2e8f0",
     overflow: "hidden",
   },
-  category: {
-    marginBottom: 10,
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 18,
+    paddingHorizontal: 16,
+    position: "relative",
   },
   categoryName: {
-    fontSize: 18,
-    marginLeft: 15,
+    fontSize: 16,
+    fontWeight: "500",
+    color: "#1e293b",
   },
-  total: { marginRight: 15 },
-  typeTitle: {
-    marginBottom: 5,
+  amountContainer: {
+    flexDirection: "row",
+    alignItems: "center",
   },
-  progressBar: {
+  total: {
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  divider: {
     position: "absolute",
-    paddingVertical: 30,
-    display: "flex",
-    height: "100%",
-    width: "50%",
-    backgroundColor: "#aed6ae",
+    bottom: 0,
+    right: 0,
+    left: 16,
+    height: 1,
+    backgroundColor: "#f1f5f9",
+  },
+  emptyState: {
+    alignItems: "center",
+    marginTop: 60,
+  },
+  emptyText: {
+    color: "#94a3b8",
+    fontSize: 16,
   },
 });

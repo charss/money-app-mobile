@@ -1,5 +1,5 @@
-import { CATEGORY_TYPES } from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
+import { CategoryTypes } from "@/types/CategoryTypes";
 import { ChevronDown, CreditCard, Utensils } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
@@ -8,7 +8,7 @@ export default function TopArea({ isMenu = false }) {
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
 
-  const isIncome = category?.type === CATEGORY_TYPES.INCOME;
+  const isIncome = category?.type === CategoryTypes.INCOME;
   const accountPill = (
     <Pressable
       onPress={() => {
