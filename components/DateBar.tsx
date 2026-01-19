@@ -35,7 +35,7 @@ export default function DateBar() {
       newStartDate = add(newStartDate, { years: addOrSub });
       newEndDate = endOfYear(newStartDate);
       setIsPresent(isThisYear(newStartDate));
-      formatDate = format(newStartDate, "'Year' yyyy");
+      formatDate = format(newStartDate, "yyyy");
     } else if (dateRange === "month") {
       newStartDate = add(newStartDate, { months: addOrSub });
       newEndDate = endOfMonth(newStartDate);

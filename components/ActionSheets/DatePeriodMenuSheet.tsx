@@ -25,11 +25,10 @@ export default function DatePeriodMenuSheet() {
   const timezone = getCalendars()[0].timeZone;
 
   const handleChangeDateRange = (newDateRange: string) => {
-    const CURRENT_DATE: Date = new Date();
-
+    const CURRENT_DATE = new Date();
     let newStartDate: string | null = null;
     let newEndDate: string | null = null;
-    let newDatePeriod: string = "ALL TIME";
+    let newDatePeriod: string = "All Time";
 
     setDateRange(newDateRange);
     setIsPresent(true);
@@ -37,47 +36,24 @@ export default function DatePeriodMenuSheet() {
     if (newDateRange === "all time") {
       newStartDate = null;
       newEndDate = null;
-      newDatePeriod = "ALL TIME";
+      newDatePeriod = "All Time";
     } else if (newDateRange === "today") {
       newStartDate = formatDateRange(CURRENT_DATE, "start");
       newEndDate = formatDateRange(CURRENT_DATE, "end");
       newDatePeriod = formatDateBar(CURRENT_DATE);
     } else if (newDateRange === "year") {
-      newStartDate = formatInTimeZone(
-        startOfYear(CURRENT_DATE),
-        timezone!,
-        "yyyy-MM-dd HH:mm"
-      );
-      newEndDate = formatInTimeZone(
-        endOfYear(CURRENT_DATE),
-        timezone!,
-        "yyyy-MM-dd HH:mm"
-      );
-      newDatePeriod = format(newStartDate, "'Year' yyy");
+      newStartDate = formatInTimeZone(startOfYear(CURRENT_DATE), timezone!, "yyyy-MM-dd HH:mm");
+      newEndDate = formatInTimeZone(endOfYear(CURRENT_DATE), timezone!, "yyyy-MM-dd HH:mm");
+      newDatePeriod = format(new Date(newStartDate), "yyyy");
     } else if (newDateRange === "month") {
-      newStartDate = formatInTimeZone(
-        startOfMonth(CURRENT_DATE),
-        timezone!,
-        "yyyy-MM-dd HH:mm"
-      );
-      newEndDate = formatInTimeZone(
-        endOfMonth(CURRENT_DATE),
-        timezone!,
-        "yyyy-MM-dd HH:mm"
-      );
-
-      newDatePeriod = format(CURRENT_DATE, "MMMM yyy");
+      newStartDate = formatInTimeZone(startOfMonth(CURRENT_DATE), timezone!, "yyyy-MM-dd HH:mm");
+      newEndDate = formatInTimeZone(endOfMonth(CURRENT_DATE), timezone!, "yyyy-MM-dd HH:mm");
+      newDatePeriod = format(CURRENT_DATE, "MMMM yyyy");
     } else if (newDateRange === "week") {
-      newStartDate = formatInTimeZone(
-        startOfWeek(CURRENT_DATE),
-        timezone!,
-        "yyyy-MM-dd HH:mm"
-      );
-      newEndDate = formatInTimeZone(
-        endOfWeek(CURRENT_DATE),
-        timezone!,
-        "yyyy-MM-dd HH:mm"
-      );
+      const start = startOfWeek(CURRENT_DATE);
+      const end = endOfWeek(CURRENT_DATE);
+      newStartDate = formatInTimeZone(start, timezone!, "yyyy-MM-dd HH:mm");
+      newEndDate = formatInTimeZone(end, timezone!, "yyyy-MM-dd HH:mm");
 
       let formatStartDate = newStartDate.substring(8, 10);
 
@@ -87,88 +63,36 @@ export default function DatePeriodMenuSheet() {
         formatStartDate = format(newStartDate, "dd MMM");
       }
 
-      newDatePeriod = `${formatStartDate} - ${format(
-        newEndDate,
-        "dd MMM yyy"
-      )}`;
+      newDatePeriod = `${formatStartDate} - ${format(newEndDate,"dd MMM yyy")}`;
     }
+
     setStartDate(newStartDate);
     setEndDate(newEndDate);
     setDatePeriod(newDatePeriod);
-
     SheetManager.hide("date-period-menu-sheet");
   };
 
-  const renderBox = (period: string, disabled: boolean = false) => {
-    let text = "Today";
-    let bgColor = "#e3e3e3";
-
-    if (period === dateRange) {
-      bgColor = "#5fad78";
-    } else if (disabled) {
-      bgColor = "#f9f9f9";
-    }
-
-    if (period === "all time") {
-      text = "All Time";
-    } else if (period === "year") {
-      text = "Year";
-    } else if (period === "month") {
-      text = "Month";
-    } else if (period === "week") {
-      text = "Week";
-    } else if (period === "select date") {
-      text = "Select Date";
-    } else if (period === "select range") {
-      return (
-        <Pressable
-          onPress={() => {
-            handleChangeDateRange(period);
-          }}
-          style={() => [
-            styles.largeBox,
-            {
-              backgroundColor: bgColor,
-            },
-          ]}
-          disabled={disabled}
-        >
-          <Text
-            style={[
-              styles.boxTitle,
-              {
-                color: disabled ? "#b3b3b3" : "",
-              },
-            ]}
-          >
-            Select Range
-          </Text>
-        </Pressable>
-      );
-    }
+  const renderBox = (id: string, label: string, disabled: boolean = false) => {
+    const isActive = dateRange === id;
 
     return (
       <Pressable
-        onPress={() => {
-          handleChangeDateRange(period);
-        }}
-        style={() => [
+        onPress={() => !disabled && handleChangeDateRange(id)}
+        style={({ pressed }) => [
           styles.box,
-          {
-            backgroundColor: bgColor,
-          },
+          isActive ? styles.activeBox : styles.inactiveBox,
+          disabled && styles.disabledBox,
+          pressed && !disabled && styles.pressedBox,
+          id === "select range" && styles.fullWidth,
         ]}
         disabled={disabled}
       >
-        <Text
-          style={[
-            styles.boxTitle,
-            {
-              color: disabled ? "#b3b3b3" : "",
-            },
-          ]}
-        >
-          {text}
+        <Text style={[
+          styles.boxTitle,
+          isActive ? styles.activeText : styles.inactiveText,
+          disabled && styles.disabledText
+        ]}>
+          {label}
         </Text>
       </Pressable>
     );
@@ -176,66 +100,98 @@ export default function DatePeriodMenuSheet() {
 
   return (
     <ActionSheet
-      containerStyle={{
-        height: "55%",
-        borderTopLeftRadius: 30,
-        borderTopRightRadius: 30,
-        padding: 10,
-      }}
+      containerStyle={styles.sheetContainer}
       gestureEnabled={true}
+      indicatorStyle={{ backgroundColor: '#E2E8F0', width: 40 }}
     >
-      <View style={styles.container}>
-        {renderBox("select range", true)}
-        <View style={styles.groupColumn}>
-          <View style={styles.column}>
-            {renderBox("all time")}
-            {renderBox("select date", true)}
-            {renderBox("week")}
-          </View>
-          <View style={styles.column}>
-            {renderBox("today")}
-            {renderBox("year")}
-            {renderBox("month")}
-          </View>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Select Period</Text>
+      </View>
+      <View style={styles.grid}>
+        {renderBox("select range", "Select Range", true)}
+        <View style={styles.row}>
+          {renderBox("today", "Today")}
+          {renderBox("all time", "All Time")}
+        </View>
+        <View style={styles.row}>
+          {renderBox("week", "Week")}
+          {renderBox("month", "Month")}
+        </View>
+        <View style={styles.row}>
+          {renderBox("year", "Year")}
+          {renderBox("select date", "Select Date", true)}
         </View>
       </View>
     </ActionSheet>
   );
 }
+
 const styles = StyleSheet.create({
-  container: {
-    padding: 5,
-    height: "100%",
-    width: "100%",
-    gap: 10,
+  sheetContainer: {
+    paddingBottom: 40,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    backgroundColor: '#FFFFFF',
   },
-  largeBox: {
-    height: "20%",
-    backgroundColor: "#e3e3e3",
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+  header: {
+    alignItems: 'center',
+    paddingVertical: 16,
+    marginBottom: 8,
   },
-  groupColumn: {
-    flex: 1,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    width: "100%",
-    gap: 10,
+  headerTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#94A3B8',
+    letterSpacing: 0.5,
   },
-  column: {
-    flex: 1,
-    gap: 10,
+  grid: {
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 12,
   },
   box: {
+    flex: 1,
+    height: 64,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    flex: 1,
-    borderRadius: 10,
-    width: "100%",
+    borderWidth: 1,
+  },
+  fullWidth: {
+    flex: 0,
+    width: '100%',
+  },
+  activeBox: {
+    backgroundColor: "#33b3b5",
+    borderColor: "#10B981",
+  },
+  inactiveBox: {
+    backgroundColor: "#F1F5F9",
+    borderColor: "#F1F5F9",
+  },
+  disabledBox: {
+    backgroundColor: "#FFFFFF",
+    borderColor: "#F1F5F9",
+    opacity: 0.6,
+  },
+  pressedBox: {
+    opacity: 0.8,
+    transform: [{ scale: 0.98 }],
   },
   boxTitle: {
-    fontWeight: "400",
-    fontSize: 18,
+    fontWeight: "600",
+    fontSize: 15,
+  },
+  activeText: {
+    color: "#FFFFFF",
+  },
+  inactiveText: {
+    color: "#475569",
+  },
+  disabledText: {
+    color: "#CBD5E1",
   },
 });
