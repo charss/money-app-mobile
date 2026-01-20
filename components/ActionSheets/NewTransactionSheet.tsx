@@ -12,35 +12,41 @@ import ActionSheet from "react-native-actions-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
+import { useMemo } from "react";
 
 export default function NewTransactionSheet() {
   const insets = useSafeAreaInsets();
   const db = useDatabase();
+
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
   const amount = useTransactionStore((state) => state.amount);
   const transactionId = useTransactionStore((state) => state.id);
   const transactionType = useTransactionStore((state) => state.type);
-  const {startDate} = useDateStore();
-  let newTransactionDate = new Date(`${startDate!}Z`);
+  const { startDate } = useDateStore();
 
-  const handleAddTransaction = async (amount: number, description: string | null) => {
-    if (amount === 0) {
-      return;
-    }
+  const newTransactionDate = useMemo(() => {
+    return startDate ? new Date(`${startDate}Z`) : new Date();
+  }, [startDate]);
+
+  const handleAddTransaction = async (
+    inputAmount: number,
+    description: string | null,
+  ) => {
+    if (inputAmount === 0) return;
 
     let toAdd: NewTransaction = {
-      amount: amount,
+      amount: inputAmount,
       description: description,
       account_id: account?.id!,
       category_id: category?.id!,
-      transaction_date: startDate!
+      transaction_date: startDate!,
     };
 
     if (transactionType === "edit") {
-      updateTransaction(db, transactionId!, toAdd);
+      await updateTransaction(db, transactionId!, toAdd);
     } else {
-      newTransaction(db, toAdd, account?.balance!);
+      await newTransaction(db, toAdd, account?.balance!);
     }
   };
 
@@ -57,11 +63,13 @@ export default function NewTransactionSheet() {
         <TopArea />
         <NumberPad
           actionDone={handleAddTransaction}
-          inputTitle={category?.type!}
+          inputTitle={category?.type || "Transaction"}
           defaultInput={amount}
         />
       </View>
-      <Text style={styles.transactionDate}>{formatDateBar(newTransactionDate)}</Text>
+      <Text style={styles.transactionDate}>
+        {formatDateBar(newTransactionDate)}
+      </Text>
     </ActionSheet>
   );
 }
@@ -80,6 +88,8 @@ const styles = StyleSheet.create({
   },
   transactionDate: {
     textAlign: "center",
-    fontWeight: 600
-  }
+    fontWeight: "600",
+    marginBottom: 10,
+    color: "#64748b",
+  },
 });

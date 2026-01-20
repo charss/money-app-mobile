@@ -11,10 +11,11 @@ export const getFilteredTransaction = (
     startDate?: string;
     endDate?: string;
     accountIds?: string[];
+    categoryIds?: string[];
     offset: number;
   },
 ) => {
-  const { startDate, endDate, accountIds, offset } = filters;
+  const { startDate, endDate, accountIds, categoryIds, offset } = filters;
 
   const whereConditions = [];
 
@@ -33,6 +34,10 @@ export const getFilteredTransaction = (
 
   if (accountIds && accountIds.length > 0) {
     whereConditions.push(inArray(transactions.account_id, accountIds));
+  }
+
+  if (categoryIds && categoryIds.length > 0) {
+    whereConditions.push(inArray(transactions.category_id, categoryIds));
   }
 
   return db

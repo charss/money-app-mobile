@@ -1,20 +1,25 @@
 import { create } from "zustand";
 
-interface SelectedAccount {
+interface FilterItem {
   id: string;
   name: string;
 }
 
 interface FilterState {
-  selectedAccounts: SelectedAccount[];
-  toggleAccount: (account: SelectedAccount) => void;
-  clearFilters: () => void;
+  selectedAccounts: FilterItem[];
+  toggleAccount: (account: FilterItem) => void;
+
+  selectedCategories: FilterItem[];
+  toggleCategory: (category: FilterItem) => void;
+
   getAccountIds: () => string[];
+  getCategoryIds: () => string[];
+
+  clearFilters: () => void;
 }
 
 export const useFilterStore = create<FilterState>((set, get) => ({
   selectedAccounts: [],
-
   toggleAccount: (account) =>
     set((state) => {
       const isSelected = state.selectedAccounts.some(
@@ -27,6 +32,21 @@ export const useFilterStore = create<FilterState>((set, get) => ({
       };
     }),
 
+  selectedCategories: [],
+  toggleCategory: (category) =>
+    set((state) => {
+      const isSelected = state.selectedCategories.some(
+        (a) => a.id === category.id,
+      );
+      return {
+        selectedCategories: isSelected
+          ? state.selectedCategories.filter((c) => c.id !== category.id)
+          : [...state.selectedCategories, category],
+      };
+    }),
+
+  getAccountIds: () => get().selectedAccounts.map((account) => account.id),
+  getCategoryIds: () => get().selectedCategories.map((category) => category.id),
+
   clearFilters: () => set({ selectedAccounts: [] }),
-  getAccountIds: () => get().selectedAccounts.map((a) => a.id),
 }));

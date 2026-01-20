@@ -1,16 +1,15 @@
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
+import { useFilterStore } from "@/helper/store/useFilterStore";
 import useDatabase from "@/hooks/useDatabase";
 import { deleteCategory } from "@/services/CategoryService";
 import { useRouter } from "expo-router";
 import { ReceiptText, SquarePen, Trash2 } from "lucide-react-native";
 import { Pressable, Text, View, StyleSheet } from "react-native";
-import ActionSheet, {
-  SheetManager,
-  SheetProps,
-} from "react-native-actions-sheet";
+import ActionSheet, { SheetManager } from "react-native-actions-sheet";
 
 export default function CategoryMenuSheet() {
   const { category } = useCategoryStore();
+  const { toggleCategory } = useFilterStore();
   const router = useRouter();
   const db = useDatabase();
 
@@ -26,16 +25,20 @@ export default function CategoryMenuSheet() {
           <SquarePen />
           <Text>Edit</Text>
         </Pressable>
-        {/* <Pressable
+        <Pressable
           style={styles.iconButton}
           onPress={() => {
-            SheetManager.hide("account-menu-sheet");
+            SheetManager.hide("category-menu-sheet");
+            toggleCategory({
+              id: category.id,
+              name: category.name,
+            });
             router.push("/(tabs)/transaction");
           }}
         >
           <ReceiptText />
           <Text>Transactions</Text>
-        </Pressable> */}
+        </Pressable>
         <Pressable
           style={styles.iconButton}
           onPress={() => {
@@ -54,7 +57,6 @@ export default function CategoryMenuSheet() {
 const styles = StyleSheet.create({
   actionContainer: {
     minHeight: 100,
-    // height: "50%",
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
     padding: 10,

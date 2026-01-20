@@ -27,22 +27,35 @@ export default function TransactionScreen() {
   } = useTransactionStore();
 
   const { startDate, endDate } = useDateStore();
-  const { selectedAccounts, clearFilters, toggleAccount } = useFilterStore();
+  const {
+    selectedAccounts,
+    selectedCategories,
+    toggleAccount,
+    toggleCategory,
+    getAccountIds,
+    getCategoryIds,
+    clearFilters,
+  } = useFilterStore();
   const hasHydrated = useDateStore.persist.hasHydrated();
 
-  const accountIds = useMemo(
-    () => selectedAccounts.map((a) => a.id),
-    [selectedAccounts],
-  );
+  const accountIds = getAccountIds();
+  const categoryIds = getCategoryIds();
 
   const { data } = useLiveQuery(
     getFilteredTransaction(db, {
       startDate,
       endDate,
       accountIds,
+      categoryIds,
       offset: (new Date().getTimezoneOffset() / 60) * -1 * 3600,
     }),
-    [startDate, endDate, JSON.stringify(accountIds), hasHydrated],
+    [
+      startDate,
+      endDate,
+      JSON.stringify(accountIds),
+      JSON.stringify(categoryIds),
+      hasHydrated,
+    ],
   );
 
   const groupedTransactions = useMemo(() => {
@@ -77,7 +90,7 @@ export default function TransactionScreen() {
     <View style={styles.parent}>
       <DateBar />
 
-      {selectedAccounts.length > 0 && (
+      {(selectedAccounts.length > 0 || selectedCategories.length > 0) && (
         <View style={styles.filterBar}>
           <ScrollView
             horizontal
@@ -93,6 +106,21 @@ export default function TransactionScreen() {
                 <Text style={styles.chipText}>{acc.name}</Text>
                 <Pressable
                   onPress={() => toggleAccount(acc)}
+                  style={styles.closeIcon}
+                >
+                  <Text style={styles.closeIconText}>✕</Text>
+                </Pressable>
+              </View>
+            ))}
+
+            {selectedCategories.map((cat) => (
+              <View
+                key={cat.id}
+                style={[styles.filterChip, { backgroundColor: "#5856D6" }]}
+              >
+                <Text style={styles.chipText}>{cat.name}</Text>
+                <Pressable
+                  onPress={() => toggleCategory(cat)}
                   style={styles.closeIcon}
                 >
                   <Text style={styles.closeIconText}>✕</Text>
