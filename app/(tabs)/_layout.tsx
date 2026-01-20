@@ -10,7 +10,7 @@ import {
   ReceiptText,
   WalletCards,
 } from "lucide-react-native";
-import { Pressable, StyleSheet } from "react-native";
+import { Platform, Pressable, StyleSheet } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
 
 const ICON_SIZE = 23;
@@ -26,7 +26,12 @@ export default function TabLayout() {
   // }
 
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: "green" }}>
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: "green",
+        headerTitleAlign: "center",
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
@@ -45,9 +50,14 @@ export default function TabLayout() {
           headerRight: () => (
             <Link
               href={{ pathname: "../modal", params: { type: "newAccount" } }}
-              style={styles.headerLink}
+              asChild
             >
-              <Plus />
+              <Pressable
+                style={styles.headerButton}
+                hitSlop={15}
+              >
+                <Plus color="black" />
+              </Pressable>
             </Link>
           ),
         }}
@@ -62,9 +72,11 @@ export default function TabLayout() {
           headerRight: () => (
             <Link
               href={{ pathname: "../modal", params: { type: "newCategory" } }}
-              style={styles.headerLink}
+              asChild
             >
-              <Plus />
+              <Pressable style={styles.headerButton} hitSlop={15}>
+                <Plus color="black" />
+              </Pressable>
             </Link>
           ),
         }}
@@ -125,7 +137,10 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  headerLink: {
-    marginRight: 7,
+  headerButton: {
+    marginRight: Platform.OS === "android" ? 20 : 12,
+    padding: 4,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
