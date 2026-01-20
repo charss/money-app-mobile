@@ -22,6 +22,7 @@ import { categories } from "@/db/schema";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
 import { sql } from "drizzle-orm";
+import { formatDateBar } from "@/helper/dateUtil";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -76,7 +77,12 @@ export default function RootLayout() {
 
   // Reset date store on mount
   useEffect(() => {
-    useDateStore.getState().reset();
+    const store = useDateStore.getState();
+    const today = formatDateBar(new Date());
+
+    if (store.datePeriod !== today) {
+      store.reset();
+    }
   }, []);
 
   // Handle Migration Error
