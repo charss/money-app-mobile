@@ -1,3 +1,4 @@
+import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import useDatabase from "@/hooks/useDatabase";
 import { deleteCategory } from "@/services/CategoryService";
 import { useRouter } from "expo-router";
@@ -8,19 +9,23 @@ import ActionSheet, {
   SheetProps,
 } from "react-native-actions-sheet";
 
-export default function CategoryMenuSheet(
-  props: SheetProps<"category-menu-sheet">
-) {
+export default function CategoryMenuSheet() {
+  const { category } = useCategoryStore();
   const router = useRouter();
   const db = useDatabase();
+
+  const handleOpenEditCategory = async () => {
+    SheetManager.hide("category-menu-sheet");
+    router.push("/modal/editCategory");
+  };
 
   return (
     <ActionSheet containerStyle={styles.actionContainer} gestureEnabled={true}>
       <View style={styles.container}>
-        {/* <Pressable style={styles.iconButton}>
+        <Pressable onPress={handleOpenEditCategory} style={styles.iconButton}>
           <SquarePen />
           <Text>Edit</Text>
-        </Pressable> */}
+        </Pressable>
         {/* <Pressable
           style={styles.iconButton}
           onPress={() => {
@@ -34,7 +39,7 @@ export default function CategoryMenuSheet(
         <Pressable
           style={styles.iconButton}
           onPress={() => {
-            deleteCategory(db, props.payload!.id).then(() => {
+            deleteCategory(db, category.id).then(() => {
               SheetManager.hide("category-menu-sheet");
             });
           }}

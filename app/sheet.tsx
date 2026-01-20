@@ -37,11 +37,7 @@ declare module "react-native-actions-sheet" {
         name: string;
       };
     }>;
-    "category-menu-sheet": SheetDefinition<{
-      payload: {
-        id: string;
-      };
-    }>;
+    "category-menu-sheet": SheetDefinition;
     "date-period-menu-sheet": SheetDefinition;
     "transaction-menu-sheet": SheetDefinition<{
       payload: {

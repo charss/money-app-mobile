@@ -15,6 +15,10 @@ export const globalStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#1e293b",
   },
+  section: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
   textBtn: {
     paddingVertical: 4,
   },
@@ -74,5 +78,8 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "500",
     color: "#1E293B",
+  },
+  textDisabled: {
+    color: "#CBD5E1",
   },
 });

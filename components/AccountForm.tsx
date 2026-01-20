@@ -49,7 +49,7 @@ export function AccountForm({ mode }: AccountFormProps) {
 
   return (
     <ScrollView style={styles.container} bounces={false}>
-      <View style={styles.section}>
+      <View style={globalStyles.section}>
         <Text style={globalStyles.inputLabel}>Account Name</Text>
         <TextInput
           style={globalStyles.nameInput}
@@ -60,7 +60,7 @@ export function AccountForm({ mode }: AccountFormProps) {
         />
       </View>
 
-      <View style={styles.section}>
+      <View style={globalStyles.section}>
         <Text style={globalStyles.inputLabel}>Type</Text>
         <Pressable
           disabled={isEdit}
@@ -71,7 +71,7 @@ export function AccountForm({ mode }: AccountFormProps) {
             isEdit && { opacity: 0.7 }
           ]}
         >
-          <Text style={[globalStyles.typeText, isEdit && styles.textDisabled]}>
+          <Text style={[globalStyles.typeText, isEdit && globalStyles.textDisabled]}>
             {toTitleCase(account.account_type)}
           </Text>
           {!isEdit && <ChevronRight size={20} color="#CBD5E1" />}
@@ -80,7 +80,7 @@ export function AccountForm({ mode }: AccountFormProps) {
 
       <View style={styles.separator} />
 
-      <View style={styles.section}>
+      <View style={globalStyles.section}>
         <Text style={styles.addtlInfoLabel}>Additional Info</Text>
         {fields.map(({ label, key, inputTitle }) => (
           <View key={key as string} style={styles.infoFieldWrapper}>

@@ -11,11 +11,14 @@ import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { CategoryTypes } from "@/types/CategoryTypes";
+import { useCategoryStore } from "@/helper/store/useCategoryStore";
 
 export default function CategoryScreen() {
   const db = useDatabase();
   const { setAccount, setCategory, setAmount, setType, setDescription } =
     useTransactionStore();
+
+  const setEditCategory = useCategoryStore((state) => state.setCategory);
   const { startDate, endDate } = useDateStore();
 
   const [activeTab, setActiveTab] = useState(CategoryTypes.EXPENSE);
@@ -85,11 +88,12 @@ export default function CategoryScreen() {
               setType("new");
               SheetManager.show("new-transaction-sheet");
             }}
-            onLongPress={() =>
+            onLongPress={() => {
+              setEditCategory(item);
               SheetManager.show("category-menu-sheet", {
                 payload: { id: item.id },
-              })
-            }
+              });
+            }}
             style={({ pressed }) => [
               styles.row,
               { backgroundColor: pressed ? "#f8fafc" : "white" },

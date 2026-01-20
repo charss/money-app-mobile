@@ -4,13 +4,7 @@ export const accountStyles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  textDisabled: {
-    color: "#CBD5E1",
-  },
-  section: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
+
   addtlInfoLabel: {
     fontSize: 22,
     fontWeight: "600",
