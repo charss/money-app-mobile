@@ -34,6 +34,7 @@ declare module "react-native-actions-sheet" {
     "account-menu-sheet": SheetDefinition<{
       payload: {
         id: string;
+        name: string;
       };
     }>;
     "category-menu-sheet": SheetDefinition<{

@@ -1,4 +1,5 @@
 import { useAccountStore } from "@/helper/store/useAccountStore";
+import { useFilterStore } from "@/helper/store/useFilterStore";
 import useDatabase from "@/hooks/useDatabase";
 import { deleteAccount, getAccountById } from "@/services/AccountService";
 import { AccountRow, AccountType } from "@/types/AccountTypes";
@@ -11,9 +12,10 @@ import ActionSheet, {
 } from "react-native-actions-sheet";
 
 export default function AccountMenuSheet(
-  props: SheetProps<"account-menu-sheet">
+  props: SheetProps<"account-menu-sheet">,
 ) {
   const { setAccount } = useAccountStore();
+  const { toggleAccount } = useFilterStore();
   const router = useRouter();
   const db = useDatabase();
 
@@ -47,16 +49,20 @@ export default function AccountMenuSheet(
           <SquarePen />
           <Text>Edit</Text>
         </Pressable>
-        {/* <Pressable
+        <Pressable
           style={styles.iconButton}
           onPress={() => {
             SheetManager.hide("account-menu-sheet");
+            toggleAccount({
+              id: props.payload!.id,
+              name: props.payload!.name,
+            });
             router.push("/(tabs)/transaction");
           }}
         >
           <ReceiptText />
           <Text>Transactions</Text>
-        </Pressable> */}
+        </Pressable>
         <Pressable
           style={styles.iconButton}
           onPress={() => {

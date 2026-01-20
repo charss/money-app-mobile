@@ -3,22 +3,15 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { formatDateBar, formatDateRange } from "../dateUtil";
 
-interface DefaultState {
-  dateRange: string;
-  datePeriod: string;
-  startDate: string | null;
-  endDate: string | null;
-}
-
 interface DateState {
   dateRange: string;
   setDateRange: (newDateRange: string) => void;
   datePeriod: string;
   setDatePeriod: (newDatePeriod: string) => void;
-  startDate: string | null;
-  setStartDate: (newStartDate: string | null) => void;
-  endDate: string | null;
-  setEndDate: (newEndDate: string | null) => void;
+  startDate: string;
+  setStartDate: (newStartDate: string) => void;
+  endDate: string;
+  setEndDate: (newEndDate: string) => void;
   isPresent: boolean;
   setIsPresent: (newIsPresent: boolean) => void;
   reset: () => void;

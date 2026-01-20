@@ -2,8 +2,57 @@ import * as schema from "@/db/schema";
 import { accounts, transactions, categories, operations } from "@/db/schema";
 import { cleanMath } from "@/helper/mathUtil";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+
+export const getFilteredTransaction = (
+  db: ExpoSQLiteDatabase<typeof schema>,
+  filters: {
+    startDate?: string;
+    endDate?: string;
+    accountIds?: string[];
+    offset: number;
+  },
+) => {
+  const { startDate, endDate, accountIds, offset } = filters;
+
+  const whereConditions = [];
+
+  if (startDate && endDate) {
+    whereConditions.push(
+      gte(
+        sql`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        startDate,
+      ),
+      lte(
+        sql`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        endDate,
+      ),
+    );
+  }
+
+  if (accountIds && accountIds.length > 0) {
+    whereConditions.push(inArray(transactions.account_id, accountIds));
+  }
+
+  return db
+    .select({
+      id: transactions.id,
+      amount: transactions.amount,
+      accountId: transactions.account_id,
+      accountName: accounts.name,
+      categoryId: transactions.category_id,
+      categoryName: categories.name,
+      type: categories.type,
+      description: transactions.description,
+      transactionDate: sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + 28800, 'unixepoch')`,
+    })
+    .from(transactions)
+    .leftJoin(accounts, eq(transactions.account_id, accounts.id))
+    .leftJoin(categories, eq(transactions.category_id, categories.id))
+    .where(and(...whereConditions))
+    .orderBy(sql`${transactions.transaction_date} DESC`);
+};
 
 export const newTransaction = async (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -43,7 +92,7 @@ export const updateTransaction = async (
   id: string,
   updates: Partial<schema.NewTransaction>,
 ) => {
-return await db.transaction(async (tx) => {
+  return await db.transaction(async (tx) => {
     const current = await tx
       .select({ transaction: transactions, category: categories })
       .from(transactions)
@@ -51,51 +100,89 @@ return await db.transaction(async (tx) => {
       .where(eq(transactions.id, id))
       .get();
 
-    if (!current || !current.category) throw new Error("Transaction or Category not found");
-    
+    if (!current || !current.category)
+      throw new Error("Transaction or Category not found");
+
     const oldTx = current.transaction;
     const oldCat = current.category;
 
-    const newAmount = updates.amount !== undefined ? cleanMath(updates.amount) : oldTx.amount;
+    const newAmount =
+      updates.amount !== undefined ? cleanMath(updates.amount) : oldTx.amount;
     const newAccountId = updates.account_id ?? oldTx.account_id;
     const newCategoryId = updates.category_id ?? oldTx.category_id;
-    
-    const newCat = newCategoryId === oldTx.category_id 
-      ? oldCat 
-      : await tx.select().from(categories).where(eq(categories.id, newCategoryId)).get();
-    
+
+    const newCat =
+      newCategoryId === oldTx.category_id
+        ? oldCat
+        : await tx
+            .select()
+            .from(categories)
+            .where(eq(categories.id, newCategoryId))
+            .get();
+
     if (!newCat) throw new Error("New category not found");
 
     const oldSign = oldCat.type === CategoryTypes.EXPENSE ? -1 : 1;
     const newSign = newCat.type === CategoryTypes.EXPENSE ? -1 : 1;
 
-    const oldAccount = await tx.select().from(accounts).where(eq(accounts.id, oldTx.account_id)).get();
+    const oldAccount = await tx
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, oldTx.account_id))
+      .get();
     if (!oldAccount) throw new Error("Old account not found");
 
     if (oldTx.account_id === newAccountId) {
-      const delta = cleanMath((newAmount * newSign) - (oldTx.amount * oldSign));
+      const delta = cleanMath(newAmount * newSign - oldTx.amount * oldSign);
       if (delta !== 0) {
-        await tx.update(accounts)
-          .set({ balance: cleanMath(oldAccount.balance + delta), _updated_at: new Date().toISOString() })
+        await tx
+          .update(accounts)
+          .set({
+            balance: cleanMath(oldAccount.balance + delta),
+            _updated_at: new Date().toISOString(),
+          })
           .where(eq(accounts.id, oldTx.account_id));
       }
     } else {
-      const newAccount = await tx.select().from(accounts).where(eq(accounts.id, newAccountId)).get();
+      const newAccount = await tx
+        .select()
+        .from(accounts)
+        .where(eq(accounts.id, newAccountId))
+        .get();
       if (!newAccount) throw new Error("New account not found");
 
-      await tx.update(accounts).set({ balance: cleanMath(oldAccount.balance - (oldTx.amount * oldSign)) }).where(eq(accounts.id, oldTx.account_id));
-      await tx.update(accounts).set({ balance: cleanMath(newAccount.balance + (newAmount * newSign)) }).where(eq(accounts.id, newAccountId));
+      await tx
+        .update(accounts)
+        .set({
+          balance: cleanMath(oldAccount.balance - oldTx.amount * oldSign),
+        })
+        .where(eq(accounts.id, oldTx.account_id));
+      await tx
+        .update(accounts)
+        .set({ balance: cleanMath(newAccount.balance + newAmount * newSign) })
+        .where(eq(accounts.id, newAccountId));
     }
 
     const updatedAt = new Date().toISOString();
     const newRevision = (oldTx.base_revision ?? 0) + 1;
-    const finalUpdates = { ...updates, amount: newAmount, base_revision: newRevision, _updated_at: updatedAt };
+    const finalUpdates = {
+      ...updates,
+      amount: newAmount,
+      base_revision: newRevision,
+      _updated_at: updatedAt,
+    };
 
-    await tx.update(transactions).set(finalUpdates).where(eq(transactions.id, id));
+    await tx
+      .update(transactions)
+      .set(finalUpdates)
+      .where(eq(transactions.id, id));
 
     const catIds = [...new Set([oldTx.category_id, newCategoryId])];
     for (const cId of catIds) {
-      await tx.update(categories).set({ _derived_updated_at: updatedAt }).where(eq(categories.id, cId));
+      await tx
+        .update(categories)
+        .set({ _derived_updated_at: updatedAt })
+        .where(eq(categories.id, cId));
     }
 
     await tx.insert(operations).values({

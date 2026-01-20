@@ -1,19 +1,19 @@
-import { accounts, categories, transactions } from "@/db/schema";
 import useDatabase from "@/hooks/useDatabase";
-import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-// import { format } from "date-fns";
 import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
 import { format } from "date-fns-tz";
 import { SheetManager } from "react-native-actions-sheet";
-import {
-  CURRENCY,
-} from "@/constants/General";
+import { CURRENCY } from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
 import { CategoryTypes } from "@/types/CategoryTypes";
+import { getFilteredTransaction } from "@/services/TransactionServices";
+import LoadingScreen from "@/components/LoadingScreen";
+import { TransactionRow } from "@/types/TransactionTypes";
+import { useFilterStore } from "@/helper/store/useFilterStore";
+import { useMemo } from "react";
 
 export default function TransactionScreen() {
   const db = useDatabase();
@@ -25,58 +25,42 @@ export default function TransactionScreen() {
     setDescription,
     setTransactionDate,
   } = useTransactionStore();
+
   const { startDate, endDate } = useDateStore();
-  let d: Date = new Date();
-  let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
+  const { selectedAccounts, clearFilters, toggleAccount } = useFilterStore();
+  const hasHydrated = useDateStore.persist.hasHydrated();
 
-  const whereConditions = [];
-
-  if (startDate && endDate) {
-    whereConditions.push(
-      gte(
-        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate,
-      ),
-      lte(
-        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        endDate,
-      ),
-    );
-  }
-
-  const { data } = useLiveQuery(
-    db
-      .select({
-        id: transactions.id,
-        amount: transactions.amount,
-        accountId: transactions.account_id,
-        accountName: accounts.name,
-        categoryId: transactions.category_id,
-        categoryName: categories.name,
-        type: categories.type,
-        description: transactions.description,
-        transactionDate: sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + 28800, 'unixepoch')`,
-      })
-      .from(transactions)
-      .leftJoin(accounts, eq(transactions.account_id, accounts.id))
-      .leftJoin(categories, eq(transactions.category_id, categories.id))
-      .where(and(...whereConditions))
-      .orderBy(sql`${transactions.transaction_date} DESC`),
-    [startDate, endDate],
+  const accountIds = useMemo(
+    () => selectedAccounts.map((a) => a.id),
+    [selectedAccounts],
   );
 
-  let toRender = new Map<string, typeof data>();
+  const { data } = useLiveQuery(
+    getFilteredTransaction(db, {
+      startDate,
+      endDate,
+      accountIds,
+      offset: (new Date().getTimezoneOffset() / 60) * -1 * 3600,
+    }),
+    [startDate, endDate, JSON.stringify(accountIds), hasHydrated],
+  );
 
-  data.forEach((transaction) => {
-    let dateKey = transaction.transactionDate.substring(0, 10);
-    if (!toRender.has(dateKey)) {
-      toRender.set(dateKey, [transaction]);
-      return;
-    }
+  const groupedTransactions = useMemo(() => {
+    const toRender = new Map<string, TransactionRow[]>();
+    if (!data) return toRender;
 
-    let arr = toRender.get(dateKey);
-    arr?.push(transaction);
-  });
+    data.forEach((transaction) => {
+      const dateKey =
+        transaction.transactionDate?.substring(0, 10) || "Unknown";
+      const existing = toRender.get(dateKey) || [];
+      toRender.set(dateKey, [...existing, transaction]);
+    });
+    return toRender;
+  }, [data]);
+
+  if (!hasHydrated || !data) {
+    return <LoadingScreen />;
+  }
 
   const bgColorStyle = (transactionType: string) => {
     let color = "#6B7280";
@@ -92,8 +76,35 @@ export default function TransactionScreen() {
   return (
     <View style={styles.parent}>
       <DateBar />
+
+      {selectedAccounts.length > 0 && (
+        <View style={styles.filterBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
+            <Pressable style={styles.clearAllButton} onPress={clearFilters}>
+              <Text style={styles.clearAllText}>Clear All</Text>
+            </Pressable>
+
+            {selectedAccounts.map((acc) => (
+              <View key={acc.id} style={styles.filterChip}>
+                <Text style={styles.chipText}>{acc.name}</Text>
+                <Pressable
+                  onPress={() => toggleAccount(acc)}
+                  style={styles.closeIcon}
+                >
+                  <Text style={styles.closeIconText}>✕</Text>
+                </Pressable>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
       <ScrollView style={styles.container}>
-        {Array.from(toRender.entries()).map(([key, value]) => (
+        {Array.from(groupedTransactions.entries()).map(([key, value]) => (
           <View key={key} style={styles.section}>
             <View style={styles.dateHeader}>
               <Text style={styles.dayText}>{format(new Date(key), "dd")}</Text>
@@ -106,6 +117,7 @@ export default function TransactionScreen() {
                 </Text>
               </View>
             </View>
+
             {value.map((item, index) => (
               <Pressable
                 style={styles.card}
@@ -169,6 +181,13 @@ export default function TransactionScreen() {
             ))}
           </View>
         ))}
+        {data.length === 0 && (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>
+              No transactions found for this period.
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -267,5 +286,68 @@ const styles = StyleSheet.create({
     textAlign: "right",
     lineHeight: 22,
     fontVariant: ["tabular-nums"],
+  },
+  filterBar: {
+    backgroundColor: "#F2F2F7",
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#C6C6C8",
+  },
+  filterScroll: {
+    paddingHorizontal: 10,
+    alignItems: "center",
+    gap: 8,
+  },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#007AFF",
+    borderRadius: 16,
+    paddingLeft: 12,
+    paddingRight: 8,
+    paddingVertical: 4,
+  },
+  chipText: {
+    color: "#FFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  closeIcon: {
+    marginLeft: 6,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: 10,
+    width: 20,
+    height: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  closeIconText: {
+    color: "#FFF",
+    fontSize: 10,
+    fontWeight: "bold",
+  },
+  clearAllButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  clearAllText: {
+    color: "#FF3B30",
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 40,
+    paddingVertical: 60,
+  },
+
+  emptyText: {
+    fontSize: 16,
+    color: "#8E8E93",
+    textAlign: "center",
+    lineHeight: 22,
+    fontWeight: "400",
   },
 });

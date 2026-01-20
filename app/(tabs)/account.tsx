@@ -12,7 +12,8 @@ export default function AccountScreen() {
   const { data } = useLiveQuery(db.select().from(accounts));
 
   const renderAccounts = (type: string) => {
-    const toRender = data?.filter((account) => account.account_type === type) || [];
+    const toRender =
+      data?.filter((account) => account.account_type === type) || [];
     if (toRender.length === 0) return null;
 
     let title = type === "regular" ? "Accounts" : toTitleCase(type);
@@ -24,7 +25,7 @@ export default function AccountScreen() {
           {toRender.map((item, index) => {
             const isDebtType = type === "debt";
             const amount = isDebtType ? item.owed : item.balance;
-            
+
             const getAmountStyle = () => {
               if (amount > 0) return styles.positiveColor;
               if (amount < 0) return styles.negativeColor;
@@ -36,7 +37,7 @@ export default function AccountScreen() {
                 <Pressable
                   onPress={() => {
                     SheetManager.show("account-menu-sheet", {
-                      payload: { id: item.id },
+                      payload: { id: item.id, name: item.name },
                     });
                   }}
                   style={({ pressed }) => [
@@ -47,15 +48,21 @@ export default function AccountScreen() {
                   <View style={styles.leftContent}>
                     <Text style={styles.accountName}>{item.name}</Text>
                   </View>
-                  
+
                   <View style={styles.rightContent}>
                     <Text style={[styles.amountText, getAmountStyle()]}>
                       {formatAmount(amount)}
                     </Text>
-                    <ChevronRight size={14} color="#CBD5E1" style={{ marginLeft: 6 }} />
+                    <ChevronRight
+                      size={14}
+                      color="#CBD5E1"
+                      style={{ marginLeft: 6 }}
+                    />
                   </View>
                 </Pressable>
-                {index !== toRender.length - 1 && <View style={styles.divider} />}
+                {index !== toRender.length - 1 && (
+                  <View style={styles.divider} />
+                )}
               </View>
             );
           })}
@@ -66,8 +73,8 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.parent}>
-      <ScrollView 
-        style={styles.container} 
+      <ScrollView
+        style={styles.container}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -139,7 +146,7 @@ const styles = StyleSheet.create({
   amountText: {
     fontSize: 22,
     fontWeight: "600",
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   positiveColor: {
     color: "#10B981",
