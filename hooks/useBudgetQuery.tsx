@@ -7,6 +7,7 @@ import { endOfMonth, startOfMonth } from "date-fns";
 import { and, between, eq, ne, sql } from "drizzle-orm";
 import { budgets, categories, transactions } from "@/db/schema";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
+import { CategoryTypes } from "@/types/CategoryTypes";
 
 export function useBudgetQuery() {
   const db = useDatabase();
@@ -57,7 +58,7 @@ export function useBudgetQuery() {
           eq(budgets.isActive, true)
         )
       )
-      .where(ne(categories.type, "transfer"))
+      .where(ne(categories.type, CategoryTypes.TRANSFER))
       .groupBy(categories.id);
   }, [db, month, year, startDate, endDate, offset]);
 
