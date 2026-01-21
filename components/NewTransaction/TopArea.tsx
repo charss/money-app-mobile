@@ -10,58 +10,40 @@ export default function TopArea({ isMenu = false }) {
 
   const isIncome = category?.type === CategoryTypes.INCOME;
   const isSystem = category?.type === CategoryTypes.SYSTEM;
-  const accountPill = (
-    <Pressable
-      onPress={() => {
-        if (isMenu) {
-          SheetManager.hide("transaction-menu-sheet");
-          setTimeout(() => {
-            SheetManager.show("new-transaction-sheet");
-            setTimeout(() => {
-              SheetManager.show("accounts-drawer-sheet");
-            }, 200);
-          }, 190);
-        } else {
-          SheetManager.show("accounts-drawer-sheet");
-        }
-      }}
-      style={({ pressed }) => [{}, styles.leftSide, styles.topAreaPill]}
-    >
-      <View style={styles.pillGroup}>
-        <CreditCard strokeWidth={1.5} />
-        <Text style={styles.pillText} numberOfLines={1}>
-          {account?.name || "-"}
-        </Text>
-      </View>
-      {!isSystem && <ChevronDown strokeWidth={1.5} />}
-    </Pressable>
-  );
 
-  let categoryName = isSystem ? "System" : category?.name || "-";
-  const categoryPill = (
+  const handlePress = (sheetName: string) => {
+    if (isMenu) {
+      SheetManager.hide("transaction-menu-sheet");
+      setTimeout(() => {
+        SheetManager.show("new-transaction-sheet");
+        setTimeout(() => SheetManager.show(sheetName), 250);
+      }, 200);
+    } else {
+      SheetManager.show(sheetName);
+    }
+  };
+
+  const Pill = ({ type, name, icon: Icon, color }: any) => (
     <Pressable
-      onPress={async () => {
-        if (isMenu) {
-          SheetManager.hide("transaction-menu-sheet");
-          setTimeout(() => {
-            SheetManager.show("new-transaction-sheet");
-            setTimeout(() => {
-              SheetManager.show("categories-drawer-sheet");
-            }, 200);
-          }, 200);
-        } else {
-          SheetManager.show("categories-drawer-sheet");
-        }
-      }}
-      style={({ pressed }) => [{}, styles.rightSide, styles.topAreaPill]}
+      onPress={() =>
+        handlePress(
+          type === "account"
+            ? "accounts-drawer-sheet"
+            : "categories-drawer-sheet",
+        )
+      }
+      style={({ pressed }) => [
+        styles.topAreaPill,
+        { backgroundColor: color, opacity: pressed ? 0.8 : 1 },
+      ]}
     >
       <View style={styles.pillGroup}>
-        <Utensils strokeWidth={1.5} />
+        <Icon size={18} color="white" strokeWidth={2} />
         <Text style={styles.pillText} numberOfLines={1}>
-          {categoryName}
+          {name || "-"}
         </Text>
       </View>
-      {!isSystem && <ChevronDown strokeWidth={1.5} />}
+      {!isSystem && <ChevronDown size={16} color="white" strokeWidth={2} />}
     </Pressable>
   );
 
@@ -69,13 +51,33 @@ export default function TopArea({ isMenu = false }) {
     <View style={styles.topArea}>
       {isIncome || isSystem ? (
         <>
-          {categoryPill}
-          {accountPill}
+          <Pill
+            type="category"
+            name={isSystem ? "System" : category?.name}
+            icon={Utensils}
+            color="#dea059"
+          />
+          <Pill
+            type="account"
+            name={account?.name}
+            icon={CreditCard}
+            color="#5489de"
+          />
         </>
       ) : (
         <>
-          {accountPill}
-          {categoryPill}
+          <Pill
+            type="account"
+            name={account?.name}
+            icon={CreditCard}
+            color="#5489de"
+          />
+          <Pill
+            type="category"
+            name={category?.name}
+            icon={Utensils}
+            color="#dea059"
+          />
         </>
       )}
     </View>
@@ -83,47 +85,33 @@ export default function TopArea({ isMenu = false }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    height: "100%",
-  },
   topArea: {
     flexDirection: "row",
-    justifyContent: "space-evenly",
     width: "100%",
-    padding: 10,
-    paddingTop: 30,
-    gap: 15,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 5,
+    gap: 12,
   },
   topAreaPill: {
     flex: 1,
-    width: "45%",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 15,
-    paddingHorizontal: 10,
-    borderRadius: 50,
-    gap: 10,
-  },
-  leftSide: {
-    backgroundColor: "#5489de",
-  },
-  rightSide: {
-    backgroundColor: "#dea059",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 16,
   },
   pillGroup: {
-    flex: 1,
-    width: "100%",
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 8,
+    flex: 1,
   },
   pillText: {
-    fontSize: 17,
-    width: "85%",
-    fontWeight: "500",
-    color: "#121212",
+    fontSize: 15,
+    fontWeight: "600",
+    color: "white",
+    flexShrink: 1,
   },
-  pillIcon: {},
 });
