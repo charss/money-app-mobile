@@ -16,13 +16,11 @@ import { newBudget } from "@/services/BudgetService";
 interface CategoryGroupProps {
   allCategories: BudgetQueryResult[];
   categoryType: string;
-  onPressItem: (item: any) => void;
 }
 
 export default function CategoryGroup({
   allCategories,
   categoryType,
-  onPressItem,
 }: CategoryGroupProps) {
   const db = useDatabase();
   const {month, year, triggerUpdate} = useDateBudgetStore()
