@@ -1,7 +1,7 @@
 import { cleanMath } from "@/helper/mathUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
-import { formatAmount, toTitleCase } from "@/helper/textUtil";
-import { Check, Delete } from "lucide-react-native";
+import { toTitleCase } from "@/helper/textUtil";
+import { Check, Delete, Divide, Minus, Plus, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -14,13 +14,15 @@ import {
 import { SheetManager } from "react-native-actions-sheet";
 
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
-const KEY_COLOR = "#f3f3f3";
+const KEY_COLOR = "#F8FAFC";
+const OP_COLOR = "#F1F5F9";
+const ACCENT_GREEN = "#7CB342";
+
 export default function NumberPad({
   actionDone,
   inputTitle,
   defaultInput = 0,
   withComments = true,
-  isBudget = false,
 }: {
   actionDone: Function;
   inputTitle: string;
@@ -28,7 +30,7 @@ export default function NumberPad({
   withComments?: boolean;
   isBudget?: boolean;
 }) {
-  const [amount, setAmount] = useState("0");
+  const [amount, setAmount] = useState(defaultInput.toString());
   const [decimalCount, setDecimalCount] = useState(-1);
   const [decimalCount2, setDecimalCount2] = useState(-1);
   const [operator, setOperator] = useState("");
@@ -78,13 +80,12 @@ export default function NumberPad({
         commentInputRef.current?.focus();
         resetFocus();
       }, 500);
-
       return () => clearTimeout(timer);
     }
   }, [shouldFocusComment]);
 
   const handleDone = () => {
-    if (!isBudget && (!account?.id || !category?.id)) {
+    if (!account?.id || !category?.id) {
       let missing = "";
       if (!account?.id && !category?.id) missing = "account and category";
       else if (!account?.id) missing = "account";
@@ -95,13 +96,8 @@ export default function NumberPad({
     }
 
     let finalValue = parseFloat(amount);
-    if (isBudget && finalValue < 0) {
-      finalValue = Math.abs(finalValue);
-    }
     actionDone(finalValue, description);
-
     SheetManager.hide("new-transaction-sheet");
-    SheetManager.hide("budget-sheet");
   };
 
   const handleDoEquation = (): string => {
@@ -110,7 +106,6 @@ export default function NumberPad({
       numbers[1] *= -1;
       numbers = numbers.slice(1);
     }
-
     if (isNaN(numbers[1])) return "";
 
     let newAmount = 0;
@@ -120,28 +115,19 @@ export default function NumberPad({
     else if (operator === "/") newAmount = numbers[0] / numbers[1];
 
     newAmount = cleanMath(newAmount);
-
     const resultStr = newAmount.toString();
-    if (resultStr.includes(".")) {
-      setDecimalCount(resultStr.split(".")[1].length);
-    } else {
-      setDecimalCount(-1);
-    }
-    setDecimalCount2(-1);
-
+    setDecimalCount(
+      resultStr.includes(".") ? resultStr.split(".")[1].length : -1,
+    );
     setOperator("");
     setDecimalCount2(-1);
 
-    let formatted = isNaN(newAmount) ? "0" : formatAmount(newAmount);
-    return formatted;
+    return isNaN(newAmount) ? "0" : resultStr;
   };
 
   const handleSymbolClick = (symbol: string) => {
     let tempAmount: string = amount;
-
     if (amount === "0" && symbol === "-") {
-      if (isBudget) return
-      setAmount("-");
       return;
     }
 
@@ -149,17 +135,13 @@ export default function NumberPad({
 
     if (operator) {
       tempAmount = handleDoEquation();
-      if (!tempAmount) {
-        tempAmount = amount.substring(0, amount.length - 1);
-      }
+      if (!tempAmount) tempAmount = amount.substring(0, amount.length - 1);
     }
-
     if (symbol === "=") {
       setAmount(tempAmount);
       setOperator("");
       return;
     }
-
     setAmount(tempAmount + symbol);
     setOperator(symbol);
   };
@@ -170,22 +152,17 @@ export default function NumberPad({
 
   const handleNumberClick = (digit: string) => {
     if (digit === "." && decimalTarget >= 0) return;
-
     if (digit === "." && decimalTarget === -1) {
       setAmount(amount + digit);
       decimalAction(0);
       return;
     }
-
     if (amount === "0") {
       setAmount(digit);
       return;
     }
-
     if (decimalTarget >= 2) return;
-    else if (decimalTarget !== -1 && decimalTarget <= 2)
-      decimalAction(decimalTarget + 1);
-
+    if (decimalTarget !== -1) decimalAction(decimalTarget + 1);
     setAmount(amount + digit);
   };
 
@@ -211,47 +188,50 @@ export default function NumberPad({
 
   const renderTile = (char: string) => {
     let bgColor = KEY_COLOR;
-    const colorAccent = "rgba(69, 161, 51, 0.67)";
-    let action = handleNumberClick;
-    let keyText = <Text style={styles.keyText}>{char}</Text>;
+    let action: any = handleNumberClick;
+    let content: any = <Text style={styles.keyText}>{char}</Text>;
+    let iconColor = "#475569";
 
     if (char === "=") {
-      bgColor = colorAccent;
+      bgColor = ACCENT_GREEN;
       if (operator) {
-        action = handleSymbolClick;
+        action = () => handleSymbolClick("=");
+        content = <Text style={[styles.keyText, { color: "white" }]}>=</Text>;
       } else {
-        keyText = <Check />;
+        content = <Check color="white" strokeWidth={3} size={28} />;
         action = handleDone;
       }
     } else if (MATH_SYMBOLS.includes(char)) {
-      action = handleSymbolClick;
+      bgColor = OP_COLOR;
+      action = () => handleSymbolClick(char);
+      if (char === "/") content = <Divide size={22} color={iconColor} />;
+      if (char === "*") content = <X size={22} color={iconColor} />;
+      if (char === "-") content = <Minus size={22} color={iconColor} />;
+      if (char === "+") content = <Plus size={22} color={iconColor} />;
     } else if (char === "backspace") {
-      keyText = <Delete />;
+      bgColor = OP_COLOR;
+      content = <Delete size={22} color={iconColor} />;
       action = handleBackspace;
     } else if (char === "currency") {
-      keyText = <Text style={styles.keyText}>P</Text>;
-      action = handleSelectCurrency;
+      content = <Text style={[styles.keyText, { color: "#94A3B8" }]}>₱</Text>;
+      action = () => {};
     }
 
     return (
-      <View
-        style={{
-          flex: char === "=" ? 2 : 1,
-          paddingBottom: 5,
-        }}
-      >
+      <View style={{ flex: char === "=" ? 2 : 1, padding: 4 }}>
         <Pressable
           onPress={() => {
             action(char);
           }}
           style={({ pressed }) => [
-            {
-              backgroundColor: pressed ? "rgb(235, 235, 235)" : bgColor,
-            },
             styles.key,
+            {
+              backgroundColor: pressed ? "#E2E8F0" : bgColor,
+              opacity: pressed ? 0.9 : 1,
+            },
           ]}
         >
-          {keyText}
+          {content}
         </Pressable>
       </View>
     );
@@ -260,8 +240,8 @@ export default function NumberPad({
   return (
     <View style={styles.container}>
       <View style={styles.amountArea}>
-        <Text>{toTitleCase(inputTitle)}</Text>
-        <Text style={styles.amountText} numberOfLines={1} ellipsizeMode="head">
+        <Text style={styles.inputTitle}>{toTitleCase(inputTitle)}</Text>
+        <Text style={styles.amountText} numberOfLines={1}>
           {formatDisplay(amount)}
         </Text>
         {withComments && (
@@ -269,12 +249,13 @@ export default function NumberPad({
             ref={commentInputRef}
             style={styles.commentText}
             placeholder="Add Description..."
+            placeholderTextColor="#CBD5E1"
             value={description ?? ""}
             onChangeText={setDescription}
-            disableFullscreenUI={true}
           />
         )}
       </View>
+
       <View style={styles.numpadArea}>
         <View style={styles.column}>
           {renderTile("/")}
@@ -311,51 +292,51 @@ export default function NumberPad({
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    flexDirection: "column",
-    padding: 10,
-    height: "100%",
     width: "100%",
+    paddingHorizontal: 12,
   },
   amountArea: {
-    justifyContent: "center",
     alignItems: "center",
-    padding: 10,
-    // borderWidth: 2,
+    paddingVertical: 20,
   },
-  commentText: {
-    color: "#4B5563",
-    fontStyle: "italic",
-    margin: 10
+  inputTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#94A3B8",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   amountText: {
-    wordWrap: "ellipsis",
-    fontSize: 40,
-    fontWeight: "500",
+    fontSize: 56,
+    fontWeight: "700",
+    color: "#0F172A",
+    marginVertical: 4,
+  },
+  commentText: {
+    color: "#64748B",
+    fontSize: 15,
+    textAlign: "center",
+    width: "100%",
   },
   numpadArea: {
-    flex: 1,
-    width: "100%",
     flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-  },
-  column: { flex: 1 },
-  key: {
-    textAlign: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    flex: 1,
-    borderColor: "#E0E0E0",
-    borderRadius: 9,
+    height: 320,
     width: "100%",
+  },
+  column: {
+    flex: 1,
+  },
+  key: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.02)",
   },
   keyText: {
-    fontSize: 25,
-  },
-  keyDone: {
-    backgroundColor: "green",
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#1E293B",
   },
 });
