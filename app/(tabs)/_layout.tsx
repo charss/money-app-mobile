@@ -1,20 +1,24 @@
 import LoadingScreen from "@/components/LoadingScreen";
 import { useAuthStore } from "@/helper/store/useAuthStore";
+import { useFilterStore } from "@/helper/store/useFilterStore";
 import { Link, Redirect, Tabs } from "expo-router";
 import {
   ChartPie,
   Coins,
+  Filter,
   House,
   Menu,
   Plus,
   ReceiptText,
   WalletCards,
 } from "lucide-react-native";
-import { Platform, Pressable, StyleSheet } from "react-native";
+import { Platform, Pressable, StyleSheet, Text } from "react-native";
 import { SheetManager } from "react-native-actions-sheet";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
+  const { getFilterCount } = useFilterStore();
+
   // const { user, loading } = useAuthStore();
 
   // if (!user && !loading) {
@@ -52,10 +56,7 @@ export default function TabLayout() {
               href={{ pathname: "../modal", params: { type: "newAccount" } }}
               asChild
             >
-              <Pressable
-                style={styles.headerButton}
-                hitSlop={15}
-              >
+              <Pressable style={styles.headerButton} hitSlop={15}>
                 <Plus color="black" />
               </Pressable>
             </Link>
@@ -115,6 +116,31 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => (
             <ReceiptText size={ICON_SIZE} color={color} />
           ),
+          headerRight: () => {
+            const activeCount = getFilterCount();
+
+            return (
+              <Pressable
+                style={[
+                  styles.headerButton,
+                  activeCount > 0 && styles.pillActive,
+                ]}
+                onPress={() => {
+                  /* Open your filter modal here */
+                }}
+              >
+                <Filter
+                  size={18}
+                  color={activeCount > 0 ? "#60af60" : "black"}
+                />
+                {activeCount > 0 && (
+                  <Text style={styles.pillText}>
+                    {activeCount} {activeCount < 1 ? "Filters" : "Filter"}
+                  </Text>
+                )}
+              </Pressable>
+            );
+          },
         }}
       />
       <Tabs.Screen
@@ -139,8 +165,24 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   headerButton: {
     marginRight: Platform.OS === "android" ? 20 : 12,
-    padding: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
     alignItems: "center",
     justifyContent: "center",
+    flexDirection: "row",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  pillActive: {
+    backgroundColor: "#e8f5e9",
+    borderWidth: 1,
+    borderColor: "#60af60",
+  },
+  pillText: {
+    marginLeft: 6,
+    color: "#60af60",
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

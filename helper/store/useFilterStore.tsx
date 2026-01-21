@@ -15,6 +15,7 @@ interface FilterState {
   getAccountIds: () => string[];
   getCategoryIds: () => string[];
 
+  getFilterCount: () => number;
   clearFilters: () => void;
 }
 
@@ -48,5 +49,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   getAccountIds: () => get().selectedAccounts.map((account) => account.id),
   getCategoryIds: () => get().selectedCategories.map((category) => category.id),
 
+  getFilterCount: () =>
+    get().selectedAccounts.length + get().selectedCategories.length,
   clearFilters: () => set({ selectedAccounts: [] }),
 }));
