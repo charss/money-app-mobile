@@ -7,8 +7,8 @@ import {
   deleteTransaction,
   updateTransaction,
 } from "@/services/TransactionServices";
-import { Calendar, Trash2 } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Trash2 } from "lucide-react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import ActionSheet, {
   SheetManager,
   SheetProps,
@@ -17,6 +17,9 @@ import TopArea from "../NewTransaction/TopArea";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { formatDateBar, formatDateRange } from "@/helper/dateUtil";
+import { globalStyles } from "@/assets/styles/globalStyles";
 
 export default function TransactionMenuSheet(
   props: SheetProps<"transaction-menu-sheet">,
@@ -37,19 +40,43 @@ export default function TransactionMenuSheet(
     event: DateTimePickerEvent,
     selectedDate?: Date,
   ) => {
-    setShowDatePicker(false);
-
-    if (event.type === "set" && selectedDate && props.payload?.id) {
-      const isoDate = selectedDate.toISOString();
-
-      setTransactionDate(isoDate);
-
-      await updateTransaction(db, props.payload.id, {
-        transaction_date: isoDate,
-      }).then(() => {
-        SheetManager.hide("transaction-menu-sheet");
-      });
+    if (
+      event.type === "dismissed" ||
+      (Platform.OS === "android" && event.type === "set")
+    ) {
+      setShowDatePicker(false);
     }
+
+    if (selectedDate) {
+      const now = new Date();
+      const isToday = selectedDate.toDateString() === now.toDateString();
+
+      const dateToStore = isToday
+        ? now.toISOString()
+        : formatDateRange(selectedDate, "start");
+
+      setTransactionDate(dateToStore);
+
+      if (
+        Platform.OS === "android" &&
+        event.type === "set" &&
+        props.payload?.id
+      ) {
+        handleConfirm(dateToStore);
+      }
+    }
+  };
+
+  const handleConfirm = async (dateOverride?: string) => {
+    if (!props.payload?.id) return;
+
+    const dateToSave = dateOverride || transactionDate;
+
+    await updateTransaction(db, props.payload.id, {
+      transaction_date: dateToSave,
+    }).then(() => {
+      SheetManager.hide("transaction-menu-sheet");
+    });
   };
 
   return (
@@ -65,6 +92,22 @@ export default function TransactionMenuSheet(
         style={isAdjustment && { opacity: 0.7 }}
       >
         <TopArea isMenu={true} />
+      </View>
+
+      <View
+        pointerEvents={isAdjustment ? "none" : "auto"}
+        style={[globalStyles.dateRow, isAdjustment && { opacity: 0.6 }]}
+      >
+        <Pressable
+          style={globalStyles.inlineDateButton}
+          onPress={() => setShowDatePicker(true)}
+        >
+          <Ionicons name="calendar" size={12} color="#64748b" />
+          <Text style={globalStyles.inlineDateText}>
+            {formatDateBar(new Date(transactionDate))}
+          </Text>
+          <Ionicons name="chevron-down" size={12} color="#64748b" />
+        </Pressable>
       </View>
 
       <Pressable
@@ -115,42 +158,66 @@ export default function TransactionMenuSheet(
         </Pressable>
       </Pressable>
 
-      <View style={styles.separator} />
+      {!(showDatePicker && Platform.OS === "ios") && (
+        <View>
+          <View style={styles.separator} />
 
-      <View style={styles.container}>
-        <Pressable
-          disabled={isAdjustment}
-          style={[styles.iconButton, isAdjustment && styles.disabledIcon]}
-          onPress={() => setShowDatePicker(true)}
-        >
-          <Calendar color={isAdjustment ? "#CBD5E1" : "#1E293B"} />
-          <Text style={isAdjustment && styles.disabledSubText}>Date</Text>
-        </Pressable>
-        <Pressable
-          style={styles.iconButton}
-          onPress={() => {
-            deleteTransaction(
-              db,
-              props.payload?.id!,
-              props.payload?.type!,
-              props.payload?.accountId!,
-              props.payload?.amount!,
-              props.payload?.categoryId!,
-            );
-            SheetManager.hide("transaction-menu-sheet");
-          }}
-        >
-          <Trash2 color="#EF4444" />
-          <Text style={{ color: "#EF4444" }}>Delete</Text>
-        </Pressable>
-      </View>
+          <View style={styles.container}>
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => {
+                deleteTransaction(
+                  db,
+                  props.payload?.id!,
+                  props.payload?.type!,
+                  props.payload?.accountId!,
+                  props.payload?.amount!,
+                  props.payload?.categoryId!,
+                );
+                SheetManager.hide("transaction-menu-sheet");
+              }}
+            >
+              <Ionicons name="trash" size={25} color="#EF4444" />
+              <Text style={{ color: "#EF4444" }}>Delete</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
       {showDatePicker && (
-        <DateTimePicker
-          value={transactionDate ? new Date(transactionDate) : new Date()}
-          mode="date"
-          display="default"
-          onChange={onDateChange}
-        />
+        <View
+          style={Platform.OS === "ios" && globalStyles.embeddedPickerContainer}
+        >
+          <DateTimePicker
+            value={new Date(transactionDate)}
+            mode="date"
+            display={Platform.OS === "ios" ? "inline" : "default"}
+            onChange={onDateChange}
+            accentColor="#64748b"
+          />
+
+          {Platform.OS === "ios" && (
+            <View style={styles.pickerActionRow}>
+              <Pressable
+                style={[styles.buttonBase, { backgroundColor: "transparent" }]}
+                onPress={() => setShowDatePicker(false)}
+              >
+                <Text style={{ color: "#94A3B8", fontWeight: "600" }}>
+                  Close Calendar
+                </Text>
+              </Pressable>
+
+              <View style={{ width: 12 }} />
+
+              <Pressable
+                style={[styles.buttonBase, styles.primaryButton]} // Use a solid Blue or Dark Slate here
+                onPress={() => handleConfirm()}
+              >
+                <Text style={styles.primaryButtonText}>Confirm Update</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
       )}
     </ActionSheet>
   );
@@ -224,7 +291,40 @@ const styles = StyleSheet.create({
     color: "#CBD5E1",
     fontStyle: "normal",
   },
-  disabledIcon: {
-    opacity: 0.4,
+  pickerActionRow: {
+    flexDirection: "row",
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    marginTop: -5,
+  },
+  buttonBase: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  primaryButton: {
+    backgroundColor: "#1E293B",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  primaryButtonText: {
+    color: "white",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  secondaryButton: {
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#E2E8F0",
+  },
+  secondaryButtonText: {
+    color: "#64748B",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

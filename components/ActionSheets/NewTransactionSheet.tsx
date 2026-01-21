@@ -1,33 +1,41 @@
+import { globalStyles } from "@/assets/styles/globalStyles";
 import { NewTransaction } from "@/db/schema";
-import { formatDateBar } from "@/helper/dateUtil";
-import { useDateStore } from "@/helper/store/useDateStore";
+import { formatDateBar, formatDateRange } from "@/helper/dateUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
 import {
   newTransaction,
   updateTransaction,
 } from "@/services/TransactionServices";
-import { StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import DateTimePicker, {
+  DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
+import { useState } from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import ActionSheet from "react-native-actions-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
-import { useMemo } from "react";
 
 export default function NewTransactionSheet() {
   const insets = useSafeAreaInsets();
   const db = useDatabase();
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
-  const account = useTransactionStore((state) => state.account);
-  const category = useTransactionStore((state) => state.category);
-  const amount = useTransactionStore((state) => state.amount);
-  const transactionId = useTransactionStore((state) => state.id);
-  const transactionType = useTransactionStore((state) => state.type);
-  const { startDate } = useDateStore();
+  const {
+    account,
+    category,
+    amount,
+    transactionDate,
+    setTransactionDate,
+    id,
+    type,
+  } = useTransactionStore();
 
-  const newTransactionDate = useMemo(() => {
-    return startDate ? new Date(`${startDate}Z`) : new Date();
-  }, [startDate]);
+  const currentPickerDate = transactionDate
+    ? new Date(transactionDate)
+    : new Date();
 
   const handleAddTransaction = async (
     inputAmount: number,
@@ -37,59 +45,109 @@ export default function NewTransactionSheet() {
 
     let toAdd: NewTransaction = {
       amount: inputAmount,
-      description: description,
       account_id: account?.id!,
       category_id: category?.id!,
-      transaction_date: startDate!,
+      transaction_date: transactionDate!,
+      description: description ?? "",
     };
 
-    if (transactionType === "edit") {
-      await updateTransaction(db, transactionId!, toAdd);
+    if (type === "edit") {
+      await updateTransaction(db, id!, toAdd);
     } else {
       await newTransaction(db, toAdd, account?.balance!);
     }
   };
 
+  const onDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
+    if (Platform.OS === "android" || event.type === "dismissed")
+      setShowDatePicker(false);
+
+    if (event.type === "set" && selectedDate) {
+      const now = new Date();
+      const isToday = selectedDate.toDateString() === now.toDateString();
+
+      if (isToday) setTransactionDate(now.toISOString());
+      else setTransactionDate(formatDateRange(selectedDate, "start"));
+      setShowDatePicker(false);
+    }
+  };
+
   return (
     <ActionSheet
-      containerStyle={[
-        styles.actionContainer,
-        { paddingBottom: insets.bottom },
-      ]}
+      id="new-transaction-sheet"
+      containerStyle={styles.actionContainer}
       gestureEnabled={true}
-      keyboardHandlerEnabled={false}
+      indicatorStyle={{ backgroundColor: "#e2e8f0", width: 40 }}
     >
-      <View style={styles.container}>
+      <View style={[styles.content, { paddingBottom: insets.bottom + 10 }]}>
         <TopArea />
-        <NumberPad
-          actionDone={handleAddTransaction}
-          inputTitle={category?.type || "Transaction"}
-          defaultInput={amount}
-        />
+
+        <View style={globalStyles.dateRow}>
+          <Pressable
+            style={globalStyles.inlineDateButton}
+            onPress={() => setShowDatePicker(true)}
+          >
+            <Ionicons name="calendar" size={12} color="#64748b" />
+            <Text style={globalStyles.inlineDateText}>
+              {formatDateBar(currentPickerDate)}
+            </Text>
+            <Ionicons name="chevron-down" size={12} color="#64748b" />
+          </Pressable>
+        </View>
+        <View
+          style={[
+            styles.numberPadContainer,
+            showDatePicker &&
+              Platform.OS === "ios" && {
+                height: 0,
+                opacity: 0,
+                overflow: "hidden",
+              },
+          ]}
+        >
+          <NumberPad
+            actionDone={handleAddTransaction}
+            inputTitle={category?.name || "Transaction"}
+            defaultInput={amount}
+          />
+        </View>
       </View>
-      <Text style={styles.transactionDate}>
-        {formatDateBar(newTransactionDate)}
-      </Text>
+      {showDatePicker && (
+        <View
+          style={Platform.OS === "ios" && globalStyles.embeddedPickerContainer}
+        >
+          <DateTimePicker
+            value={currentPickerDate}
+            mode="date"
+            display={Platform.OS === "ios" ? "inline" : "default"}
+            onChange={onDateChange}
+            accentColor="#64748b"
+          />
+          {Platform.OS === "ios" && (
+            <Pressable
+              style={globalStyles.closePickerButton}
+              onPress={() => setShowDatePicker(false)}
+            >
+              <Text style={globalStyles.closePickerText}>Close Calendar</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
     </ActionSheet>
   );
 }
 
 const styles = StyleSheet.create({
   actionContainer: {
-    minHeight: 300,
-    height: "80%",
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
-    padding: 10,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
   },
-  container: {
+  content: {
+    paddingHorizontal: 16,
     alignItems: "center",
-    height: "100%",
   },
-  transactionDate: {
-    textAlign: "center",
-    fontWeight: "600",
-    marginBottom: 10,
-    color: "#64748b",
+  numberPadContainer: {
+    width: "100%",
+    marginTop: 10,
   },
 });

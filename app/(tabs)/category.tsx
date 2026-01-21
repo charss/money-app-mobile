@@ -15,11 +15,11 @@ import { useCategoryStore } from "@/helper/store/useCategoryStore";
 
 export default function CategoryScreen() {
   const db = useDatabase();
-  const { setAccount, setCategory, setAmount, setType, setDescription } =
+  const { setAccount, setCategory, setAmount, setType, setDescription, setTransactionDate } =
     useTransactionStore();
 
   const setEditCategory = useCategoryStore((state) => state.setCategory);
-  const { startDate, endDate } = useDateStore();
+  const { startDate, endDate, isPresent } = useDateStore();
 
   const [activeTab, setActiveTab] = useState(CategoryTypes.EXPENSE);
 
@@ -31,12 +31,12 @@ export default function CategoryScreen() {
   if (startDate && endDate) {
     whereConditions.push(
       gte(
-        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate,
+        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        sql`datetime(${startDate})`,
       ),
       lte(
-        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        endDate,
+        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        sql`datetime(${endDate})`,
       ),
     );
   }
@@ -86,6 +86,7 @@ export default function CategoryScreen() {
               setAmount(0);
               setDescription("");
               setType("new");
+              setTransactionDate(isPresent ? new Date().toISOString() : startDate);
               SheetManager.show("new-transaction-sheet");
             }}
             onLongPress={() => {

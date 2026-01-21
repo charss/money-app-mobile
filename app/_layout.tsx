@@ -18,7 +18,7 @@ import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { SheetProvider } from "react-native-actions-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "./sheet";
-import { categories } from "@/db/schema";
+import { categories, transactions } from "@/db/schema";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
 import { sql } from "drizzle-orm";
@@ -54,6 +54,17 @@ export default function RootLayout() {
           await db.update(categories).set({
             type: sql`lower(${categories.type})`,
           });
+
+          await db.update(transactions).set({
+            transaction_date: sql`REPLACE(${transactions.transaction_date}, ' ', 'T')`,
+          });
+
+          await db
+            .update(transactions)
+            .set({
+              transaction_date: sql`${transactions.transaction_date} || ':00'`,
+            })
+            .where(sql`LENGTH(${transactions.transaction_date}) = 16`);
 
           await db
             .insert(categories)

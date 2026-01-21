@@ -22,12 +22,12 @@ export const getFilteredTransaction = (
   if (startDate && endDate) {
     whereConditions.push(
       gte(
-        sql`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate,
+        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        sql`datetime(${startDate})`,
       ),
       lte(
-        sql`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        endDate,
+        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
+        sql`datetime(${endDate})`,
       ),
     );
   }

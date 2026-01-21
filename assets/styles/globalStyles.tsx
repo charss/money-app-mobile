@@ -82,4 +82,47 @@ export const globalStyles = StyleSheet.create({
   textDisabled: {
     color: "#CBD5E1",
   },
+
+  dateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 15,
+    marginBottom: 5,
+  },
+  inlineDateButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f1f5f9",
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    gap: 6,
+  },
+  inlineDateText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#64748b",
+    textTransform: "uppercase",
+  },
+  closePickerButton: {
+    alignItems: "center",
+    paddingVertical: 10,
+    marginTop: 5,
+    borderTopWidth: 1,
+    borderTopColor: "#f1f5f9",
+  },
+  closePickerText: {
+    color: "#64748b",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  embeddedPickerContainer: {
+    backgroundColor: "#f8fafc",
+    borderRadius: 20,
+    marginVertical: 10,
+    padding: 10,
+    alignItems: "center",
+    width: "100%",
+  },
 });
