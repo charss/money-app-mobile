@@ -12,34 +12,41 @@ import { formatAmount } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { CategoryTypes } from "@/types/CategoryTypes";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
+import { prepareTransactionDate } from "@/helper/dateUtil";
+import { getNormalizedDateSQL } from "@/helper/sqlUtil";
 
 export default function CategoryScreen() {
   const db = useDatabase();
-  const { setAccount, setCategory, setAmount, setType, setDescription, setTransactionDate } =
-    useTransactionStore();
+  const {
+    setAccount,
+    setCategory,
+    setAmount,
+    setType,
+    setDescription,
+    setTransactionDate,
+  } = useTransactionStore();
 
   const setEditCategory = useCategoryStore((state) => state.setCategory);
-  const { startDate, endDate, isPresent } = useDateStore();
+  const { startDate, endDate, dateStatus } = useDateStore();
 
   const [activeTab, setActiveTab] = useState(CategoryTypes.EXPENSE);
 
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
+  const normalizedDate = getNormalizedDateSQL(
+    transactions.transaction_date,
+    offset,
+  );
 
-  const whereConditions = [eq(transactions.category_id, categories.id)];
-
-  if (startDate && endDate) {
-    whereConditions.push(
-      gte(
-        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        sql`datetime(${startDate})`,
-      ),
-      lte(
-        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        sql`datetime(${endDate})`,
-      ),
-    );
-  }
+  const whereConditions = [
+    eq(transactions.category_id, categories.id),
+    startDate && endDate
+      ? gte(normalizedDate, sql`datetime(${startDate})`)
+      : undefined,
+    startDate && endDate
+      ? lte(normalizedDate, sql`datetime(${endDate})`)
+      : undefined,
+  ].filter(Boolean);
 
   const { data } = useLiveQuery(
     db
@@ -86,7 +93,16 @@ export default function CategoryScreen() {
               setAmount(0);
               setDescription("");
               setType("new");
-              setTransactionDate(isPresent ? new Date().toISOString() : startDate);
+
+              setTransactionDate(
+                prepareTransactionDate(
+                  dateStatus,
+                  undefined,
+                  startDate,
+                  endDate,
+                ),
+              );
+
               SheetManager.show("new-transaction-sheet");
             }}
             onLongPress={() => {

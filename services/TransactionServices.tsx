@@ -1,15 +1,16 @@
 import * as schema from "@/db/schema";
 import { accounts, transactions, categories, operations } from "@/db/schema";
 import { cleanMath } from "@/helper/mathUtil";
+import { getNormalizedDateSQL } from "@/helper/sqlUtil";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, SQL, sql } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
 export const getFilteredTransaction = (
   db: ExpoSQLiteDatabase<typeof schema>,
   filters: {
-    startDate?: string;
-    endDate?: string;
+    startDate: string | null;
+    endDate: string | null;
     accountIds?: string[];
     categoryIds?: string[];
     offset: number;
@@ -17,19 +18,16 @@ export const getFilteredTransaction = (
 ) => {
   const { startDate, endDate, accountIds, categoryIds, offset } = filters;
 
-  const whereConditions = [];
+  const normalizedDate = getNormalizedDateSQL(
+    transactions.transaction_date,
+    offset,
+  );
+
+  const whereConditions: (SQL | undefined)[] = [];
 
   if (startDate && endDate) {
-    whereConditions.push(
-      gte(
-        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        sql`datetime(${startDate})`,
-      ),
-      lte(
-        sql`datetime(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        sql`datetime(${endDate})`,
-      ),
-    );
+    whereConditions.push(gte(normalizedDate, sql`datetime(${startDate})`));
+    whereConditions.push(lte(normalizedDate, sql`datetime(${endDate})`));
   }
 
   if (accountIds && accountIds.length > 0) {
@@ -50,7 +48,7 @@ export const getFilteredTransaction = (
       categoryName: categories.name,
       type: categories.type,
       description: transactions.description,
-      transactionDate: sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + 28800, 'unixepoch')`,
+      transactionDate: normalizedDate
     })
     .from(transactions)
     .leftJoin(accounts, eq(transactions.account_id, accounts.id))

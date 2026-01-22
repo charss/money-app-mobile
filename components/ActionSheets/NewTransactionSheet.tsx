@@ -1,6 +1,6 @@
 import { globalStyles } from "@/assets/styles/globalStyles";
 import { NewTransaction } from "@/db/schema";
-import { formatDateBar, formatDateRange } from "@/helper/dateUtil";
+import { formatDateBar, prepareTransactionDate } from "@/helper/dateUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
 import {
@@ -17,6 +17,9 @@ import ActionSheet from "react-native-actions-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import TopArea from "../NewTransaction/TopArea";
 import NumberPad from "../NumberPad";
+import { DateTemporalStatus, useDateStore } from "@/helper/store/useDateStore";
+import { isAfter, isSameDay, startOfDay } from "date-fns";
+import { dateBarStyles } from "@/assets/styles/dateBarStyles";
 
 export default function NewTransactionSheet() {
   const insets = useSafeAreaInsets();
@@ -32,10 +35,40 @@ export default function NewTransactionSheet() {
     id,
     type,
   } = useTransactionStore();
+  const { dateStatus } = useDateStore();
 
   const currentPickerDate = transactionDate
     ? new Date(transactionDate)
     : new Date();
+
+  const today = startOfDay(new Date());
+  const selected = startOfDay(currentPickerDate);
+
+  let temporalStatus = DateTemporalStatus.PRESENT;
+  if (isSameDay(selected, today)) {
+    temporalStatus = DateTemporalStatus.PRESENT;
+  } else if (isAfter(selected, today)) {
+    temporalStatus = DateTemporalStatus.FUTURE;
+  } else {
+    temporalStatus = DateTemporalStatus.PAST;
+  }
+
+  const isPast = temporalStatus === DateTemporalStatus.PAST;
+  const isFuture = temporalStatus === DateTemporalStatus.FUTURE;
+
+  const pillStyle = [
+    globalStyles.inlineDateButton,
+    isPast && dateBarStyles.pastPill,
+    isFuture && dateBarStyles.futurePill,
+  ];
+
+  const textStyle = [
+    globalStyles.inlineDateText,
+    isPast && dateBarStyles.pastText,
+    isFuture && dateBarStyles.futureText,
+  ];
+
+  const iconColor = isPast ? "#B45309" : isFuture ? "#4338CA" : "#64748b";
 
   const handleAddTransaction = async (
     inputAmount: number,
@@ -63,11 +96,9 @@ export default function NewTransactionSheet() {
       setShowDatePicker(false);
 
     if (event.type === "set" && selectedDate) {
-      const now = new Date();
-      const isToday = selectedDate.toDateString() === now.toDateString();
+      const dateToStore = prepareTransactionDate(dateStatus, selectedDate);
 
-      if (isToday) setTransactionDate(now.toISOString());
-      else setTransactionDate(formatDateRange(selectedDate, "start"));
+      setTransactionDate(dateToStore);
       setShowDatePicker(false);
     }
   };
@@ -83,15 +114,10 @@ export default function NewTransactionSheet() {
         <TopArea />
 
         <View style={globalStyles.dateRow}>
-          <Pressable
-            style={globalStyles.inlineDateButton}
-            onPress={() => setShowDatePicker(true)}
-          >
-            <Ionicons name="calendar" size={12} color="#64748b" />
-            <Text style={globalStyles.inlineDateText}>
-              {formatDateBar(currentPickerDate)}
-            </Text>
-            <Ionicons name="chevron-down" size={12} color="#64748b" />
+          <Pressable style={pillStyle} onPress={() => setShowDatePicker(true)}>
+            <Ionicons name="calendar" size={12} color={iconColor} />
+            <Text style={textStyle}>{formatDateBar(currentPickerDate)}</Text>
+            <Ionicons name="chevron-down" size={12} color={iconColor} />
           </Pressable>
         </View>
         <View

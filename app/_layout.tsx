@@ -13,14 +13,14 @@ import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { Stack } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import * as WebBrowser from "expo-web-browser";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect } from "react";
 import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { SheetProvider } from "react-native-actions-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "./sheet";
-import { categories, transactions } from "@/db/schema";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
+import { categories, transactions } from "@/db/schema";
 import { sql } from "drizzle-orm";
 import { formatDateBar } from "@/helper/dateUtil";
 
@@ -28,6 +28,13 @@ WebBrowser.maybeCompleteAuthSession();
 
 async function migrateDbIfNeeded(db: any) {
   await db.execAsync("PRAGMA foreign_keys = ON");
+  // await db.execAsync("DROP TABLE if EXISTS accounts");
+  // await db.execAsync("DROP TABLE if EXISTS categories");
+  // await db.execAsync("DROP TABLE if EXISTS transactions");
+  // await db.execAsync("DROP TABLE if EXISTS budgets");
+  // await db.execAsync("DROP TABLE if EXISTS friendships");
+  // await db.execAsync("DROP TABLE if EXISTS operations");
+  // await db.execAsync("DROP TABLE if EXISTS syncMeta");
 }
 // ------------------------------
 
@@ -86,16 +93,6 @@ export default function RootLayout() {
     }
   }, [success]);
 
-  // Reset date store on mount
-  useEffect(() => {
-    const store = useDateStore.getState();
-    const today = formatDateBar(new Date());
-
-    if (store.datePeriod !== today) {
-      store.reset();
-    }
-  }, []);
-
   // Handle Migration Error
   if (error) {
     console.error("DB Migration Error:", error);
@@ -107,7 +104,6 @@ export default function RootLayout() {
   }
 
   // Handle Initial Loading (Auth/DB Migration)
-  // if (!ready || loading || !success) {
   if (!success) {
     return (
       <View className="flex-1 justify-center items-center">
@@ -115,13 +111,6 @@ export default function RootLayout() {
       </View>
     );
   }
-
-  const renderScreens = (user: User | null) => {
-    if (user)
-      return <Stack.Screen name="(tabs)" options={{ headerShown: false }} />;
-    else return <Stack.Screen name="(auth)" options={{ headerShown: false }} />;
-  };
-
   return (
     <Suspense fallback={<LoadingScreen />}>
       <SQLiteProvider

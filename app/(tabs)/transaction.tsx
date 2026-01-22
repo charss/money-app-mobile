@@ -62,12 +62,15 @@ export default function TransactionScreen() {
     const toRender = new Map<string, TransactionRow[]>();
     if (!data) return toRender;
 
-    data.forEach((transaction) => {
-      const dateKey =
-        transaction.transactionDate?.substring(0, 10) || "Unknown";
+    for (const transaction of data) {
+      const rawDate = transaction.transactionDate as unknown as string;
+      const dateKey = rawDate?.substring(0, 10) || "Unknown";
+
       const existing = toRender.get(dateKey) || [];
-      toRender.set(dateKey, [...existing, transaction]);
-    });
+      existing.push(transaction as TransactionRow);
+      toRender.set(dateKey, existing);
+    }
+    
     return toRender;
   }, [data]);
 

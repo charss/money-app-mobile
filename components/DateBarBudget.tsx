@@ -1,37 +1,69 @@
+import { dateBarStyles } from "@/assets/styles/dateBarStyles";
 import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
-import { useDateStore } from "@/helper/store/useDateStore";
-import { add, format, isThisMonth } from "date-fns";
+import { DateTemporalStatus, useDateStore } from "@/helper/store/useDateStore";
+import { add, format, isSameMonth, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function DateBarBudget() {
-  const { datePeriod, setDatePeriod, month, setMonth, year, setYear } = useDateBudgetStore();
-  const { isPresent, setIsPresent } = useDateStore();
+  const { datePeriod, setDatePeriod, month, setMonth, year, setYear } =
+    useDateBudgetStore();
+
+  const viewDate = new Date(year, month - 1, 1);
+  const today = startOfMonth(new Date());
+
+  let dateStatus = DateTemporalStatus.PRESENT;
+  if (
+    isSameMonth(viewDate, today) &&
+    viewDate.getFullYear() === today.getFullYear()
+  ) {
+    dateStatus = DateTemporalStatus.PRESENT;
+  } else if (viewDate > today) {
+    dateStatus = DateTemporalStatus.FUTURE;
+  } else {
+    dateStatus = DateTemporalStatus.PAST;
+  }
+
+  const isPast = dateStatus === DateTemporalStatus.PAST;
+  const isFuture = dateStatus === DateTemporalStatus.FUTURE;
 
   const handleIncOrDecDate = (type: string) => {
     const addOrSub = type === "add" ? 1 : -1;
-    let newStartDate = new Date(`${year}-${month}-10T00:00:00Z`);
+    let newDate = new Date(year, month - 1, 10);
+    newDate = add(newDate, { months: addOrSub });
 
-    newStartDate = add(newStartDate, { months: addOrSub });
-    setIsPresent(isThisMonth(newStartDate));
-
-    setMonth(newStartDate.getMonth() + 1);
-    setYear(newStartDate.getFullYear());
-    setDatePeriod(format(newStartDate, "LLLL yyy"));
+    setMonth(newDate.getMonth() + 1);
+    setYear(newDate.getFullYear());
+    setDatePeriod(format(newDate, "LLLL yyyy"));
   };
 
   return (
     <View style={styles.container}>
       <Pressable
         onPress={() => handleIncOrDecDate("sub")}
-        style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          dateBarStyles.chevronNavButton,
+          pressed && styles.pressed,
+        ]}
       >
         <ChevronLeft strokeWidth={2} size={24} color="#1E293B" />
       </Pressable>
 
       <View style={styles.centerContainer}>
-        <View style={[styles.pill, !isPresent && styles.notPresentPill]}>
-          <Text style={[styles.dateText, !isPresent && styles.notPresentText]}>
+        <View
+          style={[
+            dateBarStyles.pill,
+            isPast && dateBarStyles.pastPill,
+            isFuture && dateBarStyles.futurePill,
+          ]}
+        >
+          <Text
+            style={[
+              dateBarStyles.dateText,
+              isPast && dateBarStyles.pastText,
+              isFuture && dateBarStyles.futureText,
+            ]}
+          >
             {datePeriod}
           </Text>
         </View>
@@ -39,7 +71,10 @@ export default function DateBarBudget() {
 
       <Pressable
         onPress={() => handleIncOrDecDate("add")}
-        style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          dateBarStyles.chevronNavButton,
+          pressed && styles.pressed,
+        ]}
       >
         <ChevronRight strokeWidth={2} size={24} color="#1E293B" />
       </Pressable>
@@ -58,40 +93,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F1F5F9",
   },
-  navButton: {
-    width: 44,
-    height: 44,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 22,
-  },
   pressed: {
     backgroundColor: "#F1F5F9",
   },
   centerContainer: {
     flex: 1,
     alignItems: "center",
-  },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F1F5F9",
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-  },
-  notPresentPill: {
-    backgroundColor: "#FEF3C7",
-    borderWidth: 1,
-    borderColor: "#FDE68A",
-  },
-  dateText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#1E293B",
-    marginRight: 6,
-  },
-  notPresentText: {
-    color: "#B45309",
   },
 });
