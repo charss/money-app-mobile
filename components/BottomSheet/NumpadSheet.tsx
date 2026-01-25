@@ -2,11 +2,9 @@ import { toTitleCase } from "@/helper/textUtil";
 import { Check, Delete } from "lucide-react-native";
 import { JSX, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import ActionSheet, {
-  SheetManager,
-  SheetProps,
-} from "react-native-actions-sheet";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
 
 const COLORS = {
   GREEN_CHECK: "#94C184",
@@ -16,17 +14,22 @@ const COLORS = {
   BORDER: "#E5E5E5",
 };
 
-export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
-  const [currentInput, setCurrentInput] = useState(props.payload!.defaultValue.toString());
+export default function NumpadSheet() {
+  console.log("IM OPENING");
+  const { payload, closeSheet } = useBottomSheetStore();
   const insets = useSafeAreaInsets();
-
+  const [currentInput, setCurrentInput] = useState(
+    payload.type === "NUMPAD" ? payload.data.defaultValue.toString() : "0",
+  );
   const [mode, setMode] = useState<"CREDIT" | "BALANCE">("BALANCE");
 
+  // Guard to ensure we have the correct data
+  if (payload.type !== "NUMPAD") return null;
+  const { inputTitle, onSubmit } = payload.data;
+
   const handleDone = () => {
-    if (props.payload?.onSubmit) {
-      props.payload.onSubmit(parseFloat(currentInput));
-    }
-    SheetManager.hide("numpad-sheet");
+    onSubmit(parseFloat(currentInput));
+    closeSheet();
   };
 
   const handleNumberClick = (digit: string) => {
@@ -46,7 +49,7 @@ export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
   const renderKey = (
     label: string | JSX.Element,
     onPress: () => void,
-    flex = 1
+    flex = 1,
   ) => (
     <Pressable
       onPress={onPress}
@@ -65,17 +68,13 @@ export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
   );
 
   return (
-    <ActionSheet
-      containerStyle={[
-        styles.actionContainer,
-        { paddingBottom: insets.bottom },
-      ]}
-      gestureEnabled={true}
+    <BottomSheetView
+      style={[styles.actionContainer, { paddingBottom: insets.bottom + 20 }]}
     >
       <View style={styles.container}>
         <View style={styles.displayArea}>
           <Text style={styles.titleText}>
-            {toTitleCase(props.payload?.inputTitle || "Account balance")}
+            {toTitleCase(inputTitle || "Account balance")}
           </Text>
           <Text style={styles.amountText}>{currentInput} ₱</Text>
         </View>
@@ -121,7 +120,7 @@ export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
             <View style={{ flex: 1 }}>
               {renderKey(
                 <Delete color={COLORS.TEXT_MAIN} size={22} />,
-                handleBackspace
+                handleBackspace,
               )}
             </View>
           </View>
@@ -155,14 +154,12 @@ export default function NumpadSheet(props: SheetProps<"numpad-sheet">) {
           </View>
         </View>
       </View>
-    </ActionSheet>
+    </BottomSheetView>
   );
 }
 
 const styles = StyleSheet.create({
   actionContainer: {
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
     padding: 10,
   },
   container: { padding: 16, backgroundColor: "white" },
@@ -194,11 +191,11 @@ const styles = StyleSheet.create({
   activeModeText: { color: "white" },
 
   key: {
-    height: 70, // Increased height per screenshot
+    height: 70,
     backgroundColor: COLORS.KEY_BG,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 10, // Softer corners
+    borderRadius: 10,
   },
   keyText: { fontSize: 24, color: COLORS.TEXT_MAIN },
 

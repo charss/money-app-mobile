@@ -82,7 +82,7 @@ export const budgetStyles = StyleSheet.create({
     color: "#2D3436",
   },
   spentSubText: {
-    fontSize: 14,
+    fontSize: 10,
     color: "#748089",
     marginTop: 2,
     fontWeight: "500",

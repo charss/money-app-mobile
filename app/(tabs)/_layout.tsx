@@ -13,7 +13,6 @@ import {
   WalletCards,
 } from "lucide-react-native";
 import { Platform, Pressable, StyleSheet, Text } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
@@ -101,7 +100,7 @@ export default function TabLayout() {
                 overflow: "hidden",
               }}
               onPress={async () => {
-                SheetManager.show("new-transaction-sheet");
+                // TODO: New transaction
               }}
             >
               <Plus size={30} />

@@ -1,15 +1,16 @@
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { SheetManager } from "react-native-actions-sheet";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { accounts } from "@/db/schema";
 import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { ChevronRight } from "lucide-react-native";
 import "react-native-get-random-values";
+import { useSheetActions } from "@/hooks/useSheetAction";
 
 export default function AccountScreen() {
   const db = useDatabase();
   const { data } = useLiveQuery(db.select().from(accounts));
+  const { openAccountMenu } = useSheetActions();
 
   const renderAccounts = (type: string) => {
     const toRender =
@@ -35,11 +36,9 @@ export default function AccountScreen() {
             return (
               <View key={item.id}>
                 <Pressable
-                  onPress={() => {
-                    SheetManager.show("account-menu-sheet", {
-                      payload: { id: item.id, name: item.name },
-                    });
-                  }}
+                  onPress={() =>
+                    openAccountMenu({ id: item.id, name: item.name })
+                  }
                   style={({ pressed }) => [
                     styles.row,
                     { backgroundColor: pressed ? "#F8FAFC" : "white" },

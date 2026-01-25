@@ -1,3 +1,5 @@
+import { router } from "expo-router";
+import { ChevronRight } from "lucide-react-native";
 import React from "react";
 import {
   KeyboardAvoidingView,
@@ -9,13 +11,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ChevronRight } from "lucide-react-native";
-import { SheetManager } from "react-native-actions-sheet";
-import { router } from "expo-router";
 
+import { globalStyles } from "@/assets/styles/globalStyles";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { toTitleCase } from "@/helper/textUtil";
-import { globalStyles } from "@/assets/styles/globalStyles";
+import { useSheetActions } from "@/hooks/useSheetAction";
 
 interface CategoryFormProps {
   title: string;
@@ -24,6 +24,7 @@ interface CategoryFormProps {
 
 export default function CategoryForm({ title, onSave }: CategoryFormProps) {
   const { category, reset, updateField } = useCategoryStore();
+  const { openCategoryTypeDrawer } = useSheetActions();
   const isEdit = title === "Edit Category";
 
   const handleCancel = () => {
@@ -37,7 +38,6 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        {/* Header Section */}
         <View style={globalStyles.header}>
           <Pressable onPress={handleCancel} style={globalStyles.textBtn}>
             <Text style={globalStyles.cancelText}>Cancel</Text>
@@ -64,7 +64,6 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
           </Pressable>
         </View>
 
-        {/* Form Section */}
         <View style={styles.form}>
           <View style={styles.inputGroup}>
             <Text style={globalStyles.inputLabel}>CATEGORY NAME</Text>
@@ -84,8 +83,12 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
             <Text style={globalStyles.inputLabel}>TYPE</Text>
             <Pressable
               disabled={isEdit}
-              onPress={() => SheetManager.show("category-type-drawer-sheet")}
-              style={globalStyles.selectableRow}
+              onPress={openCategoryTypeDrawer}
+              style={({ pressed }) => [
+                globalStyles.selectableRow,
+                pressed && { backgroundColor: "#F8FAFC" },
+                isEdit && { opacity: 0.7 },
+              ]}
             >
               <Text
                 style={[

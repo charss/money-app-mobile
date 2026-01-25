@@ -1,37 +1,28 @@
 import useTransactionStore from "@/helper/store/useTransactionStore";
+import { useSheetActions } from "@/hooks/useSheetAction";
 import { CategoryTypes } from "@/types/CategoryTypes";
 import { ChevronDown, CreditCard, Utensils } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
 
 export default function TopArea({ isMenu = false }) {
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
+  const { openAccountsSelection, openCategoriesSelection, openNewTransaction } =
+    useSheetActions();
 
   const isIncome = category?.type === CategoryTypes.INCOME;
   const isSystem = category?.type === CategoryTypes.SYSTEM;
 
-  const handlePress = (sheetName: string) => {
-    if (isMenu) {
-      SheetManager.hide("transaction-menu-sheet");
-      setTimeout(() => {
-        SheetManager.show("new-transaction-sheet");
-        setTimeout(() => SheetManager.show(sheetName), 250);
-      }, 200);
-    } else {
-      SheetManager.show(sheetName);
-    }
+  const handlePress = (type: string) => {
+    if (isMenu) openNewTransaction();
+
+    if (type === "account") openAccountsSelection();
+    else if (type === "category") openCategoriesSelection();
   };
 
   const Pill = ({ type, name, icon: Icon, color }: any) => (
     <Pressable
-      onPress={() =>
-        handlePress(
-          type === "account"
-            ? "accounts-drawer-sheet"
-            : "categories-drawer-sheet",
-        )
-      }
+      onPress={() => handlePress(type)}
       style={({ pressed }) => [
         styles.topAreaPill,
         { backgroundColor: color, opacity: pressed ? 0.8 : 1 },

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 
@@ -14,6 +13,9 @@ import { CategoryTypes } from "@/types/CategoryTypes";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { prepareTransactionDate } from "@/helper/dateUtil";
 import { getNormalizedDateSQL } from "@/helper/sqlUtil";
+import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
+import { useSheetActions } from "@/hooks/useSheetAction";
+import { CURRENCY } from "@/constants/General";
 
 export default function CategoryScreen() {
   const db = useDatabase();
@@ -25,6 +27,8 @@ export default function CategoryScreen() {
     setDescription,
     setTransactionDate,
   } = useTransactionStore();
+  const { openNewTransaction } = useSheetActions();
+  const { openCategoryMenu } = useSheetActions();
 
   const setEditCategory = useCategoryStore((state) => state.setCategory);
   const { startDate, endDate, dateStatus } = useDateStore();
@@ -103,13 +107,11 @@ export default function CategoryScreen() {
                 ),
               );
 
-              SheetManager.show("new-transaction-sheet");
+              openNewTransaction();
             }}
             onLongPress={() => {
               setEditCategory(item);
-              SheetManager.show("category-menu-sheet", {
-                payload: { id: item.id },
-              });
+              openCategoryMenu();
             }}
             style={({ pressed }) => [
               styles.row,
@@ -127,6 +129,7 @@ export default function CategoryScreen() {
                   },
                 ]}
               >
+                {CURRENCY}
                 {formatAmount(parseFloat(item.total))}
               </Text>
             </View>

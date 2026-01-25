@@ -15,14 +15,14 @@ import { SQLiteProvider } from "expo-sqlite";
 import * as WebBrowser from "expo-web-browser";
 import { Suspense, useEffect } from "react";
 import { ActivityIndicator, useColorScheme, View } from "react-native";
-import { SheetProvider } from "react-native-actions-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import "./sheet";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
 import { categories, transactions } from "@/db/schema";
 import { sql } from "drizzle-orm";
-import { formatDateBar } from "@/helper/dateUtil";
+import { GlobalBottomSheet } from "@/components/GlobalBottomSheet";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import GlobalModalManager from "@/components/GlobalModalManager";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -124,19 +124,22 @@ export default function RootLayout() {
           // value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
         >
           <GestureHandlerRootView style={{ flex: 1 }}>
-            {/* <SheetProvider>
-            {user ? <SyncListener /> : null}
+            <BottomSheetModalProvider>
+            {/* {user ? <SyncListener /> : null}
             <Stack screenOptions={{ headerShown: false }}>
               {renderScreens(user)}
               <Stack.Screen name="[...unmatched]" redirect />
-            </Stack>
-          </SheetProvider> */}
-            <SheetProvider context="global">
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="[...unmatched]" redirect />
-              </Stack>
-            </SheetProvider>
+            </Stack> */}
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen
+                    name="(tabs)"
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen name="[...unmatched]" redirect />
+                </Stack>
+              <GlobalBottomSheet />
+              <GlobalModalManager />
+            </BottomSheetModalProvider>
           </GestureHandlerRootView>
         </ThemeProvider>
       </SQLiteProvider>

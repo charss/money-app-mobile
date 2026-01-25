@@ -1,11 +1,12 @@
 import { dateBarStyles } from "@/assets/styles/dateBarStyles";
 import { DateTemporalStatus, useDateStore } from "@/helper/store/useDateStore";
+import { useSheetActions } from "@/hooks/useSheetAction";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
 
 export default function DateBar() {
   const { datePeriod, dateRange, dateStatus, shiftDateRange } = useDateStore();
+  const { openDateMenu } = useSheetActions();
 
   const isPresent = dateStatus === DateTemporalStatus.PRESENT;
   const isFuture = dateStatus === DateTemporalStatus.FUTURE;
@@ -37,10 +38,7 @@ export default function DateBar() {
       </Pressable>
 
       <View style={styles.centerContainer}>
-        <Pressable
-          style={pillStyle}
-          onPress={() => SheetManager.show("date-period-menu-sheet")}
-        >
+        <Pressable style={pillStyle} onPress={openDateMenu}>
           <Text
             style={[
               dateBarStyles.dateText,

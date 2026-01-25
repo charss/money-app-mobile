@@ -1,17 +1,17 @@
+import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
+import { NewBudget } from "@/db/schema";
 import { cleanMath } from "@/helper/mathUtil";
+import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
+import useDatabase from "@/hooks/useDatabase";
+import { useSheetActions } from "@/hooks/useSheetAction";
+import { newBudget } from "@/services/BudgetService";
 import { BudgetQueryResult } from "@/types/BudgetTypes";
+import { CategoryTypes } from "@/types/CategoryTypes";
 import { useMemo } from "react";
 import { View } from "react-native";
-import BudgetHeader from "./BudgetHeader";
 import BudgetCard from "./BudgetCard";
-import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
+import BudgetHeader from "./BudgetHeader";
 import UnbudgetedCard from "./UnbudgetedCard";
-import { CategoryTypes } from "@/types/CategoryTypes";
-import { SheetManager } from "react-native-actions-sheet";
-import { NewBudget } from "@/db/schema";
-import useDatabase from "@/hooks/useDatabase";
-import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
-import { newBudget } from "@/services/BudgetService";
 
 interface CategoryGroupProps {
   allCategories: BudgetQueryResult[];
@@ -23,32 +23,34 @@ export default function CategoryGroup({
   categoryType,
 }: CategoryGroupProps) {
   const db = useDatabase();
-  const {month, year, triggerUpdate} = useDateBudgetStore()
+  const { month, year, triggerUpdate } = useDateBudgetStore();
   const isIncome = categoryType === CategoryTypes.INCOME;
+  const { openNumpad } = useSheetActions();
 
-  const handleAddBudget = async (budgetItem: BudgetQueryResult, budgetAmount: number) => {
-      let toAdd: NewBudget = {
-        amount: budgetAmount,
-        month: month,
-        year: year,
-        category_id: budgetItem.id,
-        prev_budget_id: budgetItem.budgetId,
-      };
-
-      newBudget(db, toAdd).then(() => {
-        triggerUpdate();
-      });
+  const handleAddBudget = async (
+    budgetItem: BudgetQueryResult,
+    budgetAmount: number,
+  ) => {
+    let toAdd: NewBudget = {
+      amount: budgetAmount,
+      month: month,
+      year: year,
+      category_id: budgetItem.id,
+      prev_budget_id: budgetItem.budgetId,
     };
 
+    newBudget(db, toAdd).then(() => {
+      triggerUpdate();
+    });
+  };
+
   const handlePressItem = (item: BudgetQueryResult) => {
-    SheetManager.show("numpad-sheet", {
-      payload: {
-        inputTitle: item.name,
-        defaultValue: item.budgetAmount || 0,
-        onSubmit: (newValue: number) => handleAddBudget(item, newValue)
-      }
-    })
-  }
+    openNumpad({
+      inputTitle: item.name,
+      defaultValue: item.budgetAmount || 0,
+      onSubmit: (newValue: number) => handleAddBudget(item, newValue),
+    });
+  };
 
   const { allocatedCategories, unallocatedCategories, summaryTotals } =
     useMemo(() => {
@@ -70,7 +72,7 @@ export default function CategoryGroup({
       const unallocated = allCategories.filter(
         (item) =>
           item.type === categoryType &&
-          (item.budgetId === null || item.budgetAmount === 0)
+          (item.budgetId === null || item.budgetAmount === 0),
       );
 
       let remainingBalance = isIncome

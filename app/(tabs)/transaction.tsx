@@ -4,7 +4,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import DateBar from "@/components/DateBar";
 import { useDateStore } from "@/helper/store/useDateStore";
 import { format } from "date-fns-tz";
-import { SheetManager } from "react-native-actions-sheet";
 import { CURRENCY } from "@/constants/General";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
@@ -14,6 +13,7 @@ import LoadingScreen from "@/components/LoadingScreen";
 import { TransactionRow } from "@/types/TransactionTypes";
 import { useFilterStore } from "@/helper/store/useFilterStore";
 import { useMemo } from "react";
+import { useSheetActions } from "@/hooks/useSheetAction";
 
 export default function TransactionScreen() {
   const db = useDatabase();
@@ -25,6 +25,7 @@ export default function TransactionScreen() {
     setDescription,
     setTransactionDate,
   } = useTransactionStore();
+  const { openTransactionMenu } = useSheetActions();
 
   const { startDate, endDate } = useDateStore();
   const {
@@ -70,7 +71,7 @@ export default function TransactionScreen() {
       existing.push(transaction as TransactionRow);
       toRender.set(dateKey, existing);
     }
-    
+
     return toRender;
   }, [data]);
 
@@ -169,14 +170,12 @@ export default function TransactionScreen() {
                   setDescription(item.description ?? "");
                   setTransactionDate(item.transactionDate);
 
-                  SheetManager.show("transaction-menu-sheet", {
-                    payload: {
-                      id: item.id,
-                      type: item.type!,
-                      accountId: item.accountId,
-                      categoryId: item.categoryId,
-                      amount: item.amount,
-                    },
+                  openTransactionMenu({
+                    id: item.id,
+                    type: item.type!,
+                    accountId: item.accountId,
+                    categoryId: item.categoryId,
+                    amount: item.amount,
                   });
                 }}
               >

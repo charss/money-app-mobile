@@ -1,12 +1,11 @@
-import React from "react";
-import { View, Text, TextInput, Pressable, ScrollView } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
+import { accountStyles as styles } from "@/assets/styles/accountStyles";
+import { globalStyles } from "@/assets/styles/globalStyles";
 import { useAccountStore } from "@/helper/store/useAccountStore";
 import { toTitleCase } from "@/helper/textUtil";
-import { AccountType, AccountRow } from "@/types/AccountTypes";
-import { accountStyles as styles } from "@/assets/styles/accountStyles";
+import { useSheetActions } from "@/hooks/useSheetAction";
+import { AccountRow, AccountType } from "@/types/AccountTypes";
 import { ChevronRight } from "lucide-react-native";
-import { globalStyles } from "@/assets/styles/globalStyles";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 const ACCOUNT_FIELDS: Record<
   AccountType,
@@ -32,16 +31,15 @@ interface AccountFormProps {
 
 export function AccountForm({ mode }: AccountFormProps) {
   const { account, updateField } = useAccountStore();
+  const { openAccountTypeDrawer, openNumpad } = useSheetActions();
   const isEdit = mode === "edit";
 
   const handleOpenNumpad = (key: keyof AccountRow, inputTitle?: string) => {
     if (!inputTitle) return;
-    SheetManager.show("numpad-sheet", {
-      payload: {
-        inputTitle,
-        defaultValue: (account[key as keyof typeof account] as number) || 0,
-        onSubmit: (newValue: number) => updateField(key, newValue),
-      },
+    openNumpad({
+      inputTitle: inputTitle,
+      defaultValue: (account[key as keyof typeof account] as number) || 0,
+      onSubmit: (newValue: number) => updateField(key, newValue),
     });
   };
 
@@ -64,14 +62,16 @@ export function AccountForm({ mode }: AccountFormProps) {
         <Text style={globalStyles.inputLabel}>Type</Text>
         <Pressable
           disabled={isEdit}
-          onPress={() => SheetManager.show("account-type-drawer-sheet")}
+          onPress={openAccountTypeDrawer}
           style={({ pressed }) => [
             globalStyles.selectableRow,
             pressed && { backgroundColor: "#F8FAFC" },
-            isEdit && { opacity: 0.7 }
+            isEdit && { opacity: 0.7 },
           ]}
         >
-          <Text style={[globalStyles.typeText, isEdit && globalStyles.textDisabled]}>
+          <Text
+            style={[globalStyles.typeText, isEdit && globalStyles.textDisabled]}
+          >
             {toTitleCase(account.account_type)}
           </Text>
           {!isEdit && <ChevronRight size={20} color="#CBD5E1" />}
@@ -84,17 +84,17 @@ export function AccountForm({ mode }: AccountFormProps) {
         <Text style={styles.addtlInfoLabel}>Additional Info</Text>
         {fields.map(({ label, key, inputTitle }) => (
           <View key={key as string} style={styles.infoFieldWrapper}>
-             <Text style={globalStyles.inputLabel}>{label}</Text>
-             <Pressable
-                onPress={() => handleOpenNumpad(key, inputTitle)}
-                style={({ pressed }) => [
-                    globalStyles.selectableRow,
-                    pressed && { backgroundColor: "#F8FAFC" },
-                ]}
-              >
-                <Text style={styles.infoText}>{account[key]}</Text>
-                <ChevronRight size={18} color="#CBD5E1" />
-              </Pressable>
+            <Text style={globalStyles.inputLabel}>{label}</Text>
+            <Pressable
+              onPress={() => handleOpenNumpad(key, inputTitle)}
+              style={({ pressed }) => [
+                globalStyles.selectableRow,
+                pressed && { backgroundColor: "#F8FAFC" },
+              ]}
+            >
+              <Text style={styles.infoText}>{account[key]}</Text>
+              <ChevronRight size={18} color="#CBD5E1" />
+            </Pressable>
           </View>
         ))}
       </View>

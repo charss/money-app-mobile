@@ -11,7 +11,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SheetManager } from "react-native-actions-sheet";
 
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
 const KEY_COLOR = "#F8FAFC";
@@ -97,7 +96,6 @@ export default function NumberPad({
 
     let finalValue = parseFloat(amount);
     actionDone(finalValue, description);
-    SheetManager.hide("new-transaction-sheet");
   };
 
   const handleDoEquation = (): string => {

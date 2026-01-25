@@ -1,13 +1,20 @@
-import { useDateStore } from "@/helper/store/useDateStore";
+import { BottomSheetView } from "@gorhom/bottom-sheet";
+import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import ActionSheet, { SheetManager } from "react-native-actions-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export default function DatePeriodMenuSheet() {
+// Stores
+import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
+import { useDateStore } from "@/helper/store/useDateStore";
+
+export default function DatePeriodMenu() {
+  const insets = useSafeAreaInsets();
   const { dateRange, updateDateRange } = useDateStore();
+  const { closeSheet } = useBottomSheetStore();
 
   const handleSelection = (id: string) => {
     updateDateRange(id);
-    SheetManager.hide("date-period-menu-sheet");
+    closeSheet();
   };
 
   const renderBox = (id: string, label: string, disabled: boolean = false) => {
@@ -39,14 +46,13 @@ export default function DatePeriodMenuSheet() {
   };
 
   return (
-    <ActionSheet
-      containerStyle={styles.sheetContainer}
-      gestureEnabled={true}
-      indicatorStyle={{ backgroundColor: "#E2E8F0", width: 40 }}
+    <BottomSheetView
+      style={[styles.content, { paddingBottom: insets.bottom + 20 }]}
     >
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Select Period</Text>
       </View>
+
       <View style={styles.grid}>
         {renderBox("select range", "Select Range", true)}
         <View style={styles.row}>
@@ -62,16 +68,13 @@ export default function DatePeriodMenuSheet() {
           {renderBox("select date", "Select Date", true)}
         </View>
       </View>
-    </ActionSheet>
+    </BottomSheetView>
   );
 }
 
 const styles = StyleSheet.create({
-  sheetContainer: {
-    paddingBottom: 40,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    backgroundColor: "#FFFFFF",
+  content: {
+    paddingHorizontal: 20,
   },
   header: {
     alignItems: "center",
@@ -79,13 +82,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 14,
+    fontWeight: "700",
     color: "#94A3B8",
-    letterSpacing: 0.5,
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
   grid: {
-    paddingHorizontal: 20,
     gap: 12,
   },
   row: {
@@ -95,10 +98,10 @@ const styles = StyleSheet.create({
   box: {
     flex: 1,
     height: 64,
-    borderRadius: 16,
+    borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 1.5,
   },
   fullWidth: {
     flex: 0,
@@ -106,23 +109,24 @@ const styles = StyleSheet.create({
   },
   activeBox: {
     backgroundColor: "#33b3b5",
-    borderColor: "#10B981",
+    borderColor: "#33b3b5",
   },
   inactiveBox: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: "#F8FAFC",
     borderColor: "#F1F5F9",
   },
   disabledBox: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "transparent",
     borderColor: "#F1F5F9",
-    opacity: 0.6,
+    borderStyle: "dashed",
+    opacity: 0.5,
   },
   pressedBox: {
-    opacity: 0.8,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.7,
+    transform: [{ scale: 0.97 }],
   },
   boxTitle: {
-    fontWeight: "600",
+    fontWeight: "700",
     fontSize: 15,
   },
   activeText: {
