@@ -82,8 +82,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="_"
+        name="action"
         options={{
+          tabBarItemStyle: { display: "none" },
           tabBarButton: () => (
             <Pressable
               style={{
@@ -94,7 +95,7 @@ export default function TabLayout() {
                 height: 70,
                 top: -30,
                 backgroundColor: "#60af60",
-                borderRadius: "100%",
+                borderRadius: 100,
                 borderWidth: 7,
                 borderColor: "#f2f2f2",
                 overflow: "hidden",
@@ -103,7 +104,7 @@ export default function TabLayout() {
                 // TODO: New transaction
               }}
             >
-              <Plus size={30} />
+              <Plus size={30} color="white" />
             </Pressable>
           ),
         }}
