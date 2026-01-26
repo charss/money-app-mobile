@@ -99,7 +99,7 @@ export default function TransactionMenu() {
           disabled={isAdjustment}
           style={styles.amountArea}
           onPress={() => {
-            openNewTransaction();
+            openNewTransaction({ isEdit: true });
           }}
         >
           <Text style={styles.typeLabel}>
@@ -115,7 +115,7 @@ export default function TransactionMenu() {
             disabled={isAdjustment}
             onPress={() => {
               useTransactionStore.getState().triggerFocus();
-              openNewTransaction();
+              openNewTransaction({ isEdit: true });
             }}
             style={styles.descriptionWrapper}
           >

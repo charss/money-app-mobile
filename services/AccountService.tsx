@@ -38,7 +38,7 @@ export const newAccount = async (
       .insert(schema.accounts)
       .values({
         name: newAccount.name,
-        account_type: newAccount.account_type.toLowerCase(),
+        account_type: newAccount.account_type,
         balance: newAccount.balance ?? 0,
         credit_limit: newAccount.credit_limit ?? 0,
         owed: newAccount.owed ?? 0,
@@ -127,7 +127,7 @@ export const bulkInsertAccounts = async (
             name: acc.name,
             balance: 0, // TODO
             // is_fave_account: acc.isFaveAccount,
-            account_type: acc.type.toUpperCase(),
+            account_type: acc.type,
             _localOnly: !fromServer,
           };
           return mapped;
@@ -165,6 +165,13 @@ export const updateAccount = async (
         })
         .where(eq(accounts.id, id));
 
+      if (toEdit.name) {
+        await tx
+          .update(schema.categories)
+          .set({ name: toEdit.name, _updated_at: sql`(current_timestamp)` })
+          .where(eq(schema.categories.transfer_acc_id, id));
+      }
+
       if (diff !== 0) {
         await db.insert(schema.transactions).values({
           account_id: id,
@@ -192,7 +199,6 @@ export const syncAccounts = async (delta: {
 
   if (delta.created) {
     for (const acc of delta.created) {
-      console.log(acc);
       await db.insert(schema.accounts).values({
         id: acc.id,
         name: acc.name,

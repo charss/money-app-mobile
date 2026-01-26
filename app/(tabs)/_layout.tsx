@@ -16,7 +16,7 @@ import { Platform, Pressable, StyleSheet, Text } from "react-native";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
-  const { getFilterCount } = useFilterStore();
+  const filterCount = useFilterStore((state) => state.selectedAccounts.length + state.selectedCategories.length);
 
   // const { user, loading } = useAuthStore();
 
@@ -117,13 +117,11 @@ export default function TabLayout() {
             <ReceiptText size={ICON_SIZE} color={color} />
           ),
           headerRight: () => {
-            const activeCount = getFilterCount();
-
             return (
               <Pressable
                 style={[
                   styles.headerButton,
-                  activeCount > 0 && styles.pillActive,
+                  filterCount > 0 && styles.pillActive,
                 ]}
                 onPress={() => {
                   /* Open your filter modal here */
@@ -131,11 +129,11 @@ export default function TabLayout() {
               >
                 <Filter
                   size={18}
-                  color={activeCount > 0 ? "#60af60" : "black"}
+                  color={filterCount > 0 ? "#60af60" : "black"}
                 />
-                {activeCount > 0 && (
+                {filterCount > 0 && (
                   <Text style={styles.pillText}>
-                    {activeCount} {activeCount < 1 ? "Filters" : "Filter"}
+                    {filterCount} {filterCount < 1 ? "Filters" : "Filter"}
                   </Text>
                 )}
               </Pressable>

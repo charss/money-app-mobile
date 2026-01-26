@@ -1,5 +1,6 @@
 import {
   AccountMenuData,
+  NewTransactionData,
   NumpadSheetData,
   TransactionMenuData,
   useBottomSheetStore,
@@ -17,11 +18,13 @@ export const useSheetActions = () => {
   const openDateMenu = () => openSheet("DATE_PERIOD_MENU");
   const openAccountTypeDrawer = () => openSheet("ACCOUNT_TYPE_DRAWER");
   const openCategoryTypeDrawer = () => openSheet("CATEGORY_TYPE_DRAWER");
-  const openNewTransaction = () => openSheet("NEW_TRANSACTION");
+  const openNewTransaction = (data: NewTransactionData = { isEdit: false }) =>
+    openSheet("NEW_TRANSACTION", { isEdit: false, ...data });
   const openNumpad = (data: NumpadSheetData) => openSheet("NUMPAD", data);
 
   const openAccountsSelection = () => openModal("ACCOUNT_SELECTION");
   const openCategoriesSelection = () => openModal("CATEGORY_SELECTION");
+  const openTransferSelection = () => openModal("TRANSFER_SELECTION");
 
   return {
     openAccountMenu,
@@ -35,6 +38,7 @@ export const useSheetActions = () => {
 
     openAccountsSelection,
     openCategoriesSelection,
+    openTransferSelection,
     closeSheet,
     closeModal,
   };

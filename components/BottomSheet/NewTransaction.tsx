@@ -4,7 +4,7 @@ import DateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { isAfter, isSameDay, startOfDay } from "date-fns";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -27,8 +27,9 @@ import NumberPad from "../NumberPad";
 
 export default function NewTransactionSheet() {
   const insets = useSafeAreaInsets();
+  const setCategory = useTransactionStore((state) => state.setCategory);
   const db = useDatabase();
-  const { closeSheet } = useBottomSheetStore();
+  const { payload, closeSheet } = useBottomSheetStore();
 
   const {
     account,
@@ -38,10 +39,20 @@ export default function NewTransactionSheet() {
     setTransactionDate,
     id,
     type,
+    reset,
   } = useTransactionStore();
-
   const { dateStatus } = useDateStore();
   const [showDatePicker, setShowDatePicker] = useState(false);
+
+  useEffect(() => {
+    if (account?.id && account?.id === category?.transferAccId) {
+      console.log("Collision detected across modals - Resetting Category");
+      setCategory(null as any);
+    }
+  }, [account?.id, category?.transferAccId]);
+
+  if (payload.type !== "NEW_TRANSACTION") return null;
+  const { isEdit } = payload.data;
 
   const currentPickerDate = transactionDate
     ? new Date(transactionDate)
@@ -72,11 +83,10 @@ export default function NewTransactionSheet() {
       description: description ?? "",
     };
 
-    if (type === "edit") {
-      await updateTransaction(db, id!, toAdd);
-    } else {
-      await newTransaction(db, toAdd, account?.balance!);
-    }
+    if (isEdit) await updateTransaction(db, id!, toAdd);
+    else await newTransaction(db, toAdd, account?.balance!);
+    reset();
+
     closeSheet();
   };
 
@@ -133,7 +143,9 @@ export default function NewTransactionSheet() {
       >
         <NumberPad
           actionDone={handleAddTransaction}
-          inputTitle={category?.name || "Transaction"}
+          inputTitle={
+            type === "transfer" ? "Transfer" : category?.name || "Transaction"
+          }
           defaultInput={amount}
         />
       </View>

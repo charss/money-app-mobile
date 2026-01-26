@@ -13,10 +13,10 @@ export const getFilteredTransaction = (
     endDate: string | null;
     accountIds?: string[];
     categoryIds?: string[];
-    offset: number;
   },
 ) => {
-  const { startDate, endDate, accountIds, categoryIds, offset } = filters;
+  const { startDate, endDate, accountIds, categoryIds } = filters;
+  const offset = (new Date().getTimezoneOffset() / 60) * -1 * 3600;
 
   const normalizedDate = getNormalizedDateSQL(
     transactions.transaction_date,
@@ -46,9 +46,10 @@ export const getFilteredTransaction = (
       accountName: accounts.name,
       categoryId: transactions.category_id,
       categoryName: categories.name,
+      transferAccId: categories.transfer_acc_id,
       type: categories.type,
       description: transactions.description,
-      transactionDate: normalizedDate
+      transactionDate: normalizedDate,
     })
     .from(transactions)
     .leftJoin(accounts, eq(transactions.account_id, accounts.id))
@@ -72,19 +73,37 @@ export const newTransaction = async (
       description: newTransaction.description,
     });
 
-    let category = await db
+    let [category] = await db
       .update(categories)
       .set({ latest_account: newTransaction.account_id })
       .where(eq(categories.id, newTransaction.category_id))
       .returning();
 
-    let sign = category[0].type === CategoryTypes.EXPENSE ? -1 : 1;
+    let isTransfer = category.type === CategoryTypes.TRANSFER;
+
+    let sign = category.type === CategoryTypes.EXPENSE || isTransfer ? -1 : 1;
 
     let updatedBalance = cleanMath(accountBalance + cleanedAmount * sign);
     await db
       .update(accounts)
       .set({ balance: updatedBalance })
       .where(eq(accounts.id, newTransaction.account_id));
+
+    if (isTransfer && category.transfer_acc_id) {
+      const receivingAccount = await db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.id, category.transfer_acc_id))
+        .get();
+      if (receivingAccount) {
+        await db
+          .update(accounts)
+          .set({
+            balance: cleanMath(receivingAccount?.balance + cleanedAmount),
+          })
+          .where(eq(accounts.id, receivingAccount.id));
+      }
+    }
   } catch (err) {
     console.error("Error creating transaction", newTransaction, err);
   }
@@ -125,8 +144,13 @@ export const updateTransaction = async (
 
     if (!newCat) throw new Error("New category not found");
 
-    const oldSign = oldCat.type === CategoryTypes.EXPENSE ? -1 : 1;
-    const newSign = newCat.type === CategoryTypes.EXPENSE ? -1 : 1;
+    const getSign = (type: string) =>
+      type === CategoryTypes.EXPENSE || type === CategoryTypes.TRANSFER
+        ? -1
+        : 1;
+
+    const oldSign = getSign(oldCat.type);
+    const newSign = getSign(newCat.type);
 
     const oldAccount = await tx
       .select()
@@ -141,7 +165,7 @@ export const updateTransaction = async (
         await tx
           .update(accounts)
           .set({
-            balance: cleanMath(oldAccount.balance + delta),
+            balance: sql`${accounts.balance} + ${delta}`,
             _updated_at: new Date().toISOString(),
           })
           .where(eq(accounts.id, oldTx.account_id));
@@ -166,6 +190,35 @@ export const updateTransaction = async (
         .where(eq(accounts.id, newAccountId));
     }
 
+    const oldDestId =
+      oldCat.type === CategoryTypes.TRANSFER ? oldCat.transfer_acc_id : null;
+    const newDestId =
+      newCat.type === CategoryTypes.TRANSFER ? newCat.transfer_acc_id : null;
+
+    if (oldDestId || newDestId) {
+      if (oldDestId === newDestId && oldDestId) {
+        const destDelta = cleanMath(newAmount - oldTx.amount);
+        if (destDelta !== 0)
+          await tx
+            .update(accounts)
+            .set({ balance: sql`${accounts.balance} + ${destDelta}` })
+            .where(eq(accounts.id, oldDestId));
+      } else {
+        if (oldDestId) {
+          await tx
+            .update(accounts)
+            .set({ balance: sql`${accounts.balance} - ${oldTx.amount}` })
+            .where(eq(accounts.id, oldDestId));
+        }
+        if (newDestId) {
+          await tx
+            .update(accounts)
+            .set({ balance: sql`${accounts.balance} + ${newAmount}` })
+            .where(eq(accounts.id, newDestId));
+        }
+      }
+    }
+
     const updatedAt = new Date().toISOString();
     const newRevision = (oldTx.base_revision ?? 0) + 1;
     const finalUpdates = {
@@ -184,7 +237,10 @@ export const updateTransaction = async (
     for (const cId of catIds) {
       await tx
         .update(categories)
-        .set({ _derived_updated_at: updatedAt })
+        .set({
+          _derived_updated_at: updatedAt,
+          latest_account: cId === newCategoryId ? newAccountId : undefined,
+        })
         .where(eq(categories.id, cId));
     }
 
@@ -213,17 +269,15 @@ export const deleteTransaction = async (
   await db.transaction(async (tx) => {
     await tx.delete(schema.transactions).where(eq(schema.transactions.id, id));
 
-    let [latestTransaction] = await db
+    const category = await tx
       .select()
-      .from(schema.transactions)
-      .where(eq(schema.transactions.category_id, categoryId))
-      .orderBy(desc(schema.transactions.transaction_date))
-      .limit(1);
+      .from(categories)
+      .where(eq(categories.id, categoryId))
+      .get();
 
-    let toUpdate = latestTransaction?.account_id ?? null;
-
-    const rawAdjustment = type === CategoryTypes.EXPENSE ? amount : -amount;
-    const safeAdjustment = cleanMath(rawAdjustment);
+    const isTransfer = type === CategoryTypes.TRANSFER;
+    const sign = type === CategoryTypes.EXPENSE || isTransfer ? 1 : -1;
+    const safeAdjustment = cleanMath(amount * sign);
 
     await tx
       .update(schema.accounts)
@@ -232,9 +286,27 @@ export const deleteTransaction = async (
       })
       .where(eq(schema.accounts.id, accountId));
 
+    if (isTransfer && category?.transfer_acc_id) {
+      const transferAdjustment = cleanMath(-amount);
+
+      await tx
+        .update(accounts)
+        .set({
+          balance: sql`ROUND(${schema.accounts.balance} + ${transferAdjustment}, 2)`,
+        })
+        .where(eq(accounts.id, category.transfer_acc_id));
+    }
+
+    let [latestTransaction] = await db
+      .select()
+      .from(schema.transactions)
+      .where(eq(schema.transactions.category_id, categoryId))
+      .orderBy(desc(schema.transactions.transaction_date))
+      .limit(1);
+
     await tx
       .update(schema.categories)
-      .set({ latest_account: toUpdate })
+      .set({ latest_account: latestTransaction?.account_id ?? null })
       .where(eq(schema.categories.id, categoryId));
   });
 };

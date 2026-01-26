@@ -1,6 +1,11 @@
 import { ActiveAccount } from "@/types/AccountTypes";
-import { ActiveCategory } from "@/types/CategoryTypes";
+import {
+  ActiveCategory,
+  CategorySummary,
+  CategoryTypes,
+} from "@/types/CategoryTypes";
 import { create } from "zustand";
+import { prepareTransactionDate } from "../dateUtil";
 
 interface TransactionState {
   id: string | null;
@@ -11,8 +16,8 @@ interface TransactionState {
   setAccount: (newAccount: ActiveAccount) => void;
   category: ActiveCategory | null;
   setCategory: (newCategory: ActiveCategory) => void;
-  type: string | null;
-  setType: (newType: string) => void;
+  type: CategoryTypes;
+  setType: (newType: CategoryTypes) => void;
   description: string | null;
   setDescription: (desc: string) => void;
   transactionDate: string;
@@ -21,7 +26,20 @@ interface TransactionState {
   shouldFocusComment: boolean;
   triggerFocus: () => void;
   resetFocus: () => void;
+
+  initializeNew: (categoryItem: CategorySummary, dateParams: any) => void;
+  initializeTransfer: (account: ActiveAccount, dateParams: any) => void;
+  reset: () => void;
+  initializeEdit: (item: any) => void;
 }
+
+const initialState = {
+  amount: 0.0,
+  account: null,
+  category: null,
+  type: CategoryTypes.EXPENSE,
+  description: null,
+};
 
 const useTransactionStore = create<TransactionState>((set) => ({
   id: null,
@@ -32,7 +50,7 @@ const useTransactionStore = create<TransactionState>((set) => ({
   setAccount: (newAccount) => set({ account: newAccount }),
   category: null,
   setCategory: (newCategory) => set({ category: newCategory }),
-  type: "",
+  type: CategoryTypes.EXPENSE,
   setType: (newType) => set({ type: newType }),
   description: null,
   setDescription: (desc: string) => set({ description: desc }),
@@ -42,6 +60,75 @@ const useTransactionStore = create<TransactionState>((set) => ({
   shouldFocusComment: false,
   triggerFocus: () => set({ shouldFocusComment: true }),
   resetFocus: () => set({ shouldFocusComment: false }),
+
+  initializeNew: (item, { dateStatus, startDate, endDate }) => {
+    set({
+      ...initialState,
+      id: null,
+      account: {
+        id: item.latestAccountId,
+        name: item.latestAccount,
+        balance: item.latestAccountBalance,
+      },
+      category: {
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        transferAccId: item.transferAccId,
+      },
+      description: "",
+      type: item.type,
+      transactionDate: prepareTransactionDate(
+        dateStatus,
+        undefined,
+        startDate,
+        endDate,
+      ),
+    });
+  },
+  initializeTransfer: (
+    account: ActiveAccount,
+    { dateStatus, startDate, endDate },
+  ) => {
+    set({
+      ...initialState,
+      id: null,
+      type: CategoryTypes.TRANSFER,
+      account: account,
+      description: "",
+      transactionDate: prepareTransactionDate(
+        dateStatus,
+        undefined,
+        startDate,
+        endDate,
+      ),
+    });
+  },
+  initializeEdit: (item) => {
+    set({
+      id: item.id,
+      amount: item.amount,
+      type: item.type,
+      description: item.description ?? "",
+      transactionDate: item.transactionDate,
+      account: {
+        id: item.accountId,
+        name: item.accountName,
+        balance: null,
+      },
+      category: {
+        id: item.categoryId,
+        name: item.categoryName,
+        type: item.type,
+        transferAccId: item.transferAccId ?? null,
+      },
+    });
+  },
+
+  reset: () =>
+    set({
+      ...initialState,
+    }),
 }));
 
 export default useTransactionStore;

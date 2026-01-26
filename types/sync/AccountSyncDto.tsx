@@ -1,10 +1,12 @@
+import { AccountType } from "../AccountTypes";
+
 export interface AccountSyncDto {
   // The server's primary key (your serverId)
   id: string;
 
   // Core Business Data
   name: string;
-  type: string,
+  type: AccountType,
   goal?: number,
   creditLimit?: number,
   inTotalBalance: boolean;

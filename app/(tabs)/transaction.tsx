@@ -1,383 +1,247 @@
-import useDatabase from "@/hooks/useDatabase";
-import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import DateBar from "@/components/DateBar";
-import { useDateStore } from "@/helper/store/useDateStore";
+import { Ionicons } from "@expo/vector-icons";
 import { format } from "date-fns-tz";
-import { CURRENCY } from "@/constants/General";
+import React, { memo, useMemo } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+
+import useDatabase from "@/hooks/useDatabase";
+import { getFilteredTransaction } from "@/services/TransactionServices";
+import { useLiveQuery } from "drizzle-orm/expo-sqlite";
+
+import DateBar from "@/components/DateBar";
+import FilterBar from "@/components/FilterBar";
+import LoadingScreen from "@/components/LoadingScreen";
+
+import { useDateStore } from "@/helper/store/useDateStore";
+import { useFilterStore } from "@/helper/store/useFilterStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
+import { useSheetActions } from "@/hooks/useSheetAction";
+
+import { CURRENCY } from "@/constants/General";
 import { formatAmount } from "@/helper/textUtil";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { getFilteredTransaction } from "@/services/TransactionServices";
-import LoadingScreen from "@/components/LoadingScreen";
 import { TransactionRow } from "@/types/TransactionTypes";
-import { useFilterStore } from "@/helper/store/useFilterStore";
-import { useMemo } from "react";
-import { useSheetActions } from "@/hooks/useSheetAction";
+import { useShallow } from "zustand/react/shallow";
+
+/* ---------------------------------- Icons --------------------------------- */
+
+const TRANSACTION_ICONS: Record<string, { name: any; color: string }> = {
+  [CategoryTypes.TRANSFER]: { name: "swap-horizontal", color: "#5856D6" },
+  [CategoryTypes.EXPENSE]: { name: "arrow-up-circle", color: "#DD4B2B" },
+  [CategoryTypes.INCOME]: { name: "arrow-down-circle", color: "#14B745" },
+  [CategoryTypes.SYSTEM]: { name: "settings-outline", color: "#6B7280" },
+};
+
+const getTransactionMeta = (type: string, amount: number) => {
+  const icon = TRANSACTION_ICONS[type] ?? {
+    name: "help-circle-outline",
+    color: "#6B7280",
+  };
+
+  let prefix = "";
+  if (type === CategoryTypes.EXPENSE) prefix = "-";
+  else if (type === CategoryTypes.INCOME) prefix = "+";
+  else if (type === CategoryTypes.TRANSFER) prefix = amount < 0 ? "-" : "";
+  else if (type === CategoryTypes.SYSTEM) prefix = amount >= 0 ? "+" : "-";
+
+  return { ...icon, prefix };
+};
+
+/* ----------------------------- Memoized Row ------------------------------ */
+
+const TransactionItem = memo(function TransactionItem({
+  item,
+  onPress,
+}: {
+  item: TransactionRow;
+  onPress: () => void;
+}) {
+  const meta = getTransactionMeta(item.type!, item.amount);
+
+  return (
+    <Pressable style={styles.card} onPress={onPress}>
+      <View
+        style={[styles.iconContainer, { backgroundColor: meta.color + "15" }]}
+      >
+        <Ionicons name={meta.name} size={20} color={meta.color} />
+      </View>
+
+      <View style={styles.leftSide}>
+        <Text style={styles.category} numberOfLines={1}>
+          {item.type === CategoryTypes.TRANSFER
+            ? `To ${item.categoryName}`
+            : item.type === CategoryTypes.SYSTEM
+              ? "Balance Adjustment"
+              : item.categoryName}
+        </Text>
+        <Text style={styles.accountSubtext}>{item.accountName}</Text>
+      </View>
+
+      <View style={styles.rightSide}>
+        <Text style={[styles.amountText, { color: meta.color }]}>
+          {meta.prefix}
+          {CURRENCY}
+          {formatAmount(Math.abs(item.amount))}
+        </Text>
+        {item.description && (
+          <Ionicons
+            name="chatbubble-outline"
+            size={10}
+            color="#CBD5E1"
+            style={{ marginTop: 4 }}
+          />
+        )}
+      </View>
+    </Pressable>
+  );
+});
+
+/* ------------------------------ Main Screen ------------------------------- */
 
 export default function TransactionScreen() {
   const db = useDatabase();
-  const {
-    setAccount,
-    setCategory,
-    setId,
-    setAmount,
-    setDescription,
-    setTransactionDate,
-  } = useTransactionStore();
+  const { startDate, endDate } = useDateStore();
+  const { initializeEdit } = useTransactionStore();
   const { openTransactionMenu } = useSheetActions();
 
-  const { startDate, endDate } = useDateStore();
-  const {
-    selectedAccounts,
-    selectedCategories,
-    toggleAccount,
-    toggleCategory,
-    getAccountIds,
-    getCategoryIds,
-    clearFilters,
-  } = useFilterStore();
-  const hasHydrated = useDateStore.persist.hasHydrated();
-
-  const accountIds = getAccountIds();
-  const categoryIds = getCategoryIds();
-
-  const { data } = useLiveQuery(
-    getFilteredTransaction(db, {
-      startDate,
-      endDate,
-      accountIds,
-      categoryIds,
-      offset: (new Date().getTimezoneOffset() / 60) * -1 * 3600,
-    }),
-    [
-      startDate,
-      endDate,
-      JSON.stringify(accountIds),
-      JSON.stringify(categoryIds),
-      hasHydrated,
-    ],
+  const accountIds = useFilterStore(
+    useShallow((s) => s.selectedAccounts.map((a) => a.id)),
+  );
+  const categoryIds = useFilterStore(
+    useShallow((s) => s.selectedCategories.map((c) => c.id)),
   );
 
-  const groupedTransactions = useMemo(() => {
-    const toRender = new Map<string, TransactionRow[]>();
-    if (!data) return toRender;
+  const query = getFilteredTransaction(db, {
+    startDate,
+    endDate,
+    accountIds,
+    categoryIds,
+  });
 
-    for (const transaction of data) {
-      const rawDate = transaction.transactionDate as unknown as string;
-      const dateKey = rawDate?.substring(0, 10) || "Unknown";
+  const { data } = useLiveQuery(query, [
+    startDate,
+    endDate,
+    JSON.stringify(accountIds),
+    JSON.stringify(categoryIds),
+  ]);
 
-      const existing = toRender.get(dateKey) || [];
-      existing.push(transaction as TransactionRow);
-      toRender.set(dateKey, existing);
+  const sections = useMemo(() => {
+    if (!data) return [];
+    const map = new Map<string, TransactionRow[]>();
+
+    for (const tx of data) {
+      const key = (tx.transactionDate as string).substring(0, 10);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(tx as TransactionRow);
     }
 
-    return toRender;
+    return Array.from(map.entries()).map(([date, items]) => ({
+      date,
+      items,
+    }));
   }, [data]);
 
-  if (!hasHydrated || !data) {
-    return <LoadingScreen />;
-  }
-
-  const bgColorStyle = (transactionType: string) => {
-    let color = "#6B7280";
-
-    if (transactionType === CategoryTypes.EXPENSE) {
-      color = "#DD4B2B";
-    } else if (transactionType === CategoryTypes.INCOME) {
-      color = "#14B745";
-    }
-    return { color };
-  };
+  if (!data) return <LoadingScreen />;
 
   return (
     <View style={styles.parent}>
       <DateBar />
+      <FilterBar />
 
-      {(selectedAccounts.length > 0 || selectedCategories.length > 0) && (
-        <View style={styles.filterBar}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filterScroll}
-          >
-            <Pressable style={styles.clearAllButton} onPress={clearFilters}>
-              <Text style={styles.clearAllText}>Clear All</Text>
-            </Pressable>
-
-            {selectedAccounts.map((acc) => (
-              <View key={acc.id} style={styles.filterChip}>
-                <Text style={styles.chipText}>{acc.name}</Text>
-                <Pressable
-                  onPress={() => toggleAccount(acc)}
-                  style={styles.closeIcon}
-                >
-                  <Text style={styles.closeIconText}>✕</Text>
-                </Pressable>
-              </View>
-            ))}
-
-            {selectedCategories.map((cat) => (
-              <View
-                key={cat.id}
-                style={[styles.filterChip, { backgroundColor: "#5856D6" }]}
-              >
-                <Text style={styles.chipText}>{cat.name}</Text>
-                <Pressable
-                  onPress={() => toggleCategory(cat)}
-                  style={styles.closeIcon}
-                >
-                  <Text style={styles.closeIconText}>✕</Text>
-                </Pressable>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-      <ScrollView style={styles.container}>
-        {Array.from(groupedTransactions.entries()).map(([key, value]) => (
-          <View key={key} style={styles.section}>
+      <FlatList
+        data={sections}
+        keyExtractor={(item) => item.date}
+        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => (
+          <View style={styles.section}>
             <View style={styles.dateHeader}>
-              <Text style={styles.dayText}>{format(new Date(key), "dd")}</Text>
-              <View style={styles.dateAddtl}>
+              <Text style={styles.dayText}>
+                {format(new Date(item.date), "dd")}
+              </Text>
+              <View>
                 <Text style={styles.week}>
-                  {format(new Date(key), "EEEE").toUpperCase()}
+                  {format(new Date(item.date), "EEEE").toUpperCase()}
                 </Text>
                 <Text style={styles.month}>
-                  {format(new Date(key), "LLLL yyy").toUpperCase()}
+                  {format(new Date(item.date), "LLLL yyy").toUpperCase()}
                 </Text>
               </View>
             </View>
 
-            {value.map((item, index) => (
-              <Pressable
-                style={styles.card}
-                key={item.id}
+            {item.items.map((tx) => (
+              <TransactionItem
+                key={tx.id}
+                item={tx}
                 onPress={() => {
-                  setAccount({
-                    id: item.accountId!,
-                    name: item.accountName!,
-                    balance: 0,
-                  });
-                  setCategory({
-                    id: item.categoryId,
-                    name: item.categoryName!,
-                    type: item.type!,
-                  });
-                  setId(item.id);
-                  setAmount(item.amount);
-                  setDescription(item.description ?? "");
-                  setTransactionDate(item.transactionDate);
-
+                  initializeEdit(tx);
                   openTransactionMenu({
-                    id: item.id,
-                    type: item.type!,
-                    accountId: item.accountId,
-                    categoryId: item.categoryId,
-                    amount: item.amount,
+                    id: tx.id,
+                    type: tx.type!,
+                    accountId: tx.accountId,
+                    categoryId: tx.categoryId,
+                    amount: tx.amount,
                   });
                 }}
-              >
-                <View style={styles.leftSide}>
-                  <Text style={styles.category}>
-                    {item.type === CategoryTypes.SYSTEM
-                      ? "Balance Adjustment"
-                      : item.categoryName}
-                  </Text>
-                  <Text style={styles.account}>{item.accountName}</Text>
-
-                  {item.description && item.description.trim() !== "" && (
-                    <Text style={styles.descriptionText} numberOfLines={1}>
-                      {item.description}
-                    </Text>
-                  )}
-                </View>
-
-                <View style={styles.rightSide}>
-                  <Text style={[styles.amountText, bgColorStyle(item.type!)]}>
-                    {item.type === CategoryTypes.SYSTEM
-                      ? item.amount >= 0
-                        ? "+"
-                        : "-"
-                      : item.type === CategoryTypes.EXPENSE
-                        ? "-"
-                        : "+"}
-                    {CURRENCY}
-                    {formatAmount(Math.abs(item.amount))}
-                  </Text>
-                </View>
-              </Pressable>
+              />
             ))}
           </View>
-        ))}
-        {data.length === 0 && (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
-              No transactions found for this period.
-            </Text>
-          </View>
         )}
-      </ScrollView>
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  parent: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-  },
-  section: {
-    padding: 10,
-    gap: 5,
-  },
+  parent: { flex: 1, backgroundColor: "#F8FAFC" },
+  listContent: { paddingBottom: 24 },
+  section: { paddingHorizontal: 16, paddingBottom: 10 },
   dateHeader: {
-    flex: 1,
-    height: "100%",
     flexDirection: "row",
     alignItems: "center",
-    paddingLeft: 5,
-    marginBottom: 5,
+    paddingVertical: 12,
   },
   dayText: {
-    fontSize: 35,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 5,
-    height: "100%",
-    fontWeight: "200",
-  },
-  dateAddtl: {
-    alignContent: "center",
-    justifyContent: "center",
-    height: "100%",
+    fontSize: 32,
+    fontWeight: "300",
+    color: "#1E293B",
+    marginRight: 8,
   },
   week: {
     fontSize: 10,
-    fontWeight: "200",
+    fontWeight: "600",
+    color: "#64748B",
+    letterSpacing: 1,
   },
-  month: {
-    fontSize: 13,
-  },
+  month: { fontSize: 12, color: "#94A3B8" },
+
   card: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    borderColor: "#FFF",
-    justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 5,
-    backgroundColor: "#FFF",
-  },
-  leftSide: {
-    flex: 1,
-    paddingRight: 10,
-    justifyContent: "flex-start",
-  },
-  amount: {
-    fontSize: 20,
-    fontWeight: "600",
-  },
-  category: {
-    fontSize: 17,
-    fontWeight: 700,
-    color: "#1C1C1E",
-    lineHeight: 22,
-  },
-  account: {
-    fontSize: 13,
-    fontWeight: 400,
-    color: "#8E8E93",
-    marginTop: 2,
-    textTransform: "uppercase",
-    letterSpacing: 0.3,
-  },
-  descriptionText: {
-    fontSize: 13,
-    color: "#A1A1A6",
-    marginTop: 6,
-    fontStyle: "italic",
-    paddingLeft: 10,
-    borderLeftWidth: 2,
-    borderLeftColor: "#E5E5EA",
-    lineHeight: 18,
-  },
-  rightSide: {
-    alignItems: "flex-end",
-    justifyContent: "flex-start",
-    paddingTop: 1,
-  },
-  amountText: {
-    fontSize: 20,
-    fontWeight: "300",
-    textAlign: "right",
-    lineHeight: 22,
-    fontVariant: ["tabular-nums"],
-  },
-  filterBar: {
-    backgroundColor: "#F2F2F7",
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#C6C6C8",
-  },
-  filterScroll: {
-    paddingHorizontal: 10,
     alignItems: "center",
-    gap: 8,
-  },
-  filterChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#007AFF",
+    padding: 12,
     borderRadius: 16,
-    paddingLeft: 12,
-    paddingRight: 8,
-    paddingVertical: 4,
+    backgroundColor: "#FFF",
+    marginBottom: 8,
+    elevation: 1,
   },
-  chipText: {
-    color: "#FFF",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  closeIcon: {
-    marginLeft: 6,
-    backgroundColor: "rgba(255,255,255,0.2)",
-    borderRadius: 10,
-    width: 20,
-    height: 20,
+  iconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
+    marginRight: 12,
   },
-  closeIconText: {
-    color: "#FFF",
-    fontSize: 10,
-    fontWeight: "bold",
+  leftSide: { flex: 1 },
+  category: { fontSize: 15, fontWeight: "600", color: "#1E293B" },
+  accountSubtext: {
+    fontSize: 11,
+    color: "#94A3B8",
+    textTransform: "uppercase",
+    marginTop: 2,
   },
-  clearAllButton: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  clearAllText: {
-    color: "#FF3B30",
-    fontSize: 12,
-    fontWeight: "bold",
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 40,
-    paddingVertical: 60,
-  },
-
-  emptyText: {
-    fontSize: 16,
-    color: "#8E8E93",
-    textAlign: "center",
-    lineHeight: 22,
-    fontWeight: "400",
+  rightSide: { alignItems: "flex-end" },
+  amountText: {
+    fontSize: 17,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
   },
 });

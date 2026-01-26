@@ -7,17 +7,23 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 export default function TopArea({ isMenu = false }) {
   const account = useTransactionStore((state) => state.account);
   const category = useTransactionStore((state) => state.category);
-  const { openAccountsSelection, openCategoriesSelection, openNewTransaction } =
-    useSheetActions();
+  const { type } = useTransactionStore();
+  const {
+    openAccountsSelection,
+    openCategoriesSelection,
+    openNewTransaction,
+    openTransferSelection,
+  } = useSheetActions();
 
   const isIncome = category?.type === CategoryTypes.INCOME;
   const isSystem = category?.type === CategoryTypes.SYSTEM;
 
   const handlePress = (type: string) => {
-    if (isMenu) openNewTransaction();
+    if (isMenu) openNewTransaction({isEdit: true});
 
     if (type === "account") openAccountsSelection();
     else if (type === "category") openCategoriesSelection();
+    else if (type === "transfer") openTransferSelection();
   };
 
   const Pill = ({ type, name, icon: Icon, color }: any) => (
@@ -64,7 +70,7 @@ export default function TopArea({ isMenu = false }) {
             color="#5489de"
           />
           <Pill
-            type="category"
+            type={type === "transfer" ? "transfer" : "category"}
             name={category?.name}
             icon={Utensils}
             color="#dea059"

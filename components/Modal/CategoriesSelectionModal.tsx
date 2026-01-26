@@ -51,7 +51,12 @@ export default function CategoriesSelectionModal() {
   const handleSelect = (item: Categories) => {
     if (isProcessing) return;
     setIsProcessing(true);
-    setCategory(item);
+    setCategory({
+      id: item.id,
+      name: item.name,
+      type: item.type,
+      transferAccId: item.transfer_acc_id,
+    });
     modalRef.current?.dismiss();
     setTimeout(() => setIsProcessing(false), 500);
   };

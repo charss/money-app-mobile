@@ -51,5 +51,5 @@ export const useFilterStore = create<FilterState>((set, get) => ({
 
   getFilterCount: () =>
     get().selectedAccounts.length + get().selectedCategories.length,
-  clearFilters: () => set({ selectedAccounts: [] }),
+  clearFilters: () => set({ selectedAccounts: [], selectedCategories: [] }),
 }));

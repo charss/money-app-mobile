@@ -19,6 +19,10 @@ export interface NumpadSheetData {
   onSubmit: (value: number) => void;
 }
 
+export interface NewTransactionData {
+  isEdit?: boolean;
+}
+
 interface ProfileData {
   userId: string;
   username: string;
@@ -37,13 +41,14 @@ type BottomSheetPayload =
   | { type: "PROFILE"; data: ProfileData }
   | { type: "SETTINGS"; data: SettingsData }
   | { type: "ACCOUNT_SELECTION"; data: undefined }
-  | { type: "NEW_TRANSACTION"; data: undefined }
+  | { type: "NEW_TRANSACTION"; data: NewTransactionData }
   | { type: "NUMPAD"; data: NumpadSheetData }
   | { type: null; data: null };
 
 type ModalPayload =
   | { type: "ACCOUNT_SELECTION" }
   | { type: "CATEGORY_SELECTION" }
+  | { type: "TRANSFER_SELECTION" }
   | { type: null };
 
 interface BottomSheetState {

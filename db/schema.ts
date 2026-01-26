@@ -3,11 +3,12 @@ import uuid from 'react-native-uuid';
 import { sql } from 'drizzle-orm';
 import { AnySQLiteColumn, integer, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 import { CategoryTypes } from '@/types/CategoryTypes';
+import { AccountType } from '@/types/AccountTypes';
 
 export const accounts = sqliteTable("accounts", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
   name: text().notNull(),
-  account_type: text().notNull(), // "Regular" | "Debt" | "Savings"
+  account_type: text().notNull().$type<AccountType>(),
 
   // Regular account fields
   balance: integer({ mode: "number" }).notNull().default(0),

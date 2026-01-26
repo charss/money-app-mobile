@@ -64,7 +64,6 @@ export const useDateStore = create<DateState>()(
           newStartDate = formatDateRange(CURRENT_DATE, "start");
           newEndDate = formatDateRange(CURRENT_DATE, "end");
           newDatePeriod = formatDateBar(CURRENT_DATE);
-          console.log("TODAY", { newStartDate, newEndDate, newDatePeriod });
         } else if (newRange === "year") {
           newStartDate = formatInTimeZone(
             startOfYear(CURRENT_DATE),

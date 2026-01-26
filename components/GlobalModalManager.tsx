@@ -3,6 +3,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import React, { useEffect, useRef } from "react";
 import AccountsSelectionModal from "./Modal/AccountsSelectionModal";
 import CategoriesSelectionModal from "./Modal/CategoriesSelectionModal";
+import TransferAccountModal from "./Modal/TransferSelectionModal";
 
 export default function GlobalModalManager() {
   const modalRef = useRef<BottomSheetModal>(null);
@@ -22,6 +23,8 @@ export default function GlobalModalManager() {
         return <AccountsSelectionModal />;
       case "CATEGORY_SELECTION":
         return <CategoriesSelectionModal />;
+      case "TRANSFER_SELECTION":
+        return <TransferAccountModal />;
       default:
         return null;
     }

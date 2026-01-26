@@ -1,7 +1,7 @@
 export type ActiveAccount = {
-  id: string;
-  name: string;
-  balance: number;
+  id: string | null;
+  name: string | null;
+  balance: number | null;
 };
 
 export enum AccountType {

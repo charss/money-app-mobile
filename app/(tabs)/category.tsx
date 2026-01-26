@@ -9,24 +9,15 @@ import { useDateStore } from "@/helper/store/useDateStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { CategoryTypes } from "@/types/CategoryTypes";
+import { CategorySummary, CategoryTypes } from "@/types/CategoryTypes";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
-import { prepareTransactionDate } from "@/helper/dateUtil";
 import { getNormalizedDateSQL } from "@/helper/sqlUtil";
-import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
 import { useSheetActions } from "@/hooks/useSheetAction";
 import { CURRENCY } from "@/constants/General";
 
 export default function CategoryScreen() {
   const db = useDatabase();
-  const {
-    setAccount,
-    setCategory,
-    setAmount,
-    setType,
-    setDescription,
-    setTransactionDate,
-  } = useTransactionStore();
+  const { initializeNew } = useTransactionStore();
   const { openNewTransaction } = useSheetActions();
   const { openCategoryMenu } = useSheetActions();
 
@@ -73,8 +64,11 @@ export default function CategoryScreen() {
     [startDate, endDate],
   );
 
+  const categorySummaries: CategorySummary[] = (data as any) ?? [];
+
   const renderCategories = (type: CategoryTypes) => {
-    const toRender = data?.filter((category) => category.type === type) || [];
+    const toRender =
+      categorySummaries.filter((category) => category.type === type) || [];
     if (toRender.length === 0)
       return (
         <View style={styles.emptyState}>
@@ -88,25 +82,7 @@ export default function CategoryScreen() {
           <Pressable
             key={item.id}
             onPress={async () => {
-              setAccount({
-                id: item.latestAccountId!,
-                name: item.latestAccount!,
-                balance: item.latestAccountBalance!,
-              });
-              setCategory(item);
-              setAmount(0);
-              setDescription("");
-              setType("new");
-
-              setTransactionDate(
-                prepareTransactionDate(
-                  dateStatus,
-                  undefined,
-                  startDate,
-                  endDate,
-                ),
-              );
-
+              initializeNew(item, { dateStatus, startDate, endDate });
               openNewTransaction();
             }}
             onLongPress={() => {

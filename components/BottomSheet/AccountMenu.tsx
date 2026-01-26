@@ -1,22 +1,28 @@
 import { useAccountStore } from "@/helper/store/useAccountStore";
 import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
+import { useDateStore } from "@/helper/store/useDateStore";
 import { useFilterStore } from "@/helper/store/useFilterStore";
+import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
+import { useSheetActions } from "@/hooks/useSheetAction";
 import { deleteAccount, getAccountById } from "@/services/AccountService";
 import { AccountRow, AccountType } from "@/types/AccountTypes";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
-import { ReceiptText, SquarePen, Trash2 } from "lucide-react-native";
+import { HandCoins, ReceiptText, SquarePen, Trash2 } from "lucide-react-native";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AccountMenu() {
   const insets = useSafeAreaInsets();
-  const { setAccount } = useAccountStore();
-  const { toggleAccount } = useFilterStore();
   const router = useRouter();
   const db = useDatabase();
+  const { setAccount } = useAccountStore();
+  const { toggleAccount } = useFilterStore();
+  const { initializeTransfer } = useTransactionStore();
   const { payload, closeSheet } = useBottomSheetStore();
+  const { openNewTransaction, openTransferSelection } = useSheetActions();
+  const { startDate, endDate, dateStatus } = useDateStore();
 
   if (payload.type !== "ACCOUNT_MENU") return null;
   const { id, name } = payload.data;
@@ -57,6 +63,26 @@ export default function AccountMenu() {
     ]);
   };
 
+  const handleTransfer = async () => {
+    const accountFromDb = await getAccountById(db, id);
+    if (accountFromDb === null) {
+      Alert.alert("Error", `Invalid account.`);
+      return;
+    }
+
+    initializeTransfer(
+      {
+        id: accountFromDb.id,
+        name: accountFromDb.name,
+        balance: accountFromDb?.balance,
+      },
+      { dateStatus, startDate, endDate },
+    );
+    openNewTransaction();
+
+    openTransferSelection();
+  };
+
   return (
     <BottomSheetView
       style={[styles.content, { paddingBottom: insets.bottom + 20 }]}
@@ -95,6 +121,15 @@ export default function AccountMenu() {
             <Trash2 size={24} color="#ef4444" />
           </View>
           <Text style={[styles.buttonLabel, { color: "#ef4444" }]}>Delete</Text>
+        </Pressable>
+
+        <Pressable style={styles.iconButton} onPress={handleTransfer}>
+          <View style={[styles.iconCircle, { backgroundColor: "#ebebeb" }]}>
+            <HandCoins size={24} color="#394148" />
+          </View>
+          <Text style={[styles.buttonLabel, { color: "#394148" }]}>
+            Transfer
+          </Text>
         </Pressable>
       </View>
     </BottomSheetView>
