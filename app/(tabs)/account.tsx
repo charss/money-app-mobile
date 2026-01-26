@@ -6,6 +6,7 @@ import useDatabase from "@/hooks/useDatabase";
 import { ChevronRight } from "lucide-react-native";
 import "react-native-get-random-values";
 import { useSheetActions } from "@/hooks/useSheetAction";
+import { CURRENCY } from "@/constants/General";
 
 export default function AccountScreen() {
   const db = useDatabase();
@@ -13,35 +14,47 @@ export default function AccountScreen() {
   const { openAccountMenu } = useSheetActions();
 
   const renderAccounts = (type: string) => {
-    const toRender =
-      data?.filter((account) => account.account_type === type) || [];
+    const isDebtType = type === "debt";
+    const toRender = data?.filter((account) => account.account_type === type) || [];
+    
     if (toRender.length === 0) return null;
+
+    const totalValue = toRender.reduce(
+      (sum, item) => sum + (isDebtType ? (item.owed || 0) : (item.balance || 0)),
+      0
+    );
 
     let title = type === "regular" ? "Accounts" : toTitleCase(type);
 
     return (
       <View style={styles.section}>
-        <Text style={styles.typeTitle}>{title}</Text>
+        <View style={styles.headerRow}>
+          <Text style={styles.typeTitle}>{title}</Text>
+          <Text style={[
+            styles.sectionTotal, 
+            isDebtType && totalValue > 0 ? styles.negativeColor : styles.mainTextColor
+          ]}>
+            {CURRENCY}{formatAmount(totalValue)}
+          </Text>
+        </View>
+
         <View style={styles.group}>
           {toRender.map((item, index) => {
-            const isDebtType = type === "debt";
             const amount = isDebtType ? item.owed : item.balance;
 
             const getAmountStyle = () => {
-              if (amount > 0) return styles.positiveColor;
-              if (amount < 0) return styles.negativeColor;
-              return styles.neutralColor;
+              if (amount === 0) return styles.neutralColor;
+              if (isDebtType) return amount > 0 ? styles.negativeColor : styles.positiveColor;
+              return amount > 0 ? styles.positiveColor : styles.negativeColor;
             };
 
             return (
               <View key={item.id}>
                 <Pressable
-                  onPress={() =>
-                    openAccountMenu({ id: item.id, name: item.name })
-                  }
+                  onPress={() => openAccountMenu({ id: item.id, name: item.name })}
                   style={({ pressed }) => [
                     styles.row,
-                    { backgroundColor: pressed ? "#F8FAFC" : "white" },
+                    { backgroundColor: pressed ? "#F8FAFC" : "transparent" },
                   ]}
                 >
                   <View style={styles.leftContent}>
@@ -50,18 +63,12 @@ export default function AccountScreen() {
 
                   <View style={styles.rightContent}>
                     <Text style={[styles.amountText, getAmountStyle()]}>
-                      {formatAmount(amount)}
+                      {CURRENCY}{formatAmount(amount)}
                     </Text>
-                    <ChevronRight
-                      size={14}
-                      color="#CBD5E1"
-                      style={{ marginLeft: 6 }}
-                    />
+                    <ChevronRight size={14} color="#CBD5E1" style={{ marginLeft: 6 }} />
                   </View>
                 </Pressable>
-                {index !== toRender.length - 1 && (
-                  <View style={styles.divider} />
-                )}
+                {index !== toRender.length - 1 && <View style={styles.divider} />}
               </View>
             );
           })}
@@ -98,16 +105,29 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   section: {
-    marginBottom: 32,
+    marginBottom: 28,
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    paddingHorizontal: 24,
+    marginBottom: 10,
   },
   typeTitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "700",
     color: "#94A3B8",
     textTransform: "uppercase",
     letterSpacing: 1,
-    marginLeft: 28,
-    marginBottom: 10,
+  },
+  sectionTotal: {
+    fontSize: 20,
+    fontWeight: "700",
+    letterSpacing: -0.5,
+  },
+  mainTextColor: {
+    color: "#1E293B",
   },
   group: {
     backgroundColor: "white",
@@ -120,15 +140,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.03,
     shadowRadius: 12,
     elevation: 2,
+    overflow: "hidden",
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 22,
+    paddingVertical: 18,
     paddingHorizontal: 20,
-    borderRadius: 16,
-    borderColor: "#e2e8f0",
   },
   leftContent: {
     flex: 1,
@@ -138,12 +157,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   accountName: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 15,
+    fontWeight: "600",
     color: "#475569",
   },
   amountText: {
-    fontSize: 22,
+    fontSize: 16,
     fontWeight: "600",
     fontVariant: ["tabular-nums"],
   },
