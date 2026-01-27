@@ -4,10 +4,27 @@ import React, { useEffect, useRef } from "react";
 import AccountsSelectionModal from "./Modal/AccountsSelectionModal";
 import CategoriesSelectionModal from "./Modal/CategoriesSelectionModal";
 import TransferAccountModal from "./Modal/TransferSelectionModal";
+import { BackHandler } from "react-native";
 
 export default function GlobalModalManager() {
   const modalRef = useRef<BottomSheetModal>(null);
-  const { isModalOpen, modalPayload } = useBottomSheetStore();
+  const { isModalOpen, closeModal, modalPayload } = useBottomSheetStore();
+
+  useEffect(() => {
+      const handleBackPress = () => {
+        if (isModalOpen) {
+          closeModal();
+          return true;
+        }
+        return false;
+      };
+  
+      const backHandler = BackHandler.addEventListener(
+        "hardwareBackPress",
+        handleBackPress
+      );
+      return () => backHandler.remove();
+    }, [isModalOpen, closeModal]);
 
   useEffect(() => {
     if (isModalOpen) {

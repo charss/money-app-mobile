@@ -9,10 +9,27 @@ import DatePeriodMenu from "./BottomSheet/DatePeriodMenu";
 import NewTransactionSheet from "./BottomSheet/NewTransaction";
 import NumpadSheet from "./BottomSheet/NumpadSheet";
 import TransactionMenu from "./BottomSheet/TransactionMenu";
+import { BackHandler } from "react-native";
 
 export const GlobalBottomSheet = () => {
   const { payload, isOpen, snapPoints, closeSheet } = useBottomSheetStore();
   const sheetRef = useRef<BottomSheet>(null);
+
+  useEffect(() => {
+    const handleBackPress = () => {
+      if (isOpen) {
+        closeSheet();
+        return true;
+      }
+      return false;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      handleBackPress
+    );
+    return () => backHandler.remove();
+  }, [isOpen, closeSheet]);
 
   useEffect(() => {
     if (isOpen) sheetRef.current?.snapToIndex(0);
