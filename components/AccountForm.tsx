@@ -1,13 +1,24 @@
+import React from "react";
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+  Platform,
+  StyleSheet,
+} from "react-native";
+import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
+import { Ionicons } from "@expo/vector-icons";
+import { ChevronRight, X } from "lucide-react-native";
+import { parseISO, format as dateFnsFormat } from "date-fns";
+
 import { accountStyles as styles } from "@/assets/styles/accountStyles";
 import { globalStyles } from "@/assets/styles/globalStyles";
 import { useAccountStore } from "@/helper/store/useAccountStore";
 import { toTitleCase } from "@/helper/textUtil";
 import { useSheetActions } from "@/hooks/useSheetAction";
 import { AccountRow, AccountType } from "@/types/AccountTypes";
-import { Ionicons } from "@expo/vector-icons";
-import { parseISO, format } from "date-fns";
-import { ChevronRight, X } from "lucide-react-native";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 const ACCOUNT_FIELDS: Record<
   AccountType,
@@ -32,6 +43,23 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
   const { openAccountTypeDrawer, openNumpad, openDatePicker } =
     useSheetActions();
   const isEdit = mode === "edit";
+
+  const handleDatePress = () => {
+    if (Platform.OS === "ios") {
+      openDatePicker();
+    } else {
+      DateTimePickerAndroid.open({
+        value: account.target_date ? new Date(account.target_date) : new Date(),
+        onChange: (event, selectedDate) => {
+          if (event.type === "set" && selectedDate) {
+            const cleanDate = selectedDate.toISOString().split("T")[0];
+            updateField("target_date", cleanDate);
+          }
+        },
+        mode: "date",
+      });
+    }
+  };
 
   const fields = ACCOUNT_FIELDS[account.account_type] || [];
 
@@ -103,14 +131,14 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
               </Text>
 
               <Pressable
-                onPress={openDatePicker}
+                onPress={handleDatePress}
                 style={({ pressed }) => [
                   globalStyles.selectableRow,
                   pressed && { backgroundColor: "#F8FAFC" },
-                  styles.dateInputContainer,
+                  localStyles.dateInputContainer,
                 ]}
               >
-                <View style={styles.leftContent}>
+                <View style={localStyles.leftContent}>
                   <Ionicons
                     name="calendar-outline"
                     size={18}
@@ -124,7 +152,10 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
                     ]}
                   >
                     {account.target_date
-                      ? format(parseISO(account.target_date), "MMM do, yyyy")
+                      ? dateFnsFormat(
+                          parseISO(account.target_date),
+                          "MMM do, yyyy",
+                        )
                       : "Select Date"}
                   </Text>
                 </View>
@@ -134,7 +165,7 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
                     onPress={() => updateField("target_date", null)}
                     hitSlop={15}
                     style={({ pressed }) => [
-                      styles.resetCircle,
+                      localStyles.resetCircle,
                       pressed && { backgroundColor: "#FEE2E2" },
                     ]}
                   >
@@ -151,3 +182,24 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
     </View>
   );
 }
+
+const localStyles = StyleSheet.create({
+  dateInputContainer: {
+    minHeight: 56,
+    justifyContent: "space-between",
+  },
+  leftContent: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  resetCircle: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: "#FEF2F2",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#FEE2E2",
+  },
+});
