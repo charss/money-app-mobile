@@ -45,6 +45,7 @@ export const newAccount = async (
         total_debt: newAccount.total_debt ?? 0,
         goal: newAccount.goal ?? 0,
         is_fave_account: newAccount.is_fave_account ?? false,
+        target_date: newAccount.target_date?.split("T")[0] ?? null,
       })
       .returning();
 
@@ -161,6 +162,7 @@ export const updateAccount = async (
         .update(accounts)
         .set({
           ...toEdit,
+          target_date: toEdit.target_date?.split("T")[0] ?? null,
           _updated_at: sql`(current_timestamp)`,
         })
         .where(eq(accounts.id, id));

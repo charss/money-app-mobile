@@ -22,6 +22,7 @@ export const accounts = sqliteTable("accounts", {
   goal: integer({ mode: "number" }).notNull().default(0),
 
   is_fave_account: integer({ mode: "boolean" }),
+  target_date: text("target_date"),
 
   base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),

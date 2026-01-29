@@ -33,6 +33,7 @@ export default function NewAccountModal() {
       total_debt: account.total_debt,
       goal: account.goal,
       is_fave_account: account.is_fave_account,
+      target_date: account.target_date
     };
 
     await newAccount(db, toAdd);

@@ -15,6 +15,8 @@ import useTransactionStore from "@/helper/store/useTransactionStore";
 import useDatabase from "@/hooks/useDatabase";
 import { CategoryTypes } from "@/types/CategoryTypes";
 import { AccountType } from "@/types/AccountTypes";
+import { CURRENCY } from "@/constants/General";
+import { formatAmount } from "@/helper/textUtil";
 
 interface TransferAccount {
   id: string;
@@ -202,10 +204,7 @@ export default function TransferSelectionModal() {
                         {item.accountType === AccountType.debt
                           ? "Owed: "
                           : "Balance: "}
-                        $
-                        {Math.abs(item.balance).toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                        })}
+                        {`${CURRENCY}${formatAmount(item.balance)}`}
                       </Text>
                     </View>
 

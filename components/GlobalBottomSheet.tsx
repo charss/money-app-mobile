@@ -10,6 +10,7 @@ import NewTransactionSheet from "./BottomSheet/NewTransaction";
 import NumpadSheet from "./BottomSheet/NumpadSheet";
 import TransactionMenu from "./BottomSheet/TransactionMenu";
 import { BackHandler } from "react-native";
+import DatePicker from "./BottomSheet/DatePicker";
 
 export const GlobalBottomSheet = () => {
   const { payload, isOpen, snapPoints, closeSheet } = useBottomSheetStore();
@@ -26,7 +27,7 @@ export const GlobalBottomSheet = () => {
 
     const backHandler = BackHandler.addEventListener(
       "hardwareBackPress",
-      handleBackPress
+      handleBackPress,
     );
     return () => backHandler.remove();
   }, [isOpen, closeSheet]);
@@ -65,6 +66,8 @@ export const GlobalBottomSheet = () => {
         return <NewTransactionSheet />;
       case "NUMPAD":
         return <NumpadSheet />;
+      case "DATE_PICKER":
+        return <DatePicker />;
       default:
         return null;
     }

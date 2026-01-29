@@ -26,6 +26,8 @@ export interface AccountRow {
   // Savings fields
   goal: number;
 
+  target_date: string | null;
+
   // Optional metadata
   is_fave_account: boolean;
 }

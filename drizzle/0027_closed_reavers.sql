@@ -1,0 +1,1 @@
+ALTER TABLE `accounts` ADD `target_date` text;

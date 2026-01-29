@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { formatDateBar, formatDateRange, getTemporalStatus } from "../dateUtil";
+import { DateTemporalStatus, formatDateBar, formatDateRange, getTemporalStatus } from "../dateUtil";
 import { getCalendars } from "expo-localization";
 import { formatInTimeZone } from "date-fns-tz";
 import {
@@ -14,12 +14,6 @@ import {
   startOfWeek,
   startOfYear,
 } from "date-fns";
-
-export enum DateTemporalStatus {
-  PAST = "PAST",
-  PRESENT = "PRESENT",
-  FUTURE = "FUTURE",
-}
 
 interface DateState {
   dateRange: string;

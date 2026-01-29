@@ -1,8 +1,17 @@
+import { AccountType } from "@/types/AccountTypes";
 import { create } from "zustand";
 
 export interface AccountMenuData {
   id: string;
   name: string;
+  account_type: AccountType;
+  balance: number;
+  credit_limit: number;
+  owed: number;
+  total_debt: number;
+  goal: number;
+  target_date: string | null;
+  is_fave_account: boolean | null;
 }
 
 export interface TransactionMenuData {
@@ -43,6 +52,7 @@ type BottomSheetPayload =
   | { type: "ACCOUNT_SELECTION"; data: undefined }
   | { type: "NEW_TRANSACTION"; data: NewTransactionData }
   | { type: "NUMPAD"; data: NumpadSheetData }
+  | { type: "DATE_PICKER"; data: undefined }
   | { type: null; data: null };
 
 type ModalPayload =

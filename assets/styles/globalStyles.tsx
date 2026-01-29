@@ -125,4 +125,8 @@ export const globalStyles = StyleSheet.create({
     alignItems: "center",
     width: "100%",
   },
+
+  positiveBalanceColor: { color: "#10B981" },
+  negativeBalanceColor: { color: "#EF4444" },
+  neutralBalanceColor: { color: "#babec5" },
 });

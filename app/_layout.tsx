@@ -125,18 +125,15 @@ export default function RootLayout() {
         >
           <GestureHandlerRootView style={{ flex: 1 }}>
             <BottomSheetModalProvider>
-            {/* {user ? <SyncListener /> : null}
+              {/* {user ? <SyncListener /> : null}
             <Stack screenOptions={{ headerShown: false }}>
               {renderScreens(user)}
               <Stack.Screen name="[...unmatched]" redirect />
             </Stack> */}
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen
-                    name="(tabs)"
-                    options={{ headerShown: false }}
-                  />
-                  <Stack.Screen name="[...unmatched]" redirect />
-                </Stack>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="[...unmatched]" redirect />
+              </Stack>
               <GlobalBottomSheet />
               <GlobalModalManager />
             </BottomSheetModalProvider>

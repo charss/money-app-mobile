@@ -12,15 +12,19 @@ export const useSheetActions = () => {
 
   const openAccountMenu = (data: AccountMenuData) =>
     openSheet("ACCOUNT_MENU", data);
-  const openCategoryMenu = () => openSheet("CATEGORY_MENU");
+
   const openTransactionMenu = (data: TransactionMenuData) =>
     openSheet("TRANSACTION_MENU", data);
-  const openDateMenu = () => openSheet("DATE_PERIOD_MENU");
-  const openAccountTypeDrawer = () => openSheet("ACCOUNT_TYPE_DRAWER");
-  const openCategoryTypeDrawer = () => openSheet("CATEGORY_TYPE_DRAWER");
+
   const openNewTransaction = (data: NewTransactionData = { isEdit: false }) =>
     openSheet("NEW_TRANSACTION", { isEdit: false, ...data });
+
+  const openAccountTypeDrawer = () => openSheet("ACCOUNT_TYPE_DRAWER");
+  const openCategoryTypeDrawer = () => openSheet("CATEGORY_TYPE_DRAWER");
   const openNumpad = (data: NumpadSheetData) => openSheet("NUMPAD", data);
+  const openDateMenu = () => openSheet("DATE_PERIOD_MENU");
+  const openCategoryMenu = () => openSheet("CATEGORY_MENU");
+  const openDatePicker = () => openSheet("DATE_PICKER");
 
   const openAccountsSelection = () => openModal("ACCOUNT_SELECTION");
   const openCategoriesSelection = () => openModal("CATEGORY_SELECTION");
@@ -35,6 +39,7 @@ export const useSheetActions = () => {
     openCategoryTypeDrawer,
     openNewTransaction,
     openNumpad,
+    openDatePicker,
 
     openAccountsSelection,
     openCategoriesSelection,

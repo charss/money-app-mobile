@@ -7,14 +7,16 @@ interface AccountStore {
 
   updateField: (
     field: keyof AccountRow,
-    value: string | number | boolean
+    value: string | number | boolean | null,
   ) => void;
 
   changeType: () => void;
   reset: () => void;
+  activeTab: AccountType;
+  setActiveTab: (newActiveTab: AccountType) => void;
 }
 
-export const useAccountStore = create<AccountStore>((set) => ({
+export const useAccountStore = create<AccountStore>((set, get) => ({
   account: {
     id: "",
     name: "",
@@ -29,6 +31,7 @@ export const useAccountStore = create<AccountStore>((set) => ({
     goal: 0,
 
     is_fave_account: false,
+    target_date: null,
   },
 
   setAccount: (account) => set({ account }),
@@ -43,7 +46,7 @@ export const useAccountStore = create<AccountStore>((set) => ({
       account: {
         id: "",
         name: "",
-        account_type: AccountType.regular,
+        account_type: get().activeTab,
 
         balance: 0,
         credit_limit: 0,
@@ -54,6 +57,7 @@ export const useAccountStore = create<AccountStore>((set) => ({
         goal: 0,
 
         is_fave_account: false,
+        target_date: null,
       },
     }),
 
@@ -68,4 +72,7 @@ export const useAccountStore = create<AccountStore>((set) => ({
         goal: 0,
       },
     })),
+
+  activeTab: AccountType.regular,
+  setActiveTab: (newActiveTab) => set({ activeTab: newActiveTab }),
 }));

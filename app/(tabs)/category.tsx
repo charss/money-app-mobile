@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { globalStyles } from "@/assets/styles/globalStyles";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
@@ -14,6 +15,7 @@ import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { getNormalizedDateSQL } from "@/helper/sqlUtil";
 import { useSheetActions } from "@/hooks/useSheetAction";
 import { CURRENCY } from "@/constants/General";
+import TabController from "@/components/TabController";
 
 export default function CategoryScreen() {
   const db = useDatabase();
@@ -78,40 +80,44 @@ export default function CategoryScreen() {
 
     return (
       <View style={styles.cardGroup}>
-        {toRender.map((item, index) => (
-          <Pressable
-            key={item.id}
-            onPress={async () => {
-              initializeNew(item, { dateStatus, startDate, endDate });
-              openNewTransaction();
-            }}
-            onLongPress={() => {
-              setEditCategory(item);
-              openCategoryMenu();
-            }}
-            style={({ pressed }) => [
-              styles.row,
-              { backgroundColor: pressed ? "#f8fafc" : "white" },
-            ]}
-          >
-            <Text style={styles.categoryName}>{item.name}</Text>
-            <View style={styles.amountContainer}>
-              <Text
-                style={[
-                  styles.total,
-                  {
-                    color:
-                      type === CategoryTypes.EXPENSE ? "#ef4444" : "#22c55e",
-                  },
-                ]}
-              >
-                {CURRENCY}
-                {formatAmount(parseFloat(item.total))}
-              </Text>
-            </View>
-            {index !== toRender.length - 1 && <View style={styles.divider} />}
-          </Pressable>
-        ))}
+        {toRender.map((item, index) => {
+          let parsedTotal = parseFloat(item.total);
+          return (
+            <Pressable
+              key={item.id}
+              onPress={async () => {
+                initializeNew(item, { dateStatus, startDate, endDate });
+                openNewTransaction();
+              }}
+              onLongPress={() => {
+                setEditCategory(item);
+                openCategoryMenu();
+              }}
+              style={({ pressed }) => [
+                styles.row,
+                { backgroundColor: pressed ? "#f8fafc" : "white" },
+              ]}
+            >
+              <Text style={styles.categoryName}>{item.name}</Text>
+              <View style={styles.amountContainer}>
+                <Text
+                  style={[
+                    styles.total,
+                    parsedTotal === 0
+                      ? globalStyles.neutralBalanceColor
+                      : type === CategoryTypes.EXPENSE
+                        ? globalStyles.negativeBalanceColor
+                        : globalStyles.positiveBalanceColor,
+                  ]}
+                >
+                  {CURRENCY}
+                  {formatAmount(parsedTotal)}
+                </Text>
+              </View>
+              {index !== toRender.length - 1 && <View style={styles.divider} />}
+            </Pressable>
+          );
+        })}
       </View>
     );
   };
@@ -120,43 +126,11 @@ export default function CategoryScreen() {
     <View style={styles.parent}>
       <DateBar />
 
-      <View style={styles.tabWrapper}>
-        <View style={styles.segmentedControl}>
-          <Pressable
-            onPress={() => setActiveTab(CategoryTypes.EXPENSE)}
-            style={[
-              styles.segment,
-              activeTab === CategoryTypes.EXPENSE && styles.activeSegment,
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                activeTab === CategoryTypes.EXPENSE && styles.activeSegmentText,
-              ]}
-            >
-              Expense
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setActiveTab(CategoryTypes.INCOME)}
-            style={[
-              styles.segment,
-              activeTab === CategoryTypes.INCOME && styles.activeSegment,
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                activeTab === CategoryTypes.INCOME && styles.activeSegmentText,
-              ]}
-            >
-              Income
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      <TabController
+        tabs={[CategoryTypes.EXPENSE, CategoryTypes.INCOME]}
+        activeTab={activeTab}
+        onChange={(type) => setActiveTab(type)}
+      />
 
       <ScrollView
         style={styles.container}
@@ -177,41 +151,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 16,
-  },
-  tabWrapper: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  segmentedControl: {
-    flexDirection: "row",
-    backgroundColor: "#F1F5F9",
-    borderRadius: 12,
-    padding: 3,
-    height: 46,
-  },
-  segment: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 10,
-  },
-  activeSegment: {
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    borderWidth: 0.5,
-    borderColor: "#E2E8F0",
-  },
-  segmentText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#64748B",
-  },
-  activeSegmentText: {
-    color: "#1E293B",
   },
   cardGroup: {
     backgroundColor: "white",

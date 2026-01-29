@@ -1,20 +1,27 @@
 import { format, formatInTimeZone } from "date-fns-tz";
-import { DateTemporalStatus } from "./store/useDateStore";
-import { isBefore, isWithinInterval } from "date-fns";
+import {
+  formatDistanceToNow,
+  isBefore,
+  isToday,
+  isWithinInterval,
+} from "date-fns";
+
+export enum DateTemporalStatus {
+  PAST = "past",
+  PRESENT = "present",
+  FUTURE = "future",
+}
 
 const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export const formatDateRange = (toFormat: Date, type: string): string => {
   let format = "yyyy-MM-dd'T'";
   format += type === "start" ? "00:00:00" : "23:59:59";
-
-  let localFormatted = formatInTimeZone(toFormat, deviceTimeZone, format);
-  return localFormatted;
+  return formatInTimeZone(toFormat, deviceTimeZone, format);
 };
 
 export const formatDateBar = (toFormat: Date): string => {
-  let x = format(toFormat, "iii, dd MMM yyy").toUpperCase();
-  return x;
+  return format(toFormat, "iii, dd MMM yyy").toUpperCase();
 };
 
 export const getTemporalStatus = (
@@ -45,13 +52,9 @@ export const prepareTransactionDate = (
   const now = new Date();
 
   if (selectedDate) {
-    const today = new Date().toDateString();
-    const isToday = selectedDate.toDateString() === today;
-
+    const isToday = selectedDate.toDateString() === now.toDateString();
     if (isToday) return now.toISOString();
-
-    const isPast = selectedDate < now;
-    return formatDateRange(selectedDate, isPast ? "end" : "start");
+    return formatDateRange(selectedDate, selectedDate < now ? "end" : "start");
   }
 
   if (dateStatus === DateTemporalStatus.PRESENT) return now.toISOString();
@@ -61,4 +64,21 @@ export const prepareTransactionDate = (
     return formatDateRange(new Date(endDate), "end");
 
   return now.toISOString();
+};
+
+export const getTimeRemaining = (dateString: string | null) => {
+  if (!dateString) return "Set date";
+  try {
+    const dateOnly = dateString.split("T")[0];
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (isBefore(dateOnly, today)) return "Past due";
+    if (isToday(dateOnly)) return "Due today";
+
+    return `${formatDistanceToNow(dateOnly)} left`;
+  } catch (e) {
+    return "Set date";
+  }
 };

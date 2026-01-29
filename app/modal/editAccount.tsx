@@ -33,6 +33,7 @@ export default function EditAccountModal() {
       total_debt: account.total_debt,
       goal: account.goal,
       is_fave_account: account.is_fave_account,
+      target_date: account.target_date,
     };
 
     try {
@@ -68,7 +69,10 @@ export default function EditAccountModal() {
           ]}
         >
           <Text
-            style={[globalStyles.doneText, !account.name && globalStyles.doneTextDisabled]}
+            style={[
+              globalStyles.doneText,
+              !account.name && globalStyles.doneTextDisabled,
+            ]}
           >
             Update
           </Text>

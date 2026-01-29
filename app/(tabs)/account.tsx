@@ -1,118 +1,148 @@
-import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { globalStyles } from "@/assets/styles/globalStyles";
+import { SavingsCard } from "@/components/Accounts/SavingsCard";
+import TabController from "@/components/TabController";
+import { CURRENCY } from "@/constants/General";
 import { accounts } from "@/db/schema";
+import { useAccountStore } from "@/helper/store/useAccountStore";
 import { formatAmount, toTitleCase } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
-import { ChevronRight } from "lucide-react-native";
-import "react-native-get-random-values";
 import { useSheetActions } from "@/hooks/useSheetAction";
-import { CURRENCY } from "@/constants/General";
+import { AccountType } from "@/types/AccountTypes";
+import { useLiveQuery } from "drizzle-orm/expo-sqlite";
+import { ChevronRight } from "lucide-react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import "react-native-get-random-values";
 
 export default function AccountScreen() {
   const db = useDatabase();
   const { data } = useLiveQuery(db.select().from(accounts));
   const { openAccountMenu } = useSheetActions();
+  const { updateField, activeTab, setActiveTab } = useAccountStore();
 
-  const renderAccounts = (type: string) => {
-    const isDebtType = type === "debt";
-    const toRender = data?.filter((account) => account.account_type === type) || [];
-    
-    if (toRender.length === 0) return null;
+  const renderNormalRow = (item: any, isLast: boolean, isDebt: boolean) => {
+    const amount = isDebt ? item.owed : item.balance;
+    const colorStyle =
+      isDebt && amount > 0
+        ? globalStyles.negativeBalanceColor
+        : globalStyles.positiveBalanceColor;
+
+    return (
+      <View key={item.id}>
+        <Pressable
+          onPress={() => openAccountMenu(item)}
+          style={({ pressed }) => [
+            styles.row,
+            { backgroundColor: pressed ? "#F8FAFC" : "transparent" },
+          ]}
+        >
+          <View style={styles.leftContent}>
+            <Text style={styles.accountName}>{item.name}</Text>
+          </View>
+          <View style={styles.rightContent}>
+            <Text
+              style={[
+                styles.amountText,
+                amount === 0 ? globalStyles.neutralBalanceColor : colorStyle,
+              ]}
+            >{`${CURRENCY}${formatAmount(amount || 0)}`}</Text>
+            <ChevronRight size={14} color="#CBD5E1" style={{ marginLeft: 6 }} />
+          </View>
+        </Pressable>
+        {!isLast && <View style={styles.divider} />}
+      </View>
+    );
+  };
+
+  const renderAccounts = (type: AccountType) => {
+    const isSavings = type === AccountType.savings;
+    const isDebt = type === AccountType.debt;
+    const toRender =
+      data?.filter((account) => account.account_type === type) || [];
 
     const totalValue = toRender.reduce(
-      (sum, item) => sum + (isDebtType ? (item.owed || 0) : (item.balance || 0)),
-      0
+      (sum, item) => sum + (isDebt ? item.owed || 0 : item.balance || 0),
+      0,
     );
-
-    let title = type === "regular" ? "Accounts" : toTitleCase(type);
 
     return (
       <View style={styles.section}>
         <View style={styles.headerRow}>
-          <Text style={styles.typeTitle}>{title}</Text>
-          <Text style={[
-            styles.sectionTotal, 
-            isDebtType && totalValue > 0 ? styles.negativeColor : styles.mainTextColor
-          ]}>
-            {CURRENCY}{formatAmount(totalValue)}
+          <Text style={styles.typeTitle}>{toTitleCase(type)}</Text>
+          <Text
+            style={[
+              styles.sectionTotal,
+              isDebt && totalValue > 0
+                ? globalStyles.neutralBalanceColor
+                : styles.mainTextColor,
+            ]}
+          >
+            {`${CURRENCY}${formatAmount(totalValue)}`}
           </Text>
         </View>
 
-        <View style={styles.group}>
-          {toRender.map((item, index) => {
-            const amount = isDebtType ? item.owed : item.balance;
-
-            const getAmountStyle = () => {
-              if (amount === 0) return styles.neutralColor;
-              if (isDebtType) return amount > 0 ? styles.negativeColor : styles.positiveColor;
-              return amount > 0 ? styles.positiveColor : styles.negativeColor;
-            };
-
-            return (
-              <View key={item.id}>
-                <Pressable
-                  onPress={() => openAccountMenu({ id: item.id, name: item.name })}
-                  style={({ pressed }) => [
-                    styles.row,
-                    { backgroundColor: pressed ? "#F8FAFC" : "transparent" },
-                  ]}
-                >
-                  <View style={styles.leftContent}>
-                    <Text style={styles.accountName}>{item.name}</Text>
-                  </View>
-
-                  <View style={styles.rightContent}>
-                    <Text style={[styles.amountText, getAmountStyle()]}>
-                      {CURRENCY}{formatAmount(amount)}
-                    </Text>
-                    <ChevronRight size={14} color="#CBD5E1" style={{ marginLeft: 6 }} />
-                  </View>
-                </Pressable>
-                {index !== toRender.length - 1 && <View style={styles.divider} />}
+        {isSavings ? (
+          <View style={styles.savingsGrid}>
+            {toRender.map((item, index) => (
+              <SavingsCard
+                key={item.id}
+                item={item}
+                index={index}
+                onPress={() => openAccountMenu(item)}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={styles.group}>
+            {toRender.length > 0 ? (
+              toRender.map((item, index) =>
+                renderNormalRow(item, index === toRender.length - 1, isDebt),
+              )
+            ) : (
+              <View style={styles.emptyState}>
+                <Text
+                  style={globalStyles.neutralBalanceColor}
+                >{`No accounts found`}</Text>
               </View>
-            );
-          })}
-        </View>
+            )}
+          </View>
+        )}
       </View>
     );
   };
 
   return (
     <View style={styles.parent}>
+      <TabController
+        tabs={[AccountType.regular, AccountType.savings, AccountType.debt]}
+        activeTab={activeTab}
+        onChange={(type) => {
+          updateField("account_type", type);
+          setActiveTab(type);
+        }}
+      />
+
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {renderAccounts("regular")}
-        {renderAccounts("savings")}
-        {renderAccounts("debt")}
+        {renderAccounts(activeTab)}
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  parent: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-  },
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 40,
-    paddingTop: 16,
-  },
-  section: {
-    marginBottom: 28,
-  },
+  parent: { flex: 1, backgroundColor: "#FDFCFE" },
+  container: { flex: 1 },
+  scrollContent: { paddingBottom: 40 },
+  section: { marginTop: 10 },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "baseline",
     paddingHorizontal: 24,
-    marginBottom: 10,
+    marginBottom: 16,
   },
   typeTitle: {
     fontSize: 13,
@@ -121,63 +151,29 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 1,
   },
-  sectionTotal: {
-    fontSize: 20,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-  },
-  mainTextColor: {
-    color: "#1E293B",
-  },
+  sectionTotal: { fontSize: 26, fontWeight: "800", color: "#1E293B" },
+
+  savingsGrid: { paddingHorizontal: 16 },
+
   group: {
     backgroundColor: "white",
     marginHorizontal: 16,
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: "#F1F5F9",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.03,
-    shadowRadius: 12,
-    elevation: 2,
-    overflow: "hidden",
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 18,
+    paddingVertical: 20,
     paddingHorizontal: 20,
   },
-  leftContent: {
-    flex: 1,
-  },
-  rightContent: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  accountName: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#475569",
-  },
-  amountText: {
-    fontSize: 16,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
-  },
-  positiveColor: {
-    color: "#10B981",
-  },
-  negativeColor: {
-    color: "#EF4444",
-  },
-  neutralColor: {
-    color: "#94A3B8",
-  },
-  divider: {
-    height: 1,
-    backgroundColor: "#F1F5F9",
-    marginLeft: 20,
-  },
+  leftContent: { flex: 1 },
+  rightContent: { flexDirection: "row", alignItems: "center" },
+  accountName: { fontSize: 16, fontWeight: "600", color: "#475569" },
+  amountText: { fontSize: 16, fontWeight: "700" },
+  divider: { height: 1, backgroundColor: "#F1F5F9", marginLeft: 20 },
+  emptyState: { padding: 40, alignItems: "center" },
+  mainTextColor: { color: "#1E293B" },
 });
