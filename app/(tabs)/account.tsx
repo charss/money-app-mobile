@@ -21,10 +21,11 @@ export default function AccountScreen() {
 
   const renderNormalRow = (item: any, isLast: boolean, isDebt: boolean) => {
     const amount = isDebt ? item.owed : item.balance;
-    const colorStyle =
-      isDebt && amount > 0
-        ? globalStyles.negativeBalanceColor
-        : globalStyles.positiveBalanceColor;
+    const isNegative = isDebt ? amount > 0 : amount < 0;
+
+    const colorStyle = isNegative
+      ? globalStyles.negativeBalanceColor
+      : globalStyles.positiveBalanceColor;
 
     return (
       <View key={item.id}>
