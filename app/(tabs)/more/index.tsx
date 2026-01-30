@@ -1,3 +1,4 @@
+import { saveEverythingToPhone } from "@/helper/exportUtil.native";
 import { useAuthStore } from "@/helper/store/useAuthStore";
 import useDatabase from "@/hooks/useDatabase";
 import { SyncManager } from "@/services/online/SyncManagerClass";
@@ -11,6 +12,7 @@ import {
 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
+  Alert,
   Pressable,
   ScrollView,
   StatusBar,
@@ -44,6 +46,17 @@ export default function MoreScreen() {
   const handleLogout = () => {
     logout(db);
     router.replace("../../../");
+  };
+
+  const handleExport = async () => {
+    try {
+      await saveEverythingToPhone();
+
+      // Share one file (example: transactions)
+    } catch (err) {
+      console.error(err);
+      Alert.alert('Export failed', 'Unable to export data');
+    }
   };
 
   let STROKE_WIDTH = 1;
@@ -88,6 +101,9 @@ export default function MoreScreen() {
             <Text style={styles.userName}>{user?.name}</Text>
             <Text>{isOnline ? "Online" : "Offline"}</Text>
           </View>
+          <Pressable style={styles.accountDiv} onPress={handleExport}>
+            <Text>Export to CSV</Text>
+          </Pressable>
           <View style={styles.buttonDiv}>
             <View style={styles.column}>
               <Pressable
