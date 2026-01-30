@@ -20,6 +20,7 @@ import {
 
 import { useSheetActions } from "@/hooks/useSheetAction";
 import TopArea from "../NewTransaction/TopArea";
+import { dateBarStyles } from "@/assets/styles/dateBarStyles";
 
 export default function TransactionMenu() {
   const insets = useSafeAreaInsets();
@@ -73,67 +74,73 @@ export default function TransactionMenu() {
   };
 
   return (
-    <BottomSheetView style={{ paddingBottom: insets.bottom + 20 }}>
-      <View style={styles.content}>
-        <View
-          pointerEvents={isAdjustment ? "none" : "auto"}
-          style={isAdjustment && { opacity: 0.7 }}
+    <BottomSheetView
+      style={[styles.content, { paddingBottom: insets.bottom + 20 }]}
+    >
+      <View
+        style={[dateBarStyles.dateWrapper, isAdjustment && { opacity: 0.6 }]}
+      >
+        <Pressable
+          style={dateBarStyles.dateTrigger}
+          onPress={() => !isAdjustment && setShowDatePicker(!showDatePicker)}
         >
-          <TopArea isMenu={true} />
-        </View>
+          <Ionicons name="calendar-clear-outline" size={14} color="#64748b" />
+          <Text style={dateBarStyles.dateText}>
+            {formatDateBar(new Date(transactionDate))}
+          </Text>
+          <Ionicons
+            name={showDatePicker ? "chevron-up" : "chevron-down"}
+            size={12}
+            color="#64748b"
+          />
+        </Pressable>
+      </View>
 
-        <View style={[globalStyles.dateRow, isAdjustment && { opacity: 0.6 }]}>
-          <Pressable
-            style={globalStyles.inlineDateButton}
-            onPress={() => !isAdjustment && setShowDatePicker(true)}
-          >
-            <Ionicons name="calendar" size={12} color="#64748b" />
-            <Text style={globalStyles.inlineDateText}>
-              {formatDateBar(new Date(transactionDate))}
-            </Text>
-            <Ionicons name="chevron-down" size={12} color="#64748b" />
-          </Pressable>
-        </View>
+      <View
+        pointerEvents={isAdjustment ? "none" : "auto"}
+        style={isAdjustment && { opacity: 0.7 }}
+      >
+        <TopArea isMenu={true} />
+      </View>
+
+      <Pressable
+        disabled={isAdjustment}
+        style={styles.amountArea}
+        onPress={() => {
+          openNewTransaction({ isEdit: true });
+        }}
+      >
+        <Text style={styles.typeLabel}>
+          {toTitleCase(type || "Transaction")}
+        </Text>
+        <Text style={[styles.amountText, isAdjustment && styles.disabledText]}>
+          {formatAmount(amount || 0)}
+        </Text>
 
         <Pressable
           disabled={isAdjustment}
-          style={styles.amountArea}
           onPress={() => {
+            useTransactionStore.getState().triggerFocus();
             openNewTransaction({ isEdit: true });
           }}
+          style={styles.descriptionWrapper}
         >
-          <Text style={styles.typeLabel}>
-            {toTitleCase(type || "Transaction")}
-          </Text>
           <Text
-            style={[styles.amountText, isAdjustment && styles.disabledText]}
+            style={[
+              styles.descriptionBase,
+              !description && styles.placeholderColor,
+            ]}
           >
-            {formatAmount(amount || 0)}
+            {isAdjustment
+              ? `System Correction: ${description}`
+              : description || "No description"}
           </Text>
-
-          <Pressable
-            disabled={isAdjustment}
-            onPress={() => {
-              useTransactionStore.getState().triggerFocus();
-              openNewTransaction({ isEdit: true });
-            }}
-            style={styles.descriptionWrapper}
-          >
-            <Text
-              style={[
-                styles.descriptionBase,
-                !description && styles.placeholderColor,
-              ]}
-            >
-              {isAdjustment
-                ? `System Correction: ${description}`
-                : description || "No description"}
-            </Text>
-          </Pressable>
         </Pressable>
+      </Pressable>
 
-        <View style={styles.separator} />
+      <View style={styles.separator} />
 
+      {!showDatePicker && Platform.OS === "ios" && (
         <View style={styles.footerActions}>
           <Pressable
             style={styles.deleteButton}
@@ -146,48 +153,43 @@ export default function TransactionMenu() {
             <Text style={styles.deleteText}>Delete Transaction</Text>
           </Pressable>
         </View>
+      )}
 
-        {showDatePicker && (
-          <View
-            style={
-              Platform.OS === "ios" && globalStyles.embeddedPickerContainer
-            }
-          >
-            <DateTimePicker
-              value={new Date(transactionDate)}
-              mode="date"
-              display={Platform.OS === "ios" ? "inline" : "default"}
-              onChange={onDateChange}
-              accentColor="#64748b"
-            />
+      {showDatePicker && (
+        <View
+          style={Platform.OS === "ios" && globalStyles.embeddedPickerContainer}
+        >
+          <DateTimePicker
+            value={new Date(transactionDate)}
+            mode="date"
+            display={Platform.OS === "ios" ? "inline" : "default"}
+            onChange={onDateChange}
+            accentColor="#64748b"
+          />
 
-            {Platform.OS === "ios" && (
-              <View style={styles.pickerActionRow}>
-                <Pressable
-                  style={[
-                    styles.buttonBase,
-                    { backgroundColor: "transparent" },
-                  ]}
-                  onPress={() => setShowDatePicker(false)}
-                >
-                  <Text style={{ color: "#94A3B8", fontWeight: "600" }}>
-                    Close Calendar
-                  </Text>
-                </Pressable>
+          {Platform.OS === "ios" && (
+            <View style={styles.pickerActionRow}>
+              <Pressable
+                style={[styles.buttonBase, { backgroundColor: "transparent" }]}
+                onPress={() => setShowDatePicker(false)}
+              >
+                <Text style={{ color: "#94A3B8", fontWeight: "600" }}>
+                  Close Calendar
+                </Text>
+              </Pressable>
 
-                <View style={{ width: 12 }} />
+              <View style={{ width: 12 }} />
 
-                <Pressable
-                  style={[styles.buttonBase, styles.primaryButton]}
-                  onPress={() => handleConfirm()}
-                >
-                  <Text style={styles.confirmBtnText}>Confirm Update</Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
-        )}
-      </View>
+              <Pressable
+                style={[styles.buttonBase, styles.primaryButton]}
+                onPress={() => handleConfirm()}
+              >
+                <Text style={styles.confirmBtnText}>Confirm Update</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+      )}
     </BottomSheetView>
   );
 }
