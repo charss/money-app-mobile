@@ -20,6 +20,9 @@ import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
+import { globalStyles } from "@/assets/styles/globalStyles";
+
+const CATEGORY_ORDER = ["Regular", "Savings", "Debt"];
 
 export default function AccountsSelectionModal() {
   const db = useDatabase();
@@ -35,7 +38,8 @@ export default function AccountsSelectionModal() {
   const grouped = useMemo(() => {
     return (data || []).reduce(
       (acc, obj) => {
-        const key = obj.account_type || "Regular";
+        const type = obj.account_type || "Regular";
+        const key = type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
         if (!acc[key]) acc[key] = [];
         acc[key].push(obj);
         return acc;
@@ -43,6 +47,15 @@ export default function AccountsSelectionModal() {
       {} as Record<string, typeof data>,
     );
   }, [data]);
+
+  const sortedGroupKeys = useMemo(() => {
+    const keys = Object.keys(grouped);
+    const orderedKeys = CATEGORY_ORDER.filter((orderKey) =>
+      keys.includes(orderKey),
+    );
+    const otherKeys = keys.filter((k) => !CATEGORY_ORDER.includes(k)).sort();
+    return [...orderedKeys, ...otherKeys];
+  }, [grouped]);
 
   const animationConfig = useMemo(() => ({ duration: 250 }), []);
 
@@ -96,10 +109,20 @@ export default function AccountsSelectionModal() {
           </Text>
         </View>
 
-        {Object.keys(grouped).map((groupType) => (
+        {sortedGroupKeys.map((groupType) => (
           <View key={groupType} style={styles.section}>
             <View style={styles.sectionHeaderRow}>
-              <Ionicons name="layers-outline" size={14} color="#94a3b8" />
+              <Ionicons
+                name={
+                  groupType === "Savings"
+                    ? "leaf-outline"
+                    : groupType === "Debt"
+                      ? "alert-circle-outline"
+                      : "layers-outline"
+                }
+                size={14}
+                color="#94a3b8"
+              />
               <Text style={styles.sectionHeader}>
                 {groupType.toUpperCase()}
               </Text>
@@ -127,10 +150,11 @@ export default function AccountsSelectionModal() {
                     >
                       <Ionicons
                         name={isSelected ? "checkmark" : "wallet-outline"}
-                        size={20}
+                        size={16}
                         color={isSelected ? "white" : "#3b82f6"}
                       />
                     </View>
+
                     <View style={styles.accountInfo}>
                       <Text
                         style={[
@@ -138,15 +162,17 @@ export default function AccountsSelectionModal() {
                           isSelected && styles.selectedText,
                         ]}
                         numberOfLines={1}
+                        ellipsizeMode="tail"
                       >
                         {item.name}
                       </Text>
                       <Text
                         style={[
                           styles.accountBalance,
-                          isNegative && styles.negativeBalance,
+                          isNegative && globalStyles.negativeBalanceColor,
                           isSelected && !isNegative && styles.selectedBalance,
                         ]}
+                        numberOfLines={1}
                       >
                         {CURRENCY}
                         {formatAmount(item.balance)}
@@ -166,37 +192,30 @@ export default function AccountsSelectionModal() {
 const styles = StyleSheet.create({
   sheetBackground: {
     borderRadius: 35,
-    backgroundColor: "white",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    backgroundColor: "#FFFFFF",
   },
   indicator: { backgroundColor: "#E2E8F0", width: 40 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   header: { marginBottom: 20, marginTop: 10 },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "900",
     color: "#0F172A",
+    letterSpacing: -0.5,
   },
-  headerSubtitle: {
-    fontSize: 14,
-    color: "#64748B",
-    fontWeight: "500",
-  },
+  headerSubtitle: { fontSize: 13, color: "#64748B", fontWeight: "500" },
   section: { marginBottom: 24 },
   sectionHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    marginBottom: 14,
+    gap: 6,
+    marginBottom: 12,
   },
   sectionHeader: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: "800",
     color: "#94A3B8",
-    letterSpacing: 0.5,
+    letterSpacing: 1,
   },
   grid: {
     flexDirection: "row",
@@ -205,40 +224,47 @@ const styles = StyleSheet.create({
   },
   accountCard: {
     width: "48.5%",
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "#F8FAFC",
-    padding: 16,
-    borderRadius: 24,
-    marginBottom: 12,
-    borderWidth: 1.5,
-    borderColor: "transparent",
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 18,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#F1F5F9",
   },
   selectedCard: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "#FFFFFF",
     borderColor: "#3B82F6",
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  cardPressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
+  cardPressed: { opacity: 0.9, transform: [{ scale: 0.97 }] },
   iconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     backgroundColor: "white",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: "#F1F5F9",
   },
   selectedIconCircle: {
     backgroundColor: "#3B82F6",
+    borderColor: "#3B82F6",
   },
-  accountInfo: { gap: 2 },
-  accountName: { fontSize: 14, fontWeight: "700", color: "#334155" },
-  selectedText: { color: "#1E40AF" },
-  accountBalance: { fontSize: 15, fontWeight: "800", color: "#10B981" },
-  selectedBalance: { color: "#059669" },
-  negativeBalance: {
-    color: "#EF4444",
+  accountInfo: {
+    flex: 1,
+    justifyContent: "center",
   },
+  accountName: { fontSize: 16, fontWeight: "600", color: "#334155" },
+  selectedText: { color: "#0F172A" },
+  accountBalance: { fontSize: 15, fontWeight: "600", color: "#64748B" },
+  selectedBalance: { color: "#3B82F6", fontWeight: "700" },
 });

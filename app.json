@@ -17,7 +17,11 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.chrlskyl.moneyapp",
       "buildNumber": "1.0.0",
-      "deploymentTarget": "18.5"
+      "deploymentTarget": "18.5",
+      "infoPlist": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -26,12 +30,8 @@
       },
       "edgeToEdgeEnabled": true,
       "package": "com.chrlskyl.moneyapp",
-      "versionCode": 1
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "versionCode": 1,
+      "permissions": ["WRITE_EXTERNAL_STORAGE", "READ_EXTERNAL_STORAGE"]
     },
     "plugins": [
       "expo-router",

@@ -1,6 +1,7 @@
+import { numpadStyles } from "@/assets/styles/numpadStyles";
+import { CURRENCY } from "@/constants/General";
 import { cleanMath } from "@/helper/mathUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
-import { toTitleCase } from "@/helper/textUtil";
 import { Check, Delete, Divide, Minus, Plus, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,19 +16,16 @@ import {
 const MATH_SYMBOLS = ["+", "-", "*", "/"];
 const KEY_COLOR = "#F8FAFC";
 const OP_COLOR = "#F1F5F9";
-const ACCENT_GREEN = "#7CB342";
+const ACCENT_GREEN = "#38923b";
 
 export default function NumberPad({
   actionDone,
-  inputTitle,
   defaultInput = 0,
   withComments = true,
 }: {
   actionDone: Function;
-  inputTitle: string;
   defaultInput?: number;
   withComments?: boolean;
-  isBudget?: boolean;
 }) {
   const [amount, setAmount] = useState(defaultInput.toString());
   const [decimalCount, setDecimalCount] = useState(-1);
@@ -187,31 +185,39 @@ export default function NumberPad({
   const renderTile = (char: string) => {
     let bgColor = KEY_COLOR;
     let action: any = handleNumberClick;
-    let content: any = <Text style={styles.keyText}>{char}</Text>;
+    let content: any = <Text style={numpadStyles.keyText}>{char}</Text>;
     let iconColor = "#475569";
 
     if (char === "=") {
       bgColor = ACCENT_GREEN;
       if (operator) {
         action = () => handleSymbolClick("=");
-        content = <Text style={[styles.keyText, { color: "white" }]}>=</Text>;
+        content = (
+          <Text style={[numpadStyles.keyText, { color: "white" }]}>=</Text>
+        );
       } else {
-        content = <Check color="white" strokeWidth={3} size={28} />;
+        content = <Check color="white" strokeWidth={1} size={28} />;
         action = handleDone;
       }
     } else if (MATH_SYMBOLS.includes(char)) {
       bgColor = OP_COLOR;
       action = () => handleSymbolClick(char);
-      if (char === "/") content = <Divide size={22} color={iconColor} />;
-      if (char === "*") content = <X size={22} color={iconColor} />;
-      if (char === "-") content = <Minus size={22} color={iconColor} />;
-      if (char === "+") content = <Plus size={22} color={iconColor} />;
+      if (char === "/")
+        content = <Divide size={22} strokeWidth={1} color={iconColor} />;
+      if (char === "*")
+        content = <X size={22} strokeWidth={1} color={iconColor} />;
+      if (char === "-")
+        content = <Minus size={22} strokeWidth={1} color={iconColor} />;
+      if (char === "+")
+        content = <Plus size={22} strokeWidth={1} color={iconColor} />;
     } else if (char === "backspace") {
       bgColor = OP_COLOR;
-      content = <Delete size={22} color={iconColor} />;
+      content = <Delete size={22} strokeWidth={1} color={iconColor} />;
       action = handleBackspace;
     } else if (char === "currency") {
-      content = <Text style={[styles.keyText, { color: "#94A3B8" }]}>₱</Text>;
+      content = (
+        <Text style={[numpadStyles.keyText, { color: "#94A3B8" }]}>₱</Text>
+      );
       action = () => {};
     }
 
@@ -237,11 +243,31 @@ export default function NumberPad({
 
   return (
     <View style={styles.container}>
-      <View style={styles.amountArea}>
-        <Text style={styles.inputTitle}>{toTitleCase(inputTitle)}</Text>
-        <Text style={styles.amountText} numberOfLines={1}>
-          {formatDisplay(amount)}
-        </Text>
+      <View style={numpadStyles.displayArea}>
+        <View style={numpadStyles.masterAmountContainer}>
+          <View style={numpadStyles.historyWrapper}>
+            {operator ? (
+              <Text style={numpadStyles.historyText}>
+                {formatDisplay(amount.split(operator)[0])} {operator}
+              </Text>
+            ) : null}
+          </View>
+          <View style={numpadStyles.amountHeightLock}>
+            <Text
+              style={numpadStyles.amountText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.4}
+              allowFontScaling={false}
+            >
+              {operator
+                ? formatDisplay(amount.split(operator)[1] || "0")
+                : formatDisplay(amount)}
+              <Text style={numpadStyles.currencySuffix}> {CURRENCY}</Text>
+            </Text>
+          </View>
+        </View>
+
         {withComments && (
           <TextInput
             ref={commentInputRef}
@@ -293,23 +319,6 @@ const styles = StyleSheet.create({
     width: "100%",
     paddingHorizontal: 12,
   },
-  amountArea: {
-    alignItems: "center",
-    paddingVertical: 20,
-  },
-  inputTitle: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#94A3B8",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  amountText: {
-    fontSize: 56,
-    fontWeight: "700",
-    color: "#0F172A",
-    marginVertical: 4,
-  },
   commentText: {
     color: "#64748B",
     fontSize: 15,
@@ -331,10 +340,5 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.02)",
-  },
-  keyText: {
-    fontSize: 24,
-    fontWeight: "600",
-    color: "#1E293B",
   },
 });

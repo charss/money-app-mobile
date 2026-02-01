@@ -1,6 +1,17 @@
 import { StyleSheet } from "react-native";
 
 export const dateBarStyles = StyleSheet.create({
+  dateWrapper: {
+    alignItems: "center",
+    marginTop: 10,
+  },
+  dateTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
   pastPill: {
     backgroundColor: "#FEF3C7",
     borderWidth: 1,
@@ -18,9 +29,10 @@ export const dateBarStyles = StyleSheet.create({
     color: "#4338CA",
   },
   dateText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#1E293B",
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#64748B", // Slate 500
+    letterSpacing: 0.5,
   },
   pill: {
     flexDirection: "row",
@@ -36,5 +48,5 @@ export const dateBarStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 22,
-  }
+  },
 });

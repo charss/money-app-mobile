@@ -10,7 +10,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { dateBarStyles } from "@/assets/styles/dateBarStyles";
 import { globalStyles } from "@/assets/styles/globalStyles";
-import { DateTemporalStatus, formatDateBar, prepareTransactionDate } from "@/helper/dateUtil";
+import {
+  DateTemporalStatus,
+  formatDateBar,
+  prepareTransactionDate,
+} from "@/helper/dateUtil";
 import { useDateStore } from "@/helper/store/useDateStore";
 
 import { NewTransaction } from "@/db/schema";
@@ -27,18 +31,16 @@ import NumberPad from "../NumberPad";
 
 export default function NewTransactionSheet() {
   const insets = useSafeAreaInsets();
-  const setCategory = useTransactionStore((state) => state.setCategory);
   const db = useDatabase();
   const { payload, closeSheet } = useBottomSheetStore();
-
   const {
     account,
     category,
+    setCategory,
     amount,
     transactionDate,
     setTransactionDate,
     id,
-    type,
     reset,
   } = useTransactionStore();
   const { dateStatus } = useDateStore();
@@ -105,31 +107,30 @@ export default function NewTransactionSheet() {
     <BottomSheetView
       style={[styles.content, { paddingBottom: insets.bottom + 20 }]}
     >
-      <TopArea />
-
-      <View style={globalStyles.dateRow}>
+      <View style={dateBarStyles.dateWrapper}>
         <Pressable
-          style={[
-            globalStyles.inlineDateButton,
-            isPast && dateBarStyles.pastPill,
-            isFuture && dateBarStyles.futurePill,
-          ]}
-          onPress={() => setShowDatePicker(true)}
+          style={dateBarStyles.dateTrigger}
+          onPress={() => setShowDatePicker(!showDatePicker)}
         >
-          <Ionicons name="calendar" size={12} color={iconColor} />
+          <Ionicons name="calendar-clear-outline" size={14} color={iconColor} />
           <Text
             style={[
-              globalStyles.inlineDateText,
+              dateBarStyles.dateText,
               isPast && dateBarStyles.pastText,
               isFuture && dateBarStyles.futureText,
             ]}
           >
-            {formatDateBar(currentPickerDate)}
+            {formatDateBar(currentPickerDate).toUpperCase()}
           </Text>
-          <Ionicons name="chevron-down" size={12} color={iconColor} />
+          <Ionicons
+            name={showDatePicker ? "chevron-up" : "chevron-down"}
+            size={12}
+            color={iconColor}
+          />
         </Pressable>
       </View>
 
+      <TopArea />
       <View
         style={[
           styles.numberPadContainer,
@@ -141,13 +142,7 @@ export default function NewTransactionSheet() {
             },
         ]}
       >
-        <NumberPad
-          actionDone={handleAddTransaction}
-          inputTitle={
-            type === "transfer" ? "Transfer" : category?.name || "Transaction"
-          }
-          defaultInput={amount}
-        />
+        <NumberPad actionDone={handleAddTransaction} defaultInput={amount} />
       </View>
 
       {showDatePicker && (

@@ -74,6 +74,14 @@ const TransactionItem = memo(function TransactionItem({
               : item.categoryName}
         </Text>
         <Text style={styles.accountSubtext}>{item.accountName}</Text>
+
+        {item.description && (
+          <View style={styles.descriptionWrapper}>
+            <Text style={styles.descriptionText} numberOfLines={2}>
+              {item.description}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.rightSide}>
@@ -82,14 +90,6 @@ const TransactionItem = memo(function TransactionItem({
           {CURRENCY}
           {formatAmount(Math.abs(item.amount))}
         </Text>
-        {item.description && (
-          <Ionicons
-            name="chatbubble-outline"
-            size={10}
-            color="#CBD5E1"
-            style={{ marginTop: 4 }}
-          />
-        )}
       </View>
     </Pressable>
   );
@@ -230,15 +230,38 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 12,
   },
-  leftSide: { flex: 1 },
-  category: { fontSize: 15, fontWeight: "600", color: "#1E293B" },
+  leftSide: { flex: 1, justifyContent: "center", paddingRight: 8 },
+  category: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#1E293B",
+  },
+
   accountSubtext: {
     fontSize: 11,
-    color: "#94A3B8",
+    color: "#64748B",
+    fontWeight: "500",
     textTransform: "uppercase",
-    marginTop: 2,
+    letterSpacing: 0.5,
+    marginTop: 1,
   },
-  rightSide: { alignItems: "flex-end" },
+  descriptionWrapper: {
+    marginTop: 4,
+    paddingLeft: 8,
+    borderLeftWidth: 2,
+    borderLeftColor: "#E2E8F0",
+  },
+  descriptionText: {
+    fontSize: 13,
+    color: "#475569",
+    fontStyle: "italic",
+    lineHeight: 18,
+  },
+  rightSide: {
+    alignItems: "flex-end",
+    justifyContent: "flex-start",
+    paddingTop: 2,
+  },
   amountText: {
     fontSize: 17,
     fontWeight: "700",

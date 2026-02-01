@@ -1,7 +1,12 @@
 import useTransactionStore from "@/helper/store/useTransactionStore";
 import { useSheetActions } from "@/hooks/useSheetAction";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { ChevronDown, CreditCard, Utensils } from "lucide-react-native";
+import {
+  CreditCard,
+  Utensils,
+  ArrowRightLeft,
+  ChevronRight,
+} from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function TopArea({ isMenu = false }) {
@@ -11,104 +16,180 @@ export default function TopArea({ isMenu = false }) {
   const {
     openAccountsSelection,
     openCategoriesSelection,
-    openNewTransaction,
     openTransferSelection,
   } = useSheetActions();
 
   const isIncome = category?.type === CategoryTypes.INCOME;
   const isSystem = category?.type === CategoryTypes.SYSTEM;
 
-  const handlePress = (type: string) => {
-    if (isMenu) openNewTransaction({isEdit: true});
+  const isReversed = isIncome || isSystem;
 
-    if (type === "account") openAccountsSelection();
-    else if (type === "category") openCategoriesSelection();
-    else if (type === "transfer") openTransferSelection();
-  };
-
-  const Pill = ({ type, name, icon: Icon, color }: any) => (
-    <Pressable
-      onPress={() => handlePress(type)}
-      style={({ pressed }) => [
-        styles.topAreaPill,
-        { backgroundColor: color, opacity: pressed ? 0.8 : 1 },
-      ]}
-    >
-      <View style={styles.pillGroup}>
-        <Icon size={18} color="white" strokeWidth={2} />
-        <Text style={styles.pillText} numberOfLines={1}>
-          {name || "-"}
+  const AccountNode = (
+    <Pressable onPress={openAccountsSelection} style={styles.node}>
+      <View style={[styles.iconCircle, { backgroundColor: "#4361EE" }]}>
+        <CreditCard size={18} color="white" strokeWidth={2.5} />
+      </View>
+      <View style={styles.textStack}>
+        <Text style={styles.label}>
+          {isReversed ? "DESTINATION" : "SOURCE"}
+        </Text>
+        <Text style={styles.value} numberOfLines={1} ellipsizeMode="tail">
+          {account?.name || "Select Account"}
         </Text>
       </View>
-      {!isSystem && <ChevronDown size={16} color="white" strokeWidth={2} />}
+      <ChevronRight size={14} color="#CBD5E1" strokeWidth={3} />
+    </Pressable>
+  );
+
+  const CategoryNode = (
+    <Pressable
+      onPress={
+        type === "transfer" ? openTransferSelection : openCategoriesSelection
+      }
+      style={styles.node}
+    >
+      <View style={[styles.iconCircle, { backgroundColor: "#F77F00" }]}>
+        {type === "transfer" ? (
+          <ArrowRightLeft size={18} color="white" />
+        ) : (
+          <Utensils size={18} color="white" />
+        )}
+      </View>
+      <View style={styles.textStack}>
+        <Text style={styles.label}>
+          {type === "transfer"
+            ? "DESTINATION"
+            : isReversed
+              ? "SOURCE"
+              : "CATEGORY"}
+        </Text>
+        <Text style={styles.value} numberOfLines={1} ellipsizeMode="tail">
+          {isSystem
+            ? "System"
+            : category?.name ||
+              (type === "transfer" ? "Select Account" : "Select Category")}
+        </Text>
+      </View>
+      <ChevronRight size={14} color="#CBD5E1" strokeWidth={3} />
     </Pressable>
   );
 
   return (
-    <View style={styles.topArea}>
-      {isIncome || isSystem ? (
-        <>
-          <Pill
-            type="category"
-            name={isSystem ? "System" : category?.name}
-            icon={Utensils}
-            color="#dea059"
+    <View style={styles.outerWrapper}>
+      <View style={styles.integratedContainer}>
+        <View style={styles.pathSpine}>
+          <View
+            style={[
+              styles.dot,
+              { backgroundColor: isReversed ? "#F77F00" : "#4361EE" },
+            ]}
           />
-          <Pill
-            type="account"
-            name={account?.name}
-            icon={CreditCard}
-            color="#5489de"
+          <View style={styles.line} />
+          <View
+            style={[
+              styles.arrowHead,
+              { borderTopColor: isReversed ? "#4361EE" : "#F77F00" },
+            ]}
           />
-        </>
-      ) : (
-        <>
-          <Pill
-            type="account"
-            name={account?.name}
-            icon={CreditCard}
-            color="#5489de"
-          />
-          <Pill
-            type={type === "transfer" ? "transfer" : "category"}
-            name={category?.name}
-            icon={Utensils}
-            color="#dea059"
-          />
-        </>
-      )}
+        </View>
+
+        <View style={styles.content}>
+          {isReversed ? (
+            <>
+              {CategoryNode}
+              <View style={styles.spacer} />
+              {AccountNode}
+            </>
+          ) : (
+            <>
+              {AccountNode}
+              <View style={styles.spacer} />
+              {CategoryNode}
+            </>
+          )}
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  topArea: {
-    flexDirection: "row",
-    width: "100%",
+  outerWrapper: {
     paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 5,
-    gap: 12,
+    paddingTop: 8,
+    width: "100%",
   },
-  topAreaPill: {
+  integratedContainer: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    backgroundColor: "rgba(241, 245, 249, 0.5)",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(226, 232, 240, 0.8)",
+  },
+  pathSpine: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 24,
+    marginRight: 12,
+  },
+  line: {
+    width: 2,
+    height: 30,
+    backgroundColor: "#CBD5E1",
+    borderRadius: 1,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginBottom: 4,
+  },
+  arrowHead: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 4,
+    borderRightWidth: 4,
+    borderTopWidth: 5,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    marginTop: 4,
+  },
+  content: {
     flex: 1,
+  },
+  node: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 16,
+    width: "100%",
   },
-  pillGroup: {
-    flexDirection: "row",
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    justifyContent: "center",
     alignItems: "center",
-    gap: 8,
-    flex: 1,
+    marginRight: 12,
   },
-  pillText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "white",
-    flexShrink: 1,
+  textStack: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  label: {
+    fontSize: 9,
+    fontWeight: "300",
+    color: "#64748B",
+    letterSpacing: 0.5,
+    marginBottom: 1,
+  },
+  value: {
+    fontSize: 16,
+    fontWeight: "400",
+    color: "#0F172A",
+    letterSpacing: 0.9,
+  },
+  spacer: {
+    height: 12,
   },
 });
