@@ -29,6 +29,7 @@ import m0024 from './0024_silly_spirit.sql';
 import m0025 from './0025_watery_betty_brant.sql';
 import m0026 from './0026_bored_morg.sql';
 import m0027 from './0027_closed_reavers.sql';
+import m0028 from './0028_luxuriant_network.sql';
 
   export default {
     journal,
@@ -60,7 +61,8 @@ m0023,
 m0024,
 m0025,
 m0026,
-m0027
+m0027,
+m0028
     }
   }
   

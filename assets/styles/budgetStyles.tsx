@@ -23,8 +23,8 @@ export const budgetStyles = StyleSheet.create({
   },
   headerLabel: {
     color: "rgba(255,255,255,0.8)",
-    fontSize: 10,
-    fontWeight: "800",
+    fontSize: 20,
+    fontWeight: "500",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },

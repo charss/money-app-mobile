@@ -18,6 +18,10 @@ export default function BudgetScreen() {
         ></CategoryGroup>
         <CategoryGroup
           allCategories={data ?? []}
+          categoryType={CategoryTypes.TRANSFER}
+        ></CategoryGroup>
+        <CategoryGroup
+          allCategories={data ?? []}
           categoryType={CategoryTypes.INCOME}
         ></CategoryGroup>
       </ScrollView>

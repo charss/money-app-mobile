@@ -8,7 +8,7 @@ export type ActiveCategory = {
 export interface CategorySummary {
   id: string;
   name: string;
-  type: CategoryTypes
+  type: CategoryTypes;
   latestAccountId: string | null;
   latestAccount: string | null;
   latestAccountBalance: number | null;

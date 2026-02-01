@@ -197,6 +197,13 @@
       "when": 1769580583187,
       "tag": "0027_closed_reavers",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1769941834779,
+      "tag": "0028_luxuriant_network",
+      "breakpoints": true
     }
   ]
 }

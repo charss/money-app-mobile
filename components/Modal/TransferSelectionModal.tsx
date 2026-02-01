@@ -51,7 +51,7 @@ export default function TransferSelectionModal() {
       .innerJoin(accounts, eq(categories.transfer_acc_id, accounts.id))
       .where(
         and(
-          eq(categories.type, "transfer" as CategoryTypes),
+          eq(categories.type, CategoryTypes.TRANSFER),
           activeAccount?.id
             ? ne(categories.transfer_acc_id, activeAccount.id)
             : undefined,

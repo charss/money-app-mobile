@@ -39,6 +39,7 @@ export const categories = sqliteTable("categories", {
   friendship_id: integer(), // TODO: add reference of friends
   latest_account: text().references(() => accounts.id, { onDelete: 'restrict' }),
 
+  is_savings: integer({ mode: 'boolean' }).default(false),
   base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),

@@ -24,7 +24,11 @@ export default function CategoryGroup({
 }: CategoryGroupProps) {
   const db = useDatabase();
   const { month, year, triggerUpdate } = useDateBudgetStore();
-  const isIncome = categoryType === CategoryTypes.INCOME;
+
+  const isPositiveFlow =
+    categoryType === CategoryTypes.INCOME ||
+    categoryType === CategoryTypes.TRANSFER;
+
   const { openNumpad } = useSheetActions();
 
   const handleAddBudget = async (
@@ -59,11 +63,10 @@ export default function CategoryGroup({
 
       const allocated = allCategories.filter((item) => {
         const isMatchingType = item.type === categoryType;
-        const hasActiveBudget = item.budgetId !== null && item.budgetAmount > 0;
+        const hasActiveBudget =
+          item.budgetId !== null && item.budgetAmount !== 0;
 
-        //! Removed first to make sure budget is displayed even with negative amount.
-        // if (isMatchingType && hasActiveBudget) {
-        if (isMatchingType) {
+        if (isMatchingType && hasActiveBudget) {
           totalBudgetedAmount += item.budgetAmount;
           totalSpentAmount = cleanMath(totalSpentAmount + item.total);
           return true;
@@ -77,7 +80,7 @@ export default function CategoryGroup({
           (item.budgetId === null || item.budgetAmount === 0),
       );
 
-      let remainingBalance = isIncome
+      let remainingBalance = isPositiveFlow
         ? totalSpentAmount - totalBudgetedAmount
         : totalBudgetedAmount - totalSpentAmount;
 
@@ -90,7 +93,7 @@ export default function CategoryGroup({
           remaining: cleanMath(remainingBalance),
         },
       };
-    }, [allCategories, categoryType, isIncome]);
+    }, [allCategories, categoryType, isPositiveFlow]);
 
   const hasNoData = allCategories.length + unallocatedCategories.length === 0;
   if (hasNoData) return null;
