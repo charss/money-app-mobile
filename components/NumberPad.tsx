@@ -122,13 +122,11 @@ export default function NumberPad({
   };
 
   const handleSymbolClick = (symbol: string) => {
+    if (amount === "-" && symbol === "=") return setAmount("0");
+    if (amount === "0" && symbol === "-") return setAmount("-");
+    else if (amount === "-" || symbol === "-") return setAmount("-");
+
     let tempAmount: string = amount;
-    if (amount === "0" && symbol === "-") {
-      return;
-    }
-
-    if (amount === "-" && symbol === "-") return;
-
     if (operator) {
       tempAmount = handleDoEquation();
       if (!tempAmount) tempAmount = amount.substring(0, amount.length - 1);
@@ -216,7 +214,7 @@ export default function NumberPad({
       action = handleBackspace;
     } else if (char === "currency") {
       content = (
-        <Text style={[numpadStyles.keyText, { color: "#94A3B8" }]}>₱</Text>
+        <Text style={[numpadStyles.keyText, numpadStyles.disabledKey]}>₱</Text>
       );
       action = () => {};
     }
@@ -248,7 +246,15 @@ export default function NumberPad({
           <View style={numpadStyles.historyWrapper}>
             {operator ? (
               <Text style={numpadStyles.historyText}>
-                {formatDisplay(amount.split(operator)[0])} {operator}
+                {(() => {
+                  const opIndex = amount.indexOf(operator, 1);
+
+                  const firstOperand =
+                    opIndex !== -1 ? amount.substring(0, opIndex) : amount;
+
+                  return formatDisplay(firstOperand);
+                })()}{" "}
+                {operator}
               </Text>
             ) : null}
           </View>
@@ -261,7 +267,9 @@ export default function NumberPad({
               allowFontScaling={false}
             >
               {operator
-                ? formatDisplay(amount.split(operator)[1] || "0")
+                ? formatDisplay(
+                    amount.substring(amount.lastIndexOf(operator) + 1) || "0",
+                  )
                 : formatDisplay(amount)}
               <Text style={numpadStyles.currencySuffix}> {CURRENCY}</Text>
             </Text>
@@ -287,21 +295,21 @@ export default function NumberPad({
           {renderTile("-")}
         </View>
         <View style={styles.column}>
-          {renderTile("1")}
-          {renderTile("4")}
           {renderTile("7")}
+          {renderTile("4")}
+          {renderTile("1")}
           {renderTile("currency")}
         </View>
         <View style={styles.column}>
-          {renderTile("2")}
-          {renderTile("5")}
           {renderTile("8")}
+          {renderTile("5")}
+          {renderTile("2")}
           {renderTile("0")}
         </View>
         <View style={styles.column}>
-          {renderTile("3")}
-          {renderTile("6")}
           {renderTile("9")}
+          {renderTile("6")}
+          {renderTile("3")}
           {renderTile(".")}
         </View>
         <View style={styles.column}>

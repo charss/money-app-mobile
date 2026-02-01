@@ -52,4 +52,7 @@ export const numpadStyles = StyleSheet.create({
     fontWeight: "300",
     color: "#1E293B",
   },
+  disabledKey: {
+    color: "#94A3B8",
+  },
 });

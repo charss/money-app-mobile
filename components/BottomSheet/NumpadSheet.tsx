@@ -1,4 +1,3 @@
-import { toTitleCase } from "@/helper/textUtil";
 import { Check, Delete, Equal } from "lucide-react-native";
 import { JSX, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -7,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
 import { CURRENCY } from "@/constants/General";
 import { numpadStyles } from "@/assets/styles/numpadStyles";
+import { cleanMath } from "@/helper/mathUtil";
 
 const COLORS = {
   GREEN_CHECK: "#94C184",
@@ -22,7 +22,7 @@ export default function NumpadSheet() {
   const { payload, closeSheet } = useBottomSheetStore();
   const insets = useSafeAreaInsets();
 
-  const [currentInput, setCurrentInput] = useState(
+  const [amount, setAmount] = useState(
     payload.type === "NUMPAD" ? payload.data.defaultValue.toString() : "0",
   );
   const [operator, setOperator] = useState("");
@@ -48,30 +48,48 @@ export default function NumpadSheet() {
   };
 
   const handleDoEquation = (): string => {
-    let parts = currentInput.split(operator);
-    let n1 = parseFloat(parts[0]);
-    let n2 = parseFloat(parts[1]);
-    if (isNaN(n2)) return parts[0];
-    let result = 0;
-    if (operator === "+") result = n1 + n2;
-    else if (operator === "-") result = n1 - n2;
-    else if (operator === "×") result = n1 * n2;
-    else if (operator === "÷") result = n1 / n2;
-    const resultStr = formatCurrencyValue(result).toString();
+    let numbers = amount.split(operator).map((x) => parseFloat(x));
+    if (amount[0] === "-" && operator === "-") {
+      numbers[1] *= -1;
+      numbers = numbers.slice(1);
+    }
+    if (isNaN(numbers[1])) return numbers[0].toString();
+
+    let newAmount = 0;
+    if (operator === "+") newAmount = numbers[0] + numbers[1];
+    else if (operator === "-") newAmount = numbers[0] - numbers[1];
+    else if (operator === "×") newAmount = numbers[0] * numbers[1];
+    else if (operator === "÷") newAmount = numbers[0] / numbers[1];
+
+    newAmount = cleanMath(newAmount);
+    const resultStr = formatCurrencyValue(newAmount).toString();
     setOperator("");
-    return resultStr;
+
+    return isNaN(newAmount) ? "0" : resultStr;
   };
 
   const handleSymbolClick = (symbol: string) => {
-    if (currentInput === "0" || currentInput === "") return;
-    let tempInput = currentInput;
-    if (operator) tempInput = handleDoEquation();
-    setCurrentInput(tempInput + symbol);
+    if (amount === "-" && symbol === "=") return setAmount("0");
+    else if (symbol === "=" && !operator) handleDone();
+    else if (amount === "0" || amount === "-") return setAmount("-");
+
+    let tempAmount = amount;
+
+    if (operator) {
+      tempAmount = handleDoEquation();
+      if (!tempAmount) tempAmount = amount.substring(0, amount.length - 1);
+    }
+    if (symbol === "=") {
+      setAmount(tempAmount);
+      setOperator("");
+      return;
+    }
+    setAmount(tempAmount + symbol);
     setOperator(symbol);
   };
 
   const handleNumberClick = (digit: string) => {
-    const parts = currentInput.split(/[÷×+\-]/);
+    const parts = amount.split(/[÷×+\-]/);
     const currentOperand = parts[parts.length - 1];
     if (digit === "." && currentOperand.includes(".")) return;
     if (
@@ -79,23 +97,26 @@ export default function NumpadSheet() {
       currentOperand.split(".")[1]?.length >= 2
     )
       return;
-    if (currentInput === "0" && digit !== ".") setCurrentInput(digit);
-    else setCurrentInput(currentInput + digit);
+
+    if (amount === "-" && digit === ".") return;
+    else if (amount === "0" && digit !== ".") setAmount(digit);
+    else if (amount === "-0" && digit !== ".") setAmount(`-${digit}`);
+    else setAmount(amount + digit);
   };
 
   const handleBackspace = () => {
-    const lastChar = currentInput[currentInput.length - 1];
+    const lastChar = amount[amount.length - 1];
     if (MATH_SYMBOLS.includes(lastChar)) setOperator("");
-    if (currentInput.length <= 1) setCurrentInput("0");
-    else setCurrentInput(currentInput.slice(0, -1));
+    if (amount.length <= 1) setAmount("0");
+    else setAmount(amount.slice(0, -1));
   };
 
   const handleDone = () => {
     if (operator) {
-      setCurrentInput(handleDoEquation());
+      setAmount(handleDoEquation());
       return;
     }
-    onSubmit(formatCurrencyValue(parseFloat(currentInput)));
+    onSubmit(formatCurrencyValue(parseFloat(amount)));
     closeSheet();
   };
 
@@ -133,11 +154,21 @@ export default function NumpadSheet() {
       <View style={styles.displayArea}>
         <View style={styles.amountArea}>
           <View style={styles.historyContainer}>
-            {operator && (
+            {operator ? (
               <Text style={styles.historyText}>
-                {formatDisplay(currentInput.split(operator)[0])} {operator}
+                <Text style={numpadStyles.historyText}>
+                  {(() => {
+                    const opIndex = amount.indexOf(operator, 1);
+
+                    const firstOperand =
+                      opIndex !== -1 ? amount.substring(0, opIndex) : amount;
+
+                    return formatDisplay(firstOperand);
+                  })()}{" "}
+                  {operator}
+                </Text>
               </Text>
-            )}
+            ) : null}
           </View>
 
           <View style={styles.mainAmountRow}>
@@ -148,8 +179,10 @@ export default function NumpadSheet() {
               minimumFontScale={0.5}
             >
               {operator
-                ? formatDisplay(currentInput.split(operator)[1] || "0")
-                : formatDisplay(currentInput)}
+                ? formatDisplay(
+                    amount.substring(amount.lastIndexOf(operator) + 1) || "0",
+                  )
+                : formatDisplay(amount)}
             </Text>
             <Text style={styles.currencySymbol}>{CURRENCY}</Text>
           </View>
@@ -192,7 +225,10 @@ export default function NumpadSheet() {
           </View>
 
           <View style={{ flex: 1, paddingBottom: 10 }}>
-            <Pressable style={styles.confirmButton} onPress={handleDone}>
+            <Pressable
+              style={styles.confirmButton}
+              onPress={() => handleSymbolClick("=")}
+            >
               {operator ? (
                 <Equal color="white" strokeWidth={1} size={32} />
               ) : (

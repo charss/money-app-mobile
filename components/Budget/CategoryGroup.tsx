@@ -61,7 +61,9 @@ export default function CategoryGroup({
         const isMatchingType = item.type === categoryType;
         const hasActiveBudget = item.budgetId !== null && item.budgetAmount > 0;
 
-        if (isMatchingType && hasActiveBudget) {
+        //! Removed first to make sure budget is displayed even with negative amount.
+        // if (isMatchingType && hasActiveBudget) {
+        if (isMatchingType) {
           totalBudgetedAmount += item.budgetAmount;
           totalSpentAmount = cleanMath(totalSpentAmount + item.total);
           return true;
