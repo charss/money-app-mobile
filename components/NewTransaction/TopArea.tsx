@@ -17,6 +17,7 @@ export default function TopArea({ isMenu = false }) {
     openAccountsSelection,
     openCategoriesSelection,
     openTransferSelection,
+    openNewTransaction,
   } = useSheetActions();
 
   const isIncome = category?.type === CategoryTypes.INCOME;
@@ -24,8 +25,16 @@ export default function TopArea({ isMenu = false }) {
 
   const isReversed = isIncome || isSystem;
 
+  const handlePress = (pillType: string) => {
+    if (isMenu) openNewTransaction({ isEdit: true });
+
+    if (pillType === "account") openAccountsSelection();
+    else if (pillType === "category") openCategoriesSelection();
+    else if (pillType === "transfer") openTransferSelection();
+  };
+
   const AccountNode = (
-    <Pressable onPress={openAccountsSelection} style={styles.node}>
+    <Pressable onPress={() => handlePress("account")} style={styles.node}>
       <View style={[styles.iconCircle, { backgroundColor: "#4361EE" }]}>
         <CreditCard size={18} color="white" strokeWidth={2.5} />
       </View>
@@ -43,9 +52,9 @@ export default function TopArea({ isMenu = false }) {
 
   const CategoryNode = (
     <Pressable
-      onPress={
-        type === "transfer" ? openTransferSelection : openCategoriesSelection
-      }
+      onPress={() => {
+        handlePress(type === "transfer" ? "transfer" : "category");
+      }}
       style={styles.node}
     >
       <View style={[styles.iconCircle, { backgroundColor: "#F77F00" }]}>

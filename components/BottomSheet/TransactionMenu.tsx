@@ -140,7 +140,7 @@ export default function TransactionMenu() {
 
       <View style={styles.separator} />
 
-      {!showDatePicker && Platform.OS === "ios" && (
+      {!(Platform.OS === "ios" && showDatePicker) && (
         <View style={styles.footerActions}>
           <Pressable
             style={styles.deleteButton}
