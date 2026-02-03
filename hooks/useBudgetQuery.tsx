@@ -1,66 +1,50 @@
 import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
 import useDatabase from "./useDatabase";
-import { getCalendars } from "expo-localization";
 import { useMemo } from "react";
-import { formatInTimeZone } from "date-fns-tz";
-import { endOfMonth, startOfMonth } from "date-fns";
-import { and, between, eq, inArray, or, sql } from "drizzle-orm";
-import { budgets, categories, transactions } from "@/db/schema";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
+import {
+  budgetItems,
+  budgetPlans,
+  categories,
+  transactions,
+} from "@/db/schema";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { CategoryTypes } from "@/types/CategoryTypes";
 
-export function useBudgetQuery() {
+export function useBudgetQuery(selectedPlanId: string | null) {
   const db = useDatabase();
-  const { month, year, update } = useDateBudgetStore();
-  const timezone = getCalendars()[0].timeZone;
-
-  const { startDate, endDate, offset } = useMemo(() => {
-    const start = formatInTimeZone(
-      startOfMonth(new Date(`${year}-${month}-01T00:00:00Z`)),
-      timezone!,
-      "yyyy-MM-dd HH:mm",
-    );
-    const end = formatInTimeZone(
-      endOfMonth(start),
-      timezone!,
-      "yyyy-MM-dd HH:mm",
-    );
-    const d = new Date();
-    const off = (d.getTimezoneOffset() / 60) * -1 * 3600;
-
-    return { startDate: start, endDate: end, offset: off };
-  }, [month, year, timezone]);
+  const { update } = useDateBudgetStore();
 
   const query = useMemo(() => {
-    const whereConditions = [
-      eq(transactions.category_id, categories.id),
-      between(
-        sql<string>`DATETIME(unixepoch(${transactions.transaction_date}) + ${offset}, 'unixepoch')`,
-        startDate,
-        endDate,
-      ),
-    ];
+    if (!selectedPlanId) return null;
 
     return db
       .select({
         id: categories.id,
         name: categories.name,
         type: categories.type,
-        total: sql<number>`COALESCE(SUM(${transactions.amount}), 0)`,
-        budgetId: budgets.id,
-        budgetAmount: sql<number>`COALESCE(${budgets.amount}, 0)`,
-        prevBudgetId: budgets.prev_budget_id,
+        // Correlated subquery to get total spent within the Plan's specific date range
+        total: sql<number>`COALESCE(
+          (SELECT SUM(${transactions.amount}) 
+           FROM ${transactions} 
+           WHERE ${transactions.category_id} = ${categories.id} 
+           AND ${transactions.transaction_date} BETWEEN 
+               (SELECT ${budgetPlans.startDate} FROM ${budgetPlans} WHERE ${budgetPlans.id} = ${selectedPlanId})
+               AND 
+               (SELECT ${budgetPlans.endDate} FROM ${budgetPlans} WHERE ${budgetPlans.id} = ${selectedPlanId})
+          ), 0)`,
+        planId: sql<string>`${selectedPlanId}`,
+        itemId: budgetItems.id,
+        budgetAmount: sql<number>`COALESCE(${budgetItems.amount}, 0)`,
       })
       .from(categories)
-      .leftJoin(transactions, and(...whereConditions))
+      // Left join budget items to see the 'Expected' amount for this specific plan
       .leftJoin(
-        budgets,
+        budgetItems,
         and(
-          eq(categories.id, budgets.category_id),
-          eq(sql`${month}`, budgets.month),
-          eq(sql`${year}`, budgets.year),
-          eq(budgets.isActive, true),
-        ),
+          eq(budgetItems.categoryId, categories.id),
+          eq(budgetItems.planId, selectedPlanId)
+        )
       )
       .where(
         or(
@@ -70,18 +54,22 @@ export function useBudgetQuery() {
           ]),
           and(
             eq(categories.type, CategoryTypes.TRANSFER),
-            eq(categories.is_savings, true),
-          ),
-        ),
+            eq(categories.is_savings, true)
+          )
+        )
       )
       .groupBy(categories.id);
-  }, [db, month, year, startDate, endDate, offset]);
+  }, [db, selectedPlanId, update]);
 
-  const result = useLiveQuery(query, [month, year, update]);
+  // Execute the live query
+  // Fallback to an empty query if no plan is selected to avoid Drizzle errors
+  const fallbackQuery = db.select().from(categories).limit(0);
+  const result = useLiveQuery(query || fallbackQuery, [selectedPlanId, update]);
 
   return {
-    data: result.data ?? [],
-    isLoading: !result.data && !result.error,
+    data: result.data,
+    // isLoading is true only if data is undefined (fetching) and we actually have a plan to fetch for
+    isLoading: result.data === undefined && !!selectedPlanId,
     error: result.error,
   };
 }

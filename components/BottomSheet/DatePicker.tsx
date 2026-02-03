@@ -1,29 +1,36 @@
-import { useAccountStore } from "@/helper/store/useAccountStore";
 import { useBottomSheetStore } from "@/helper/store/useBottomSheetStore";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import DateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { parseISO, startOfDay } from "date-fns";
-import { useState } from "react";
+import { format, parseISO } from "date-fns";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function DatePicker() {
   const insets = useSafeAreaInsets();
-  const { account, updateField } = useAccountStore();
-  const { closeSheet } = useBottomSheetStore();
+  const { payload, closeSheet } = useBottomSheetStore();
+  const [tempDate, setTempDate] = useState<Date | null>(null);
 
-  const [tempDate, setTempDate] = useState<Date>(
-    account.target_date ? parseISO(account.target_date) : new Date()
-  );
+  const isDatePicker = payload.type === "DATE_PICKER";
+  const sheetData = isDatePicker ? payload.data : null;
+
+  useEffect(() => {
+    if (sheetData?.initialDate) {
+      setTempDate(parseISO(sheetData.initialDate));
+    }
+  }, [sheetData?.initialDate]);
+
+  if (!isDatePicker || !sheetData || !tempDate) return null;
 
   const onDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
     if (selectedDate) setTempDate(selectedDate);
   };
 
   const handleConfirm = () => {
-    updateField("target_date", tempDate.toISOString());
+    if (!tempDate) return;
+    sheetData.onConfirm(format(tempDate, "yyyy-MM-dd"));
     closeSheet();
   };
 
@@ -32,9 +39,7 @@ export default function DatePicker() {
       style={[styles.content, { paddingBottom: insets.bottom + 16 }]}
     >
       <View style={styles.header}>
-        <Text style={styles.headerText}>
-          {account.account_type === "savings" ? "Target Date" : "Due Date"}
-        </Text>
+        <Text style={styles.headerText}>{sheetData.title}</Text>
       </View>
 
       <View style={styles.container}>
@@ -43,18 +48,18 @@ export default function DatePicker() {
             value={tempDate}
             mode="date"
             display="inline"
-            minimumDate={startOfDay(new Date())}
+            // minimumDate={startOfDay(new Date())}
             onChange={onDateChange}
             accentColor="#007AFF"
             themeVariant="light"
-            style={{ width: "100%", height: 340 }}
+            style={styles.iosPicker}
           />
         </View>
       </View>
 
       <View style={styles.footer}>
-        <TouchableOpacity 
-          style={styles.confirmButton} 
+        <TouchableOpacity
+          style={styles.confirmButton}
           onPress={handleConfirm}
           activeOpacity={0.8}
         >
@@ -68,6 +73,7 @@ export default function DatePicker() {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
+    alignItems: "stretch",
   },
   header: {
     width: "100%",
@@ -87,6 +93,8 @@ const styles = StyleSheet.create({
   },
   pickerContainer: {
     width: "100%",
+    minHeight: 340,
+    justifyContent: "center",
     alignItems: "center",
   },
   footer: {
@@ -105,5 +113,10 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "600",
+  },
+  iosPicker: {
+    width: 330,
+    height: 340,
+    marginTop: 10,
   },
 });

@@ -18,12 +18,13 @@ import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { accounts, categories, transactions } from "@/db/schema";
+import { accounts, budgetPlans, budgets, categories, transactions } from "@/db/schema";
 import { eq, inArray, sql } from "drizzle-orm";
 import { GlobalBottomSheet } from "@/components/GlobalBottomSheet";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import GlobalModalManager from "@/components/GlobalModalManager";
 import { AccountType } from "@/types/AccountTypes";
+import { migrateToBudgetPlanSystem } from "@/db/migrate";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -37,7 +38,6 @@ async function migrateDbIfNeeded(db: any) {
   // await db.execAsync("DROP TABLE if EXISTS operations");
   // await db.execAsync("DROP TABLE if EXISTS syncMeta");
 }
-// ------------------------------
 
 export default function RootLayout() {
   // const { user, loading, initializeAuth } = useAuthStore();
@@ -59,21 +59,6 @@ export default function RootLayout() {
     if (success) {
       const ensureRequiredCategory = async () => {
         try {
-          await db.update(categories).set({
-            type: sql`lower(${categories.type})`,
-          });
-
-          await db.update(transactions).set({
-            transaction_date: sql`REPLACE(${transactions.transaction_date}, ' ', 'T')`,
-          });
-
-          await db
-            .update(transactions)
-            .set({
-              transaction_date: sql`${transactions.transaction_date} || ':00'`,
-            })
-            .where(sql`LENGTH(${transactions.transaction_date}) = 16`);
-
           await db
             .update(categories)
             .set({ is_savings: true })
@@ -103,7 +88,22 @@ export default function RootLayout() {
         }
       };
 
+      const runMigration = async () => {
+        try {
+          const existingPlans = await db
+            .select({ count: sql`count(*)` })
+            .from(budgetPlans);
+
+          if (Number(existingPlans[0].count) === 0) {
+            await migrateToBudgetPlanSystem();
+          }
+        } catch (err) {
+          console.error("Migration failed:", err);
+        }
+      };
+
       ensureRequiredCategory();
+      runMigration();
     }
   }, [success]);
 

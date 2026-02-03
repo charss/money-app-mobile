@@ -1,92 +1,79 @@
 import { budgetStyles as styles } from "@/assets/styles/budgetStyles";
+import { BudgetNavigator } from "@/components/Budget/BudgetNavigator";
 import CategoryGroup from "@/components/Budget/CategoryGroup";
-import DateBarBudget from "@/components/DateBarBudget";
 import LoadingScreen from "@/components/LoadingScreen";
-import { Colors } from "@/constants/Colors";
-import { CURRENCY } from "@/constants/General";
+import { useDateBudgetStore } from "@/helper/store/useDateBudgetStore";
+import { useActivePlan } from "@/hooks/useActiveBudgetPlan";
 import { useBudgetQuery } from "@/hooks/useBudgetQuery";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { useMemo } from "react";
-import { ScrollView, Text, View } from "react-native";
+import React, { useEffect } from "react";
+import { ScrollView, View } from "react-native";
 
 export default function BudgetScreen() {
-  const { data, isLoading } = useBudgetQuery();
+  const { activePlan, allPlans, currentIndex, isPlansLoading } =
+    useActivePlan();
+  const { selectedPlanId, setSelectedPlanId } = useDateBudgetStore();
 
-  const { income, allocated } = useMemo(() => {
-    if (!data) return { income: 0, allocated: 0 };
+  const { data, isLoading } = useBudgetQuery(activePlan?.id ?? null);
 
-    return data.reduce(
-      (acc, b) => {
-        const amt = b.budgetAmount || 0;
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setSelectedPlanId(allPlans[currentIndex - 1].id);
+    }
+  };
 
-        if (b.type === CategoryTypes.INCOME) acc.income += amt;
-        else acc.allocated += amt;
+  const handleNext = () => {
+    if (currentIndex < allPlans.length - 1) {
+      setSelectedPlanId(allPlans[currentIndex + 1].id);
+    }
+  };
 
-        return acc;
-      },
-      { income: 0, allocated: 0 },
-    );
-  }, [data]);
+  useEffect(() => {
+    if (allPlans.length > 0 && !activePlan) {
+      const today = new Date().toISOString().split("T")[0];
+      const current = allPlans.find(
+        (p) => today >= p.startDate && today <= p.endDate,
+      );
+      if (current) setSelectedPlanId(current.id);
+    }
+  }, [allPlans, activePlan]);
 
-  const leftToBudget = income - allocated;
-  const isOverbudget = leftToBudget < 0;
-  const progress = Math.min(allocated / (income || 1), 1);
+  useEffect(() => {
+    if (!selectedPlanId && activePlan) {
+      setSelectedPlanId(activePlan.id);
+    }
+  }, [selectedPlanId, activePlan?.id]);
 
-  const colorStyle = isOverbudget
-    ? Colors.negativeBalance
-    : Colors.positiveBalance;
-
-  if (isLoading) return <LoadingScreen />;
+  if (isLoading || isPlansLoading) return <LoadingScreen />;
 
   return (
     <View style={styles.parent}>
-      <DateBarBudget />
-      <View style={styles.slimHeader}>
-        <View style={styles.textColumn}>
-          <Text
-            style={[styles.miniLabel, isOverbudget && { color: colorStyle }]}
-          >
-            {isOverbudget ? "OVERBUDGET" : "LEFT TO BUDGET"}
-          </Text>
-          <Text style={[styles.compactAmount, { color: colorStyle }]}>
-            {CURRENCY}
-            {leftToBudget.toLocaleString()}
-          </Text>
-        </View>
+      <BudgetNavigator
+        activePlan={activePlan}
+        onPrev={handlePrev}
+        onNext={handleNext}
+      />
 
-        <View style={styles.progressColumn}>
-          <View style={styles.track}>
-            <View
-              style={[
-                styles.fill,
-                {
-                  width: `${progress * 100}%`,
-                  backgroundColor: colorStyle,
-                },
-              ]}
-            />
-          </View>
-          <Text style={styles.tinyDetail}>
-            {CURRENCY}
-            {allocated.toLocaleString()} of {CURRENCY}
-            {income.toLocaleString()}
-          </Text>
-        </View>
-      </View>
-
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView
+        style={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <CategoryGroup
           allCategories={data ?? []}
           categoryType={CategoryTypes.EXPENSE}
-        ></CategoryGroup>
+        />
+
         <CategoryGroup
           allCategories={data ?? []}
           categoryType={CategoryTypes.TRANSFER}
-        ></CategoryGroup>
+        />
+
         <CategoryGroup
           allCategories={data ?? []}
           categoryType={CategoryTypes.INCOME}
-        ></CategoryGroup>
+        />
+
+        <View style={{ height: 40 }} />
       </ScrollView>
     </View>
   );

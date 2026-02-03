@@ -6,17 +6,20 @@ import {
   ChartPie,
   Coins,
   Filter,
+  History,
   House,
   Menu,
   Plus,
   ReceiptText,
   WalletCards,
 } from "lucide-react-native";
-import { Platform, Pressable, StyleSheet, Text } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 const ICON_SIZE = 23;
 export default function TabLayout() {
-  const filterCount = useFilterStore((state) => state.selectedAccounts.length + state.selectedCategories.length);
+  const filterCount = useFilterStore(
+    (state) => state.selectedAccounts.length + state.selectedCategories.length,
+  );
 
   // const { user, loading } = useAuthStore();
 
@@ -146,6 +149,35 @@ export default function TabLayout() {
         options={{
           title: "Budget",
           tabBarIcon: ({ color }) => <Coins size={ICON_SIZE} color={color} />,
+          headerRight: () => (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                paddingRight: 8,
+              }}
+            >
+              <Link
+                href={{
+                  pathname: "../modal",
+                  params: { type: "budgetHistory" },
+                }}
+                asChild
+              >
+                <Pressable style={styles.headerButton} hitSlop={15}>
+                  <History color="black" size={24} />
+                </Pressable>
+              </Link>
+              <Link
+                href={{ pathname: "../modal", params: { type: "newBudget" } }}
+                asChild
+              >
+                <Pressable style={styles.headerButton} hitSlop={15}>
+                  <Plus color="black" size={24} />
+                </Pressable>
+              </Link>
+            </View>
+          ),
         }}
       />
       <Tabs.Screen

@@ -64,11 +64,15 @@ export const transactions = sqliteTable("transactions", {
 export const budgets = sqliteTable("budgets", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
   amount: integer({ mode: 'number' }).notNull(),
+
+  startDate: text("start_date"),
+  endDate: text("end_date"),
+
   month: integer().notNull(),
   year: integer().notNull(),
   category_id: text().notNull().references(() => categories.id),
   prev_budget_id: text().references((): AnySQLiteColumn => budgets.id),
-  isActive: integer({ mode: 'boolean' }),
+  isActive: integer({ mode: 'boolean' }).notNull().default(false),
 
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
@@ -77,6 +81,33 @@ export const budgets = sqliteTable("budgets", {
   // unique().on(t.month, t.year, t.isActive),
   unique('uniqueActivePerMonth').on(t.category_id, t.month, t.year, t.isActive)
 ])
+
+export const budgetPlans = sqliteTable("budget_plans", {
+  id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+  name: text("name").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date").notNull(),
+  isActive: integer("is_active", { mode: 'boolean' }).notNull().default(true),
+
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
+});
+
+// 2. THE ITEMS (The "What" and "How Much")
+export const budgetItems = sqliteTable("budget_items", {
+  id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
+  planId: text("plan_id").notNull().references(() => budgetPlans.id, { onDelete: 'cascade' }),
+  categoryId: text("category_id").notNull().references(() => categories.id),
+  amount: integer("amount", { mode: "number" }).notNull(),
+
+  // Links the movement from the previous period's specific category
+  _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
+  _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),
+  _updated_at: text("_updated_at").notNull().default(sql`(current_timestamp)`),
+}, (t) => [
+  unique('unique_category_per_plan').on(t.planId, t.categoryId)
+]);
 
 export const friendships = sqliteTable("friendships", {
   id: text("id", { length: 36 }).primaryKey().$defaultFn(() => uuid.v4()),
@@ -119,5 +150,11 @@ export type NewTransaction = typeof transactions.$inferInsert
 
 export type Budgets = typeof budgets.$inferSelect;
 export type NewBudget = typeof budgets.$inferInsert
+
+export type BudgetPlans = typeof budgetPlans.$inferSelect;
+export type NewBudgetPlan = typeof budgetPlans.$inferInsert
+
+export type BudgetItem = typeof budgetItems.$inferSelect;
+export type NewBudgetItem = typeof budgetItems.$inferInsert
 
 export type Frindships = typeof friendships.$inferInsert;

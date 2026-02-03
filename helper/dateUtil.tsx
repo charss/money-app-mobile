@@ -4,6 +4,7 @@ import {
   isBefore,
   isToday,
   isWithinInterval,
+  parseISO,
 } from "date-fns";
 
 export enum DateTemporalStatus {
@@ -80,5 +81,16 @@ export const getTimeRemaining = (dateString: string | null) => {
     return `${formatDistanceToNow(dateOnly)} left`;
   } catch (e) {
     return "Set date";
+  }
+};
+
+export const formatBudgetDateRange = (startDate?: string, endDate?: string) => {
+  if (!startDate || !endDate) return "--- — ---";
+  try {
+    const start = parseISO(startDate);
+    const end = parseISO(endDate);
+    return `${format(start, "MMM d")} — ${format(end, "MMM d")}`;
+  } catch (e) {
+    return `${startDate} — ${endDate}`;
   }
 };

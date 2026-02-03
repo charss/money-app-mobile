@@ -46,7 +46,17 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
 
   const handleDatePress = () => {
     if (Platform.OS === "ios") {
-      openDatePicker();
+      openDatePicker({
+        title:
+          account.account_type === AccountType.savings
+            ? "Target Date"
+            : "Due Date",
+        initialDate: account.target_date || new Date().toISOString(),
+        onConfirm: (dateString: string) => {
+          const cleanDate = dateString.split("T")[0];
+          updateField("target_date", cleanDate);
+        },
+      });
     } else {
       DateTimePickerAndroid.open({
         value: account.target_date ? new Date(account.target_date) : new Date(),

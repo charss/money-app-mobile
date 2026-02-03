@@ -1,5 +1,6 @@
 import {
   AccountMenuData,
+  DatePickerData,
   NewTransactionData,
   NumpadSheetData,
   TransactionMenuData,
@@ -24,7 +25,7 @@ export const useSheetActions = () => {
   const openNumpad = (data: NumpadSheetData) => openSheet("NUMPAD", data);
   const openDateMenu = () => openSheet("DATE_PERIOD_MENU");
   const openCategoryMenu = () => openSheet("CATEGORY_MENU");
-  const openDatePicker = () => openSheet("DATE_PICKER");
+  const openDatePicker = (data: DatePickerData) => openSheet("DATE_PICKER", data);
 
   const openAccountsSelection = () => openModal("ACCOUNT_SELECTION");
   const openCategoriesSelection = () => openModal("CATEGORY_SELECTION");

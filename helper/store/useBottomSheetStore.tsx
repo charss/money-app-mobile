@@ -32,6 +32,12 @@ export interface NewTransactionData {
   isEdit?: boolean;
 }
 
+export interface DatePickerData {
+  title: string;
+  initialDate: string;
+  onConfirm: (date: string) => void;
+}
+
 interface ProfileData {
   userId: string;
   username: string;
@@ -52,7 +58,7 @@ type BottomSheetPayload =
   | { type: "ACCOUNT_SELECTION"; data: undefined }
   | { type: "NEW_TRANSACTION"; data: NewTransactionData }
   | { type: "NUMPAD"; data: NumpadSheetData }
-  | { type: "DATE_PICKER"; data: undefined }
+  | { type: "DATE_PICKER"; data: DatePickerData }
   | { type: null; data: null };
 
 type ModalPayload =

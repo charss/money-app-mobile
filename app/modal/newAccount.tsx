@@ -1,6 +1,6 @@
 import { accountStyles as styles } from "@/assets/styles/accountStyles";
 import { globalStyles } from "@/assets/styles/globalStyles";
-import { AccountForm } from "@/components/AccountForm";
+import { AccountForm } from "@/components/Forms/AccountForm";
 import { NewAccount } from "@/db/schema";
 import { useAccountStore } from "@/helper/store/useAccountStore";
 import useDatabase from "@/hooks/useDatabase";

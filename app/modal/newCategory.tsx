@@ -1,4 +1,4 @@
-import CategoryForm from "@/components/CategoryForm";
+import CategoryForm from "@/components/Forms/CategoryForm";
 import * as schema from "@/db/schema";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { newCategory } from "@/services/CategoryService";

@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import * as schema from "@/db/schema";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { updateCategory } from "@/services/CategoryService";
-import CategoryForm from "@/components/CategoryForm";
+import CategoryForm from "@/components/Forms/CategoryForm";
 
 export default function EditCategoryModal() {
   const { category, reset } = useCategoryStore();
