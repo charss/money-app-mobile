@@ -18,11 +18,12 @@ import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { categories, transactions } from "@/db/schema";
-import { sql } from "drizzle-orm";
+import { accounts, categories, transactions } from "@/db/schema";
+import { eq, inArray, sql } from "drizzle-orm";
 import { GlobalBottomSheet } from "@/components/GlobalBottomSheet";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import GlobalModalManager from "@/components/GlobalModalManager";
+import { AccountType } from "@/types/AccountTypes";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -72,6 +73,19 @@ export default function RootLayout() {
               transaction_date: sql`${transactions.transaction_date} || ':00'`,
             })
             .where(sql`LENGTH(${transactions.transaction_date}) = 16`);
+
+          await db
+            .update(categories)
+            .set({ is_savings: true })
+            .where(
+              inArray(
+                categories.transfer_acc_id,
+                db
+                  .select({ id: accounts.id })
+                  .from(accounts)
+                  .where(eq(accounts.account_type, AccountType.savings)),
+              ),
+            );
 
           await db
             .insert(categories)
