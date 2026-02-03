@@ -65,7 +65,7 @@ export default function BudgetHeader({
     }]}>
       <View style={{ flex: 1.2 }}>
         <Text style={[styles.headerLabel, { fontSize: 22, fontWeight: '400', marginBottom: 10, letterSpacing: 0.5 }]}>
-          {type.toUpperCase()}
+          {type === CategoryTypes.TRANSFER ? "SAVINGS" : type.toUpperCase()}
         </Text>
         <View>
           <Text style={[styles.headerLabel, { fontSize: 10, opacity: 0.85, marginBottom: 2 }]}>

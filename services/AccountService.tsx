@@ -8,6 +8,7 @@ import { Alert } from "react-native";
 import { SyncManager } from "./online/SyncManagerClass";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
+import { AccountType } from "@/types/AccountTypes";
 
 export const getAccountById = async (
   db: ExpoSQLiteDatabase<typeof schema>,
@@ -57,6 +58,7 @@ export const newAccount = async (
         name: newAccount.name,
         type: CategoryTypes.TRANSFER,
         transfer_acc_id: savedAccountId,
+        is_savings: insertAccount.account_type === AccountType.savings,
       })
       .returning();
 
