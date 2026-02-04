@@ -1,3 +1,4 @@
+import { Colors } from "@/constants/Colors";
 import { StyleSheet } from "react-native";
 
 export const globalStyles = StyleSheet.create({
@@ -126,7 +127,7 @@ export const globalStyles = StyleSheet.create({
     width: "100%",
   },
 
-  positiveBalanceColor: { color: "#10B981" },
-  negativeBalanceColor: { color: "#EF4444" },
+  positiveBalanceColor: { color: Colors.positiveBalance },
+  negativeBalanceColor: { color: Colors.negativeBalance },
   neutralBalanceColor: { color: "#babec5" },
 });

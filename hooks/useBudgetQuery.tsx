@@ -77,5 +77,11 @@ export function useBudgetQuery() {
       .groupBy(categories.id);
   }, [db, month, year, startDate, endDate, offset]);
 
-  return useLiveQuery(query, [month, year, update]);
+  const result = useLiveQuery(query, [month, year, update]);
+
+  return {
+    data: result.data ?? [],
+    isLoading: !result.data && !result.error,
+    error: result.error,
+  };
 }

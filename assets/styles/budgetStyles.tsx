@@ -1,3 +1,4 @@
+import { Colors } from "@/constants/Colors";
 import { StyleSheet } from "react-native";
 
 export const budgetStyles = StyleSheet.create({
@@ -134,5 +135,48 @@ export const budgetStyles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "800",
     color: "#1A1A1A",
+  },
+  slimHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#f2f2f7",
+  },
+  textColumn: {
+    flex: 1,
+  },
+  miniLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#8e8e93",
+    marginBottom: 2,
+  },
+  compactAmount: {
+    fontSize: 22,
+    fontWeight: "700",
+  },
+  progressColumn: {
+    flex: 1,
+    alignItems: "flex-end",
+  },
+  track: {
+    width: 100,
+    height: 6,
+    backgroundColor: "#efeff4",
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  fill: {
+    height: "100%",
+    backgroundColor: Colors.positiveBalance,
+  },
+  tinyDetail: {
+    fontSize: 10,
+    color: "#8e8e93",
+    marginTop: 4,
   },
 });
