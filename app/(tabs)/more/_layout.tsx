@@ -10,6 +10,12 @@ export default function Layout() {
           title: "Budget",
         }}
       />
+      <Stack.Screen
+        name="valentine"
+        options={{
+          title: "Valentines",
+        }}
+      />
     </Stack>
   );
 }

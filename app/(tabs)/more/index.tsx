@@ -7,6 +7,7 @@ import {
   ChartColumn,
   ChartPie,
   Coins,
+  Heart,
   ShoppingBag,
   UsersRound,
 } from "lucide-react-native";
@@ -19,7 +20,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -55,7 +56,7 @@ export default function MoreScreen() {
       // Share one file (example: transactions)
     } catch (err) {
       console.error(err);
-      Alert.alert('Export failed', 'Unable to export data');
+      Alert.alert("Export failed", "Unable to export data");
     }
   };
 
@@ -91,6 +92,12 @@ export default function MoreScreen() {
     bgColor: "#cc402eff",
     textColor: "",
     title: "Buy List",
+  };
+  let valentineAction = {
+    color: "rgb(200, 48, 91)",
+    bgColor: "rgb(252, 127, 190)",
+    textColor: "",
+    title: "Special?",
   };
 
   return (
@@ -173,8 +180,22 @@ export default function MoreScreen() {
                 />
                 <Text style={styles.actionText}>{buylistAction.title}</Text>
               </Pressable>
-              <Pressable style={styles.action}>
-                <Text style={styles.actionText}>Action 4</Text>
+              <Pressable
+                style={[
+                  styles.action,
+                  { backgroundColor: valentineAction.bgColor },
+                ]}
+                onPress={() => {
+                  router.push("/more/valentine");
+                }}
+              >
+                <Heart
+                  style={styles.actionIcon}
+                  size={70}
+                  strokeWidth={STROKE_WIDTH}
+                  color={valentineAction.color}
+                />
+                <Text style={styles.actionText}>{valentineAction.title}</Text>
               </Pressable>
               <Pressable
                 style={[
