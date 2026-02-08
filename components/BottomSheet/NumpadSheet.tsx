@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
 
-  historyContainer: { height: 20, justifyContent: "center" },
+  historyContainer: { height: 30, justifyContent: "center" },
   historyText: { fontSize: 16, color: COLORS.TEXT_MUTED, fontWeight: "500" },
 
   grid: { marginTop: 5 },

@@ -20,7 +20,7 @@ export const numpadStyles = StyleSheet.create({
     minHeight: 110,
   },
   historyWrapper: {
-    height: 20,
+    height: 30,
     justifyContent: "center",
   },
   historyText: {
