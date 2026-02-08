@@ -124,7 +124,7 @@ export default function NumberPad({
   const handleSymbolClick = (symbol: string) => {
     if (amount === "-" && symbol === "=") return setAmount("0");
     if (amount === "0" && symbol === "-") return setAmount("-");
-    else if (amount === "-" || symbol === "-") return setAmount("-");
+    else if (amount === "-" && symbol === "-") return setAmount("-");
 
     let tempAmount: string = amount;
     if (operator) {
@@ -239,6 +239,7 @@ export default function NumberPad({
     );
   };
 
+  console.log(operator);
   return (
     <View style={styles.container}>
       <View style={numpadStyles.displayArea}>
@@ -247,6 +248,7 @@ export default function NumberPad({
             {operator ? (
               <Text style={numpadStyles.historyText}>
                 {(() => {
+                  console.log(amount);
                   const opIndex = amount.indexOf(operator, 1);
 
                   const firstOperand =
