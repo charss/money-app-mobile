@@ -18,7 +18,7 @@ import { ActivityIndicator, useColorScheme, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SYSTEM_CATEGORY_ID } from "@/constants/General";
 import { CategoryTypes } from "@/types/CategoryTypes";
-import { accounts, budgetPlans, budgets, categories, transactions } from "@/db/schema";
+import { accounts, budgetPlans, categories } from "@/db/schema";
 import { eq, inArray, sql } from "drizzle-orm";
 import { GlobalBottomSheet } from "@/components/GlobalBottomSheet";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -28,11 +28,11 @@ import { migrateToBudgetPlanSystem } from "@/db/migrate";
 import { importFromAssets } from "@/db/csvImporter";
 
 // @ts-ignore
-import accountsCsv from "../accounts.csv";
+import accountsCsv from "../assets/data/accounts.csv";
 // @ts-ignore
-import categoriesCsv from "../categories.csv";
+import categoriesCsv from "../assets/data/categories.csv";
 // @ts-ignore
-import transactionsCsv from "../transactions.csv";
+import transactionsCsv from "../assets/data/transactions.csv";
 
 WebBrowser.maybeCompleteAuthSession();
 

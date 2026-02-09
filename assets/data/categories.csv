@@ -1,0 +1,20 @@
+id,name,type,transfer_acc_id,friendship_id,latest_account,is_savings,base_revision,_localOnly,_created_at,_updated_at,_derived_updated_at
+544fd98d-ff03-467d-9f70-2dfa0d21f686,Maya,transfer,19e33167-13fd-4b49-b7b6-9d2368749e25,,310affa8-df5e-4cc6-a728-ef45802867da,false,,true,2026-01-11 08:04:32,2026-01-11 08:04:32,
+e0100cf4-bb4d-4b86-8f83-88cc588433db,Transportation,expense,,,6b9c28ba-90da-4b95-84fa-78940a303e7b,false,,true,2026-01-11 08:09:14,2026-01-11 08:09:14,2026-02-04T18:34:57.908Z
+e5b3bc5f-2e7f-43fe-bef4-8cb40a60b11e,Cash,transfer,e814fe97-d780-4dfd-b79a-344ca9cbbe48,,310affa8-df5e-4cc6-a728-ef45802867da,false,,true,2026-01-11 08:10:05,2026-01-11 08:10:05,2026-01-30T01:44:37.673Z
+401814c8-735f-404b-96d3-ed29c73cd91e,Shopping,expense,,,58a4b873-81e5-4a61-a2a5-c785661a8fea,false,,true,2026-01-13 16:28:26,2026-01-13 16:28:26,2026-01-29T20:20:34.403Z
+ac9af0ae-cf88-4cda-8033-4ca5e8fc1a02,Household,expense,,,e814fe97-d780-4dfd-b79a-344ca9cbbe48,false,,true,2026-01-13 16:28:45,2026-01-13 16:28:45,2026-01-29T22:28:51.758Z
+e7c30f38-b317-40ae-b89b-faa6b7fb6003,Groceries,expense,,,310affa8-df5e-4cc6-a728-ef45802867da,false,,true,2026-01-13 16:28:53,2026-01-13 16:28:53,2026-01-29T20:08:43.720Z
+890bce74-1c73-4fad-aa52-b9922da052d4,Salary,income,,,310affa8-df5e-4cc6-a728-ef45802867da,false,,true,2026-01-13 16:29:35,2026-01-13 16:29:35,2026-01-30T01:43:16.445Z
+f3b54b73-598c-4656-b7a5-bccc0762ece6,Maya Black,transfer,58a4b873-81e5-4a61-a2a5-c785661a8fea,,19e33167-13fd-4b49-b7b6-9d2368749e25,false,,true,2026-01-15 15:41:19,2026-02-04 18:42:09,
+089827e3-b7e7-48a2-82e7-d5e7b538ae5c,Gcash,transfer,6b9c28ba-90da-4b95-84fa-78940a303e7b,,19e33167-13fd-4b49-b7b6-9d2368749e25,false,,true,2026-01-15 15:47:27,2026-01-15 15:47:27,
+ab38967b-5e08-4ac1-b5fa-284d188c3ce1,Family,expense,,,e814fe97-d780-4dfd-b79a-344ca9cbbe48,false,,true,2026-01-16 21:47:05,2026-01-16 21:47:05,2026-01-29T20:08:37.765Z
+706d293a-198b-4792-acf4-9d9d0f9c9a53,Internet,expense,,,310affa8-df5e-4cc6-a728-ef45802867da,false,,true,2026-01-16 21:47:21,2026-01-16 21:47:21,2026-01-22T12:47:41.257Z
+be85864f-1fd4-4fda-b6e3-5cf032492aae,Fitness,expense,,,,false,,true,2026-01-16 21:47:43,2026-01-16 21:47:43,
+e141e0c6-d23c-4865-bb69-5d96db53d41b,Health,expense,,,,false,,true,2026-01-16 21:47:48,2026-01-16 21:47:48,
+76f7b07f-7159-471b-8072-c11fea69fec4,BPI,transfer,310affa8-df5e-4cc6-a728-ef45802867da,,,false,,true,2026-01-16 21:55:32,2026-01-16 21:55:32,
+system-category-adjustment-fixed-id,__adjustment__,system,,,,false,,false,2026-01-20 08:20:07,2026-01-20 08:20:07,
+4e6bd91e-1f06-48e6-91ec-d1726f955cc2,Maya,transfer,504b33c4-9bd0-427b-95f4-856fe76da986,,19e33167-13fd-4b49-b7b6-9d2368749e25,true,,true,2026-01-22 12:33:50,2026-01-22 12:33:50,
+21acf39b-a73e-47fe-99bf-f49668d846bb,Others,income,,,310affa8-df5e-4cc6-a728-ef45802867da,false,,true,2026-01-22 12:55:57,2026-01-22 12:55:57,
+9cb7c59f-53c1-4946-af9a-a8fdd4e1ce3f,Investment,transfer,40ceb87c-429f-44b2-a9b9-e17c292c1ecb,,310affa8-df5e-4cc6-a728-ef45802867da,true,,true,2026-01-29 20:10:24,2026-01-29 20:10:24,
+363db048-aba4-4b3a-8f51-ab51a107b914,Other,expense,,,58a4b873-81e5-4a61-a2a5-c785661a8fea,false,,true,2026-01-29 20:13:28,2026-01-29 20:13:28,2026-01-30T01:45:48.566Z

@@ -42,8 +42,3 @@ app-example
 ios/
 android/
 *.apk
-
-# For backup
-accounts.csv
-categories.csv
-transactions.csv
