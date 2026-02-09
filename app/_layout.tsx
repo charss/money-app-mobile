@@ -25,6 +25,14 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import GlobalModalManager from "@/components/GlobalModalManager";
 import { AccountType } from "@/types/AccountTypes";
 import { migrateToBudgetPlanSystem } from "@/db/migrate";
+import { importFromAssets } from "@/db/csvImporter";
+
+// @ts-ignore
+import accountsCsv from "../accounts.csv";
+// @ts-ignore
+import categoriesCsv from "../categories.csv";
+// @ts-ignore
+import transactionsCsv from "../transactions.csv";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -57,8 +65,21 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (success) {
-      const ensureRequiredCategory = async () => {
+      const initializeAppData = async () => {
         try {
+          // --- STEP 1: IMPORT CSV DATA IF DB IS EMPTY ---
+          const existingAccounts = await db.select().from(accounts).limit(1);
+          
+          if (existingAccounts.length === 0) {
+            console.log("Empty database detected. Importing CSVs...");
+            await importFromAssets({
+              acc: accountsCsv,
+              cat: categoriesCsv,
+              tra: transactionsCsv,
+            });
+          }
+
+          // --- STEP 2: ENSURE REQUIRED CATEGORIES ---
           await db
             .update(categories)
             .set({ is_savings: true })
@@ -82,28 +103,23 @@ export default function RootLayout() {
             })
             .onConflictDoNothing();
 
-          console.log("Required category verified/inserted");
-        } catch (err) {
-          console.error("Safety insert failed:", err);
-        }
-      };
-
-      const runMigration = async () => {
-        try {
+          // --- STEP 3: RUN BUDGET PLAN MIGRATION ---
           const existingPlans = await db
             .select({ count: sql`count(*)` })
             .from(budgetPlans);
 
           if (Number(existingPlans[0].count) === 0) {
+            console.log("No budget plans found. Running plan migration...");
             await migrateToBudgetPlanSystem();
           }
+
+          console.log("✅ All data initialization steps completed!");
         } catch (err) {
-          console.error("Migration failed:", err);
+          console.error("Critical initialization failure:", err);
         }
       };
 
-      ensureRequiredCategory();
-      runMigration();
+      initializeAppData();
     }
   }, [success]);
 
