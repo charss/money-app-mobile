@@ -2,7 +2,16 @@ import { numpadStyles } from "@/assets/styles/numpadStyles";
 import { CURRENCY } from "@/constants/General";
 import { cleanMath } from "@/helper/mathUtil";
 import useTransactionStore from "@/helper/store/useTransactionStore";
-import { Check, Delete, Divide, Minus, Plus, X } from "lucide-react-native";
+import { useSheetActions } from "@/hooks/useSheetAction";
+import {
+  ChartPie,
+  Check,
+  Delete,
+  Divide,
+  Minus,
+  Plus,
+  X,
+} from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -39,6 +48,7 @@ export default function NumberPad({
     shouldFocusComment,
     resetFocus,
   } = useTransactionStore();
+  const {openBudgetPlanSelection} = useSheetActions();
 
   const commentInputRef = useRef<TextInput>(null);
 
@@ -79,7 +89,7 @@ export default function NumberPad({
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [shouldFocusComment]);
+  }, [shouldFocusComment, resetFocus]);
 
   const handleDone = () => {
     if (!account?.id || !category?.id) {
@@ -216,7 +226,11 @@ export default function NumberPad({
       content = (
         <Text style={[numpadStyles.keyText, numpadStyles.disabledKey]}>₱</Text>
       );
-      action = () => {};
+      action = () => handleSelectCurrency();
+    } else if (char === "plan") {
+      bgColor = OP_COLOR;
+      content = <ChartPie size={22} strokeWidth={1} color={iconColor} />;
+      action = () => openBudgetPlanSelection();
     }
 
     return (
@@ -239,7 +253,6 @@ export default function NumberPad({
     );
   };
 
-  console.log(operator);
   return (
     <View style={styles.container}>
       <View style={numpadStyles.displayArea}>
@@ -248,7 +261,6 @@ export default function NumberPad({
             {operator ? (
               <Text style={numpadStyles.historyText}>
                 {(() => {
-                  console.log(amount);
                   const opIndex = amount.indexOf(operator, 1);
 
                   const firstOperand =
@@ -295,6 +307,7 @@ export default function NumberPad({
           {renderTile("/")}
           {renderTile("*")}
           {renderTile("-")}
+          {renderTile("plan")}
         </View>
         <View style={styles.column}>
           {renderTile("7")}

@@ -42,6 +42,7 @@ export default function NewTransactionSheet() {
     setTransactionDate,
     id,
     reset,
+    plan
   } = useTransactionStore();
   const { dateStatus } = useDateStore();
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -83,6 +84,7 @@ export default function NewTransactionSheet() {
       category_id: category?.id!,
       transaction_date: transactionDate!,
       description: description ?? "",
+      plan_id: plan
     };
 
     if (isEdit) await updateTransaction(db, id!, toAdd);

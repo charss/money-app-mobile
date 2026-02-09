@@ -18,14 +18,16 @@ import { globalStyles } from "@/assets/styles/globalStyles";
 import { useState, useMemo, useEffect } from "react";
 import { formatBudgetDateRange } from "@/helper/dateUtil";
 import { deleteBudgetPlan } from "@/services/BudgetService";
-
-type FilterTab = "History" | "Current" | "Upcoming";
+import { BudgetTabTypes } from "@/types/BudgetTypes";
+import { toTitleCase } from "@/helper/textUtil";
 
 export default function BudgetHistoryModal() {
   const db = useDatabase();
   const { selectedPlanId, setSelectedPlanId, triggerUpdate } =
     useDateBudgetStore();
-  const [activeTab, setActiveTab] = useState<FilterTab>("Current");
+  const [activeTab, setActiveTab] = useState<BudgetTabTypes>(
+    BudgetTabTypes.present,
+  );
 
   const { data: allPlans = [] } = useLiveQuery(
     db.select().from(budgetPlans).orderBy(desc(budgetPlans.startDate)),
@@ -33,21 +35,22 @@ export default function BudgetHistoryModal() {
 
   useEffect(() => {
     if (selectedPlanId && allPlans.length > 0) {
+      const today = new Date().toISOString().split("T")[0];
       const selectedPlan = allPlans.find((p) => p.id === selectedPlanId);
       if (selectedPlan) {
-        const today = new Date().toISOString().split("T")[0];
-        if (selectedPlan.endDate < today) setActiveTab("History");
-        else if (selectedPlan.startDate > today) setActiveTab("Upcoming");
-        else setActiveTab("Current");
+        if (selectedPlan.endDate < today) setActiveTab(BudgetTabTypes.past);
+        else if (selectedPlan.startDate > today)
+          setActiveTab(BudgetTabTypes.future);
+        else setActiveTab(BudgetTabTypes.present);
       }
     }
-  }, [allPlans.length, selectedPlanId]);
+  }, [allPlans, selectedPlanId]);
 
   const filteredPlans = useMemo(() => {
     const today = new Date().toISOString().split("T")[0];
     return allPlans.filter((plan) => {
-      if (activeTab === "History") return plan.endDate < today;
-      if (activeTab === "Upcoming") return plan.startDate > today;
+      if (activeTab === BudgetTabTypes.past) return plan.endDate < today;
+      if (activeTab === BudgetTabTypes.future) return plan.startDate > today;
       return plan.startDate <= today && plan.endDate >= today;
     });
   }, [allPlans, activeTab]);
@@ -77,7 +80,7 @@ export default function BudgetHistoryModal() {
       </View>
 
       <View style={styles.tabBar}>
-        {(["History", "Current", "Upcoming"] as FilterTab[]).map((tab) => (
+        {Object.values(BudgetTabTypes).map((tab) => (
           <Pressable
             key={tab}
             onPress={() => setActiveTab(tab)}
@@ -89,7 +92,7 @@ export default function BudgetHistoryModal() {
                 activeTab === tab && styles.activeTabText,
               ]}
             >
-              {tab}
+              {toTitleCase(tab)}
             </Text>
           </Pressable>
         ))}

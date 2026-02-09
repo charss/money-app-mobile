@@ -1,0 +1,1 @@
+ALTER TABLE `transactions` ADD `plan_id` text REFERENCES budget_plans(id);

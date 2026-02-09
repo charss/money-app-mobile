@@ -6,6 +6,7 @@ import {
 } from "@/types/CategoryTypes";
 import { create } from "zustand";
 import { prepareTransactionDate } from "../dateUtil";
+import { TransactionRow } from "@/types/TransactionTypes";
 
 interface TransactionState {
   id: string | null;
@@ -22,6 +23,8 @@ interface TransactionState {
   setDescription: (desc: string) => void;
   transactionDate: string;
   setTransactionDate: (date: string) => void;
+  plan: string | null;
+  setPlan: (newPlan: string | null) => void;
 
   shouldFocusComment: boolean;
   triggerFocus: () => void;
@@ -30,7 +33,7 @@ interface TransactionState {
   initializeNew: (categoryItem: CategorySummary, dateParams: any) => void;
   initializeTransfer: (account: ActiveAccount, dateParams: any) => void;
   reset: () => void;
-  initializeEdit: (item: any) => void;
+  initializeEdit: (item: TransactionRow) => void;
 }
 
 const initialState = {
@@ -39,6 +42,7 @@ const initialState = {
   category: null,
   type: CategoryTypes.EXPENSE,
   description: null,
+  plan: null,
 };
 
 const useTransactionStore = create<TransactionState>((set) => ({
@@ -56,6 +60,8 @@ const useTransactionStore = create<TransactionState>((set) => ({
   setDescription: (desc: string) => set({ description: desc }),
   transactionDate: new Date().toISOString(),
   setTransactionDate: (date) => set({ transactionDate: date }),
+  plan: null,
+  setPlan: (newPlan: string | null) => set({ plan: newPlan }),
 
   shouldFocusComment: false,
   triggerFocus: () => set({ shouldFocusComment: true }),
@@ -84,6 +90,7 @@ const useTransactionStore = create<TransactionState>((set) => ({
         startDate,
         endDate,
       ),
+      plan: null,
     });
   },
   initializeTransfer: (
@@ -105,6 +112,7 @@ const useTransactionStore = create<TransactionState>((set) => ({
     });
   },
   initializeEdit: (item) => {
+    console.log("IN STORE", item);
     set({
       id: item.id,
       amount: item.amount,
@@ -122,6 +130,7 @@ const useTransactionStore = create<TransactionState>((set) => ({
         type: item.type,
         transferAccId: item.transferAccId ?? null,
       },
+      plan: item.planId,
     });
   },
 

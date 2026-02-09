@@ -6,8 +6,10 @@ export interface TransactionRow {
   accountId: string;
   accountName: string | null;
   categoryId: string;
-  categoryName: string | null;
-  type: CategoryTypes | null;
+  categoryName: string;
+  type: CategoryTypes;
   description: string | null;
   transactionDate: string;
+  transferAccId: string | null;
+  planId: string | null;
 }

@@ -179,6 +179,7 @@ export default function TransactionScreen() {
                     accountId: tx.accountId,
                     categoryId: tx.categoryId,
                     amount: tx.amount,
+                    planId: tx.planId,
                   });
                 }}
               />

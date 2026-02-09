@@ -20,6 +20,7 @@ export interface TransactionMenuData {
   accountId: string;
   categoryId: string;
   amount: number;
+  planId: string | null;
 }
 
 export interface NumpadSheetData {
@@ -65,6 +66,7 @@ type ModalPayload =
   | { type: "ACCOUNT_SELECTION" }
   | { type: "CATEGORY_SELECTION" }
   | { type: "TRANSFER_SELECTION" }
+  | { type: "PLAN_SELECTION" }
   | { type: null };
 
 interface BottomSheetState {

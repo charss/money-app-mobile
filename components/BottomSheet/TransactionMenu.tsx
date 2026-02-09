@@ -21,6 +21,8 @@ import {
 import { useSheetActions } from "@/hooks/useSheetAction";
 import TopArea from "../NewTransaction/TopArea";
 import { dateBarStyles } from "@/assets/styles/dateBarStyles";
+import { numpadStyles } from "@/assets/styles/numpadStyles";
+import { CURRENCY } from "@/constants/General";
 
 export default function TransactionMenu() {
   const insets = useSafeAreaInsets();
@@ -28,7 +30,7 @@ export default function TransactionMenu() {
   const { payload, closeSheet } = useBottomSheetStore();
   const { description, transactionDate, setTransactionDate } =
     useTransactionStore();
-  const { openNewTransaction } = useSheetActions();
+  const { openNewTransaction, openBudgetPlanSelection } = useSheetActions();
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   if (payload.type !== "TRANSACTION_MENU") return null;
@@ -113,10 +115,25 @@ export default function TransactionMenu() {
         <Text style={styles.typeLabel}>
           {toTitleCase(type || "Transaction")}
         </Text>
-        <Text style={[styles.amountText, isAdjustment && styles.disabledText]}>
-          {formatAmount(amount || 0)}
-        </Text>
-
+        <View style={numpadStyles.amountHeightLock}>
+          <Text
+            style={numpadStyles.amountText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.4}
+            allowFontScaling={false}
+          >
+            <Text
+              style={[
+                numpadStyles.amountText,
+                isAdjustment && styles.disabledText,
+              ]}
+            >
+              {formatAmount(amount || 0)}
+            </Text>
+            <Text style={numpadStyles.currencySuffix}> {CURRENCY}</Text>
+          </Text>
+        </View>
         <Pressable
           disabled={isAdjustment}
           onPress={() => {
@@ -143,7 +160,18 @@ export default function TransactionMenu() {
       {!(Platform.OS === "ios" && showDatePicker) && (
         <View style={styles.footerActions}>
           <Pressable
-            style={styles.deleteButton}
+            style={[styles.actionButtonBase, styles.updatePlanButton]}
+            onPress={() => {
+              openNewTransaction({ isEdit: true });
+              openBudgetPlanSelection();
+            }}
+          >
+            <Ionicons name="calendar-outline" size={20} color="#3B82F6" />
+            <Text style={styles.updatePlanText}>Update Budget Plan</Text>
+          </Pressable>
+
+          <Pressable
+            style={[styles.actionButtonBase, styles.deleteButton]}
             onPress={() => {
               deleteTransaction(db, id, type, accountId, amount, categoryId);
               closeSheet();
@@ -198,8 +226,7 @@ const styles = StyleSheet.create({
   sheetBackground: { borderRadius: 35, backgroundColor: "white" },
   indicator: { backgroundColor: "#E2E8F0", width: 40 },
   content: { paddingHorizontal: 20 },
-  amountArea: { alignItems: "center", paddingVertical: 20 },
-  amountText: { fontSize: 42, fontWeight: "800", color: "#1E293B" },
+  amountArea: { alignItems: "center", paddingTop: 20 },
   typeLabel: {
     fontSize: 12,
     fontWeight: "800",
@@ -216,15 +243,28 @@ const styles = StyleSheet.create({
     marginVertical: 20,
     width: "100%",
   },
-  footerActions: { paddingBottom: 10 },
-  deleteButton: {
+  footerActions: { paddingBottom: 10, gap: 12 },
+  actionButtonBase: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     padding: 16,
     borderRadius: 18,
-    backgroundColor: "#FEF2F2",
     gap: 8,
+    borderWidth: 1,
+  },
+  updatePlanButton: {
+    backgroundColor: "#EFF6FF",
+    borderColor: "#DBEAFE",
+  },
+  updatePlanText: {
+    color: "#3B82F6",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  deleteButton: {
+    backgroundColor: "#FEF2F2",
+    borderColor: "#FEE2E2",
   },
   deleteText: { color: "#EF4444", fontWeight: "700", fontSize: 16 },
   disabledText: { color: "#CBD5E1" },
@@ -236,7 +276,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   confirmBtnText: { color: "white", fontWeight: "700" },
-
   pickerActionRow: {
     flexDirection: "row",
     paddingHorizontal: 20,
@@ -257,20 +296,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
-  },
-  primaryButtonText: {
-    color: "white",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  secondaryButton: {
-    backgroundColor: "transparent",
-    borderWidth: 1.5,
-    borderColor: "#E2E8F0",
-  },
-  secondaryButtonText: {
-    color: "#64748B",
-    fontSize: 15,
-    fontWeight: "600",
   },
 });

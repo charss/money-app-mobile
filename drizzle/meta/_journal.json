@@ -211,6 +211,13 @@
       "when": 1770117144315,
       "tag": "0029_mixed_miss_america",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1770557612556,
+      "tag": "0030_simple_william_stryker",
+      "breakpoints": true
     }
   ]
 }

@@ -13,3 +13,9 @@ export interface UpsertBudgetDTO {
   planId?: string | null;
   itemId?: string | null;
 }
+
+export enum BudgetTabTypes {
+  past = "HISTORY",
+  present = "CURRENT",
+  future = "UPCOMING",
+}

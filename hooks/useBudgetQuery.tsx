@@ -18,47 +18,53 @@ export function useBudgetQuery(selectedPlanId: string | null) {
   const query = useMemo(() => {
     if (!selectedPlanId) return null;
 
-    return db
-      .select({
-        id: categories.id,
-        name: categories.name,
-        type: categories.type,
-        // Correlated subquery to get total spent within the Plan's specific date range
-        total: sql<number>`COALESCE(
+
+    return (
+      db
+        .select({
+          id: categories.id,
+          name: categories.name,
+          type: categories.type,
+          total: sql<number>`COALESCE(
           (SELECT SUM(${transactions.amount}) 
            FROM ${transactions} 
            WHERE ${transactions.category_id} = ${categories.id} 
-           AND ${transactions.transaction_date} BETWEEN 
-               (SELECT ${budgetPlans.startDate} FROM ${budgetPlans} WHERE ${budgetPlans.id} = ${selectedPlanId})
-               AND 
-               (SELECT ${budgetPlans.endDate} FROM ${budgetPlans} WHERE ${budgetPlans.id} = ${selectedPlanId})
+           AND (
+            ${transactions.plan_id} = ${selectedPlanId}
+            OR 
+            (${transactions.plan_id} IS NULL AND DATE(${transactions.transaction_date}) BETWEEN 
+              (SELECT ${budgetPlans.startDate} FROM ${budgetPlans} WHERE ${budgetPlans.id} = ${selectedPlanId})
+                AND 
+              (SELECT ${budgetPlans.endDate} FROM ${budgetPlans} WHERE ${budgetPlans.id} = ${selectedPlanId})
+             )
+           )
           ), 0)`,
-        planId: sql<string>`${selectedPlanId}`,
-        itemId: budgetItems.id,
-        budgetAmount: sql<number>`COALESCE(${budgetItems.amount}, 0)`,
-      })
-      .from(categories)
-      // Left join budget items to see the 'Expected' amount for this specific plan
-      .leftJoin(
-        budgetItems,
-        and(
-          eq(budgetItems.categoryId, categories.id),
-          eq(budgetItems.planId, selectedPlanId)
-        )
-      )
-      .where(
-        or(
-          inArray(categories.type, [
-            CategoryTypes.EXPENSE,
-            CategoryTypes.INCOME,
-          ]),
+          planId: sql<string>`${selectedPlanId}`,
+          itemId: budgetItems.id,
+          budgetAmount: sql<number>`COALESCE(${budgetItems.amount}, 0)`,
+        })
+        .from(categories)
+        .leftJoin(
+          budgetItems,
           and(
-            eq(categories.type, CategoryTypes.TRANSFER),
-            eq(categories.is_savings, true)
-          )
+            eq(budgetItems.categoryId, categories.id),
+            eq(budgetItems.planId, selectedPlanId),
+          ),
         )
-      )
-      .groupBy(categories.id);
+        .where(
+          or(
+            inArray(categories.type, [
+              CategoryTypes.EXPENSE,
+              CategoryTypes.INCOME,
+            ]),
+            and(
+              eq(categories.type, CategoryTypes.TRANSFER),
+              eq(categories.is_savings, true),
+            ),
+          ),
+        )
+        .groupBy(categories.id)
+    );
   }, [db, selectedPlanId, update]);
 
   // Execute the live query

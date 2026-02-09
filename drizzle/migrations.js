@@ -31,6 +31,7 @@ import m0026 from './0026_bored_morg.sql';
 import m0027 from './0027_closed_reavers.sql';
 import m0028 from './0028_luxuriant_network.sql';
 import m0029 from './0029_mixed_miss_america.sql';
+import m0030 from './0030_simple_william_stryker.sql';
 
   export default {
     journal,
@@ -64,7 +65,8 @@ m0025,
 m0026,
 m0027,
 m0028,
-m0029
+m0029,
+m0030
     }
   }
   

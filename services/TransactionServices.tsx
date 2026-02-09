@@ -50,6 +50,7 @@ export const getFilteredTransaction = (
       type: categories.type,
       description: transactions.description,
       transactionDate: normalizedDate,
+      planId: transactions.plan_id,
     })
     .from(transactions)
     .leftJoin(accounts, eq(transactions.account_id, accounts.id))
@@ -71,6 +72,7 @@ export const newTransaction = async (
       category_id: newTransaction.category_id,
       transaction_date: newTransaction.transaction_date,
       description: newTransaction.description,
+      plan_id: newTransaction.plan_id,
     });
 
     let [category] = await db

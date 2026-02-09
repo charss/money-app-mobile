@@ -30,6 +30,7 @@ export const useSheetActions = () => {
   const openAccountsSelection = () => openModal("ACCOUNT_SELECTION");
   const openCategoriesSelection = () => openModal("CATEGORY_SELECTION");
   const openTransferSelection = () => openModal("TRANSFER_SELECTION");
+  const openBudgetPlanSelection = () => openModal("PLAN_SELECTION");
 
   return {
     openAccountMenu,
@@ -45,6 +46,7 @@ export const useSheetActions = () => {
     openAccountsSelection,
     openCategoriesSelection,
     openTransferSelection,
+    openBudgetPlanSelection,
     closeSheet,
     closeModal,
   };

@@ -13,7 +13,6 @@ export default function BudgetScreen() {
   const { activePlan, allPlans, currentIndex, isPlansLoading } =
     useActivePlan();
   const { selectedPlanId, setSelectedPlanId } = useDateBudgetStore();
-
   const { data, isLoading } = useBudgetQuery(activePlan?.id ?? null);
 
   const handlePrev = () => {

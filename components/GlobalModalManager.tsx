@@ -5,26 +5,27 @@ import AccountsSelectionModal from "./Modal/AccountsSelectionModal";
 import CategoriesSelectionModal from "./Modal/CategoriesSelectionModal";
 import TransferAccountModal from "./Modal/TransferSelectionModal";
 import { BackHandler } from "react-native";
+import BudgetPlanSelectionModal from "./Modal/BudgetPlanSelectionModal";
 
 export default function GlobalModalManager() {
   const modalRef = useRef<BottomSheetModal>(null);
   const { isModalOpen, closeModal, modalPayload } = useBottomSheetStore();
 
   useEffect(() => {
-      const handleBackPress = () => {
-        if (isModalOpen) {
-          closeModal();
-          return true;
-        }
-        return false;
-      };
-  
-      const backHandler = BackHandler.addEventListener(
-        "hardwareBackPress",
-        handleBackPress
-      );
-      return () => backHandler.remove();
-    }, [isModalOpen, closeModal]);
+    const handleBackPress = () => {
+      if (isModalOpen) {
+        closeModal();
+        return true;
+      }
+      return false;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      handleBackPress,
+    );
+    return () => backHandler.remove();
+  }, [isModalOpen, closeModal]);
 
   useEffect(() => {
     if (isModalOpen) {
@@ -42,6 +43,8 @@ export default function GlobalModalManager() {
         return <CategoriesSelectionModal />;
       case "TRANSFER_SELECTION":
         return <TransferAccountModal />;
+      case "PLAN_SELECTION":
+        return <BudgetPlanSelectionModal />;
       default:
         return null;
     }
