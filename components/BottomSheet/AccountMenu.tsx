@@ -8,10 +8,7 @@ import useTransactionStore from "@/helper/store/useTransactionStore";
 import { formatAmount } from "@/helper/textUtil";
 import useDatabase from "@/hooks/useDatabase";
 import { useSheetActions } from "@/hooks/useSheetAction";
-import {
-  deleteAccount,
-  getAccountById,
-} from "@/services/AccountService";
+import { deleteAccount, getAccountById } from "@/services/AccountService";
 import { AccountRow } from "@/types/AccountTypes";
 import { BottomSheetView } from "@gorhom/bottom-sheet";
 import { useRouter } from "expo-router";
@@ -162,12 +159,18 @@ export default function AccountMenu() {
                 </View>
                 <View>
                   <Text style={styles.listLabel}>
-                    Target:{" "}
-                    {new Date(target_date).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
+                    Target: {""}
+                    {(() => {
+                      const [year, month, day] = target_date
+                        .split("-")
+                        .map(Number);
+                      const displayDate = new Date(year, month - 1, day);
+                      return displayDate.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      });
+                    })()}
                   </Text>
                   <Text style={styles.timeRemainingText}>
                     {getTimeRemaining(target_date)}

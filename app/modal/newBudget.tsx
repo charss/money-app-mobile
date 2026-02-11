@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ChevronRight } from "lucide-react-native";
 import { parseISO, format as dateFnsFormat } from "date-fns";
 import { useSheetActions } from "@/hooks/useSheetAction";
+import { formatDateToLocalISO, parseLocalISOTime } from "@/helper/dateUtil";
 
 export default function NewBudgetModal() {
   const db = useDatabase();
@@ -46,10 +47,10 @@ export default function NewBudgetModal() {
       });
     } else {
       DateTimePickerAndroid.open({
-        value: parseISO(plan[field]),
+        value: parseLocalISOTime(plan[field]),
         onChange: (event, selectedDate) => {
           if (event.type === "set" && selectedDate) {
-            const cleanDate = selectedDate.toISOString().split("T")[0];
+            const cleanDate = formatDateToLocalISO(selectedDate);
             setPlan((prev) => ({ ...prev, [field]: cleanDate }));
           }
         },

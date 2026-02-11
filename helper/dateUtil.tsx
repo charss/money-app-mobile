@@ -40,8 +40,16 @@ export const getTemporalStatus = (
   else return DateTemporalStatus.PAST;
 };
 
-export const toLocalISO = (date: Date) => {
-  return new Date(date).toISOString().split(".")[0].replace("Z", "");
+export const formatDateToLocalISO = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+export const parseLocalISOTime = (dateStr: string) => {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
 };
 
 export const prepareTransactionDate = (
@@ -70,15 +78,15 @@ export const prepareTransactionDate = (
 export const getTimeRemaining = (dateString: string | null) => {
   if (!dateString) return "Set date";
   try {
-    const dateOnly = dateString.split("T")[0];
+    const cleanDate = parseLocalISOTime(dateString);
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (isBefore(dateOnly, today)) return "Past due";
-    if (isToday(dateOnly)) return "Due today";
+    if (isBefore(cleanDate, today)) return "Past due";
+    if (isToday(cleanDate)) return "Due today";
 
-    return `${formatDistanceToNow(dateOnly)} left`;
+    return `${formatDistanceToNow(cleanDate)} left`;
   } catch (e) {
     return "Set date";
   }

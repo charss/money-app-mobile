@@ -19,6 +19,7 @@ import { useAccountStore } from "@/helper/store/useAccountStore";
 import { toTitleCase } from "@/helper/textUtil";
 import { useSheetActions } from "@/hooks/useSheetAction";
 import { AccountRow, AccountType } from "@/types/AccountTypes";
+import { formatDateToLocalISO, parseLocalISOTime } from "@/helper/dateUtil";
 
 const ACCOUNT_FIELDS: Record<
   AccountType,
@@ -59,10 +60,10 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
       });
     } else {
       DateTimePickerAndroid.open({
-        value: account.target_date ? new Date(account.target_date) : new Date(),
+        value: account.target_date ? parseLocalISOTime(account.target_date) : new Date(),
         onChange: (event, selectedDate) => {
           if (event.type === "set" && selectedDate) {
-            const cleanDate = selectedDate.toISOString().split("T")[0];
+            const cleanDate = formatDateToLocalISO(selectedDate);
             updateField("target_date", cleanDate);
           }
         },
