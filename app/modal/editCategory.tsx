@@ -6,6 +6,7 @@ import * as schema from "@/db/schema";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { updateCategory } from "@/services/CategoryService";
 import CategoryForm from "@/components/Forms/CategoryForm";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EditCategoryModal() {
   const { category, reset } = useCategoryStore();
@@ -17,6 +18,7 @@ export default function EditCategoryModal() {
       await updateCategory(db, category.id, {
         name: category.name,
         type: category.type,
+        is_archive: category.isArchive
       });
     }
 
@@ -24,5 +26,9 @@ export default function EditCategoryModal() {
     router.back();
   };
 
-  return <CategoryForm title="Edit Category" onSave={handleSave} />;
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <CategoryForm title="Edit Category" onSave={handleSave} />
+    </SafeAreaView>
+  );
 }

@@ -69,7 +69,7 @@ export default function RootLayout() {
         try {
           // --- STEP 1: IMPORT CSV DATA IF DB IS EMPTY ---
           const existingAccounts = await db.select().from(accounts).limit(1);
-          
+
           if (existingAccounts.length === 0) {
             console.log("Empty database detected. Importing CSVs...");
             await importFromAssets({
@@ -80,19 +80,6 @@ export default function RootLayout() {
           }
 
           // --- STEP 2: ENSURE REQUIRED CATEGORIES ---
-          await db
-            .update(categories)
-            .set({ is_savings: true })
-            .where(
-              inArray(
-                categories.transfer_acc_id,
-                db
-                  .select({ id: accounts.id })
-                  .from(accounts)
-                  .where(eq(accounts.account_type, AccountType.savings)),
-              ),
-            );
-
           await db
             .insert(categories)
             .values({

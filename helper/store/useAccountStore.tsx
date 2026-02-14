@@ -31,6 +31,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
     goal: 0,
 
     is_fave_account: false,
+    is_archive: false,
     target_date: null,
   },
 
@@ -57,6 +58,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
         goal: 0,
 
         is_fave_account: false,
+        is_archive: false,
         target_date: null,
       },
     }),

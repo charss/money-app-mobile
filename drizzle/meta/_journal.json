@@ -218,6 +218,20 @@
       "when": 1770557612556,
       "tag": "0030_simple_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1771061904469,
+      "tag": "0031_exotic_giant_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1771062156933,
+      "tag": "0032_glorious_chimera",
+      "breakpoints": true
     }
   ]
 }

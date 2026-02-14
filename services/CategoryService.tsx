@@ -1,6 +1,6 @@
 import * as schema from "@/db/schema";
 import { CategorySyncDto } from "@/types/sync/CategorySyncDto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { Alert } from "react-native";
 
@@ -40,16 +40,19 @@ export const deleteCategory = async (
 export const updateCategory = async (
   db: ExpoSQLiteDatabase<typeof schema>,
   id: string,
-  updates: schema.NewCategory,
+  toEdit: schema.NewCategory,
 ) => {
   try {
-    return await db
-      .update(schema.categories)
-      .set({
-        name: updates.name,
-        type: updates.type,
-      })
-      .where(eq(schema.categories.id, id));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(schema.categories)
+        .set({
+          ...toEdit,
+          _updated_at: sql`(current_timestamp)`,
+        })
+        .where(eq(schema.categories.id, id));
+    });
+    console.log(`Category updated successfully`);
   } catch (error) {
     console.error("Error updating category:", error);
     throw error;

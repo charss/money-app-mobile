@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
+import { Archive, ChevronRight, ChevronDown } from "lucide-react-native";
 
 import DateBar from "@/components/DateBar";
 import { accounts, categories, transactions } from "@/db/schema";
@@ -20,13 +21,13 @@ import TabController from "@/components/TabController";
 export default function CategoryScreen() {
   const db = useDatabase();
   const { initializeNew } = useTransactionStore();
-  const { openNewTransaction } = useSheetActions();
-  const { openCategoryMenu } = useSheetActions();
+  const { openNewTransaction, openCategoryMenu } = useSheetActions();
 
   const setEditCategory = useCategoryStore((state) => state.setCategory);
   const { startDate, endDate, dateStatus } = useDateStore();
 
   const [activeTab, setActiveTab] = useState(CategoryTypes.EXPENSE);
+  const [showArchived, setShowArchived] = useState(false);
 
   let d: Date = new Date();
   let offset = (d.getTimezoneOffset() / 60) * -1 * 3600;
@@ -56,6 +57,7 @@ export default function CategoryScreen() {
         latestAccountBalance: accounts.balance,
         transferAccId: categories.transfer_acc_id,
         total: sql<string>`COALESCE(SUM(${transactions.amount}), 0)`,
+        isArchive: categories.is_archive,
         _updated_at: sql<string>`MAX(${transactions._updated_at})`,
       })
       .from(categories)
@@ -68,56 +70,101 @@ export default function CategoryScreen() {
 
   const categorySummaries: CategorySummary[] = (data as any) ?? [];
 
-  const renderCategories = (type: CategoryTypes) => {
-    const toRender =
-      categorySummaries.filter((category) => category.type === type) || [];
-    if (toRender.length === 0)
-      return (
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>No {type} categories found</Text>
+  const renderCategoryRow = (
+    item: any,
+    isLast: boolean,
+    type: CategoryTypes,
+  ) => {
+    const parsedTotal = parseFloat(item.total);
+    return (
+      <Pressable
+        key={item.id}
+        onPress={async () => {
+          initializeNew(item, { dateStatus, startDate, endDate });
+          openNewTransaction();
+        }}
+        onLongPress={() => {
+          setEditCategory(item);
+          openCategoryMenu();
+        }}
+        style={({ pressed }) => [
+          styles.row,
+          { backgroundColor: pressed ? "#f8fafc" : "white" },
+        ]}
+      >
+        <Text style={styles.categoryName}>{item.name}</Text>
+        <View style={styles.amountContainer}>
+          <Text
+            style={[
+              styles.total,
+              parsedTotal === 0
+                ? globalStyles.neutralBalanceColor
+                : type === CategoryTypes.EXPENSE
+                  ? globalStyles.negativeBalanceColor
+                  : globalStyles.positiveBalanceColor,
+            ]}
+          >
+            {CURRENCY}
+            {formatAmount(parsedTotal)}
+          </Text>
         </View>
-      );
+        {!isLast && <View style={styles.divider} />}
+      </Pressable>
+    );
+  };
+
+  const renderCategories = (type: CategoryTypes) => {
+    const allOfCurrentType =
+      categorySummaries.filter((category) => category.type === type) || [];
+    const toRender = allOfCurrentType.filter((c) => !c.isArchive);
+    const archivedToRender = allOfCurrentType.filter((c) => c.isArchive);
 
     return (
-      <View style={styles.cardGroup}>
-        {toRender.map((item, index) => {
-          let parsedTotal = parseFloat(item.total);
-          return (
+      <View>
+        {toRender.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No {type} categories found</Text>
+          </View>
+        ) : (
+          <View style={styles.cardGroup}>
+            {toRender.map((item, index) =>
+              renderCategoryRow(item, index === toRender.length - 1, type),
+            )}
+          </View>
+        )}
+
+        {archivedToRender.length > 0 && (
+          <View style={globalStyles.archiveContainer}>
             <Pressable
-              key={item.id}
-              onPress={async () => {
-                initializeNew(item, { dateStatus, startDate, endDate });
-                openNewTransaction();
-              }}
-              onLongPress={() => {
-                setEditCategory(item);
-                openCategoryMenu();
-              }}
-              style={({ pressed }) => [
-                styles.row,
-                { backgroundColor: pressed ? "#f8fafc" : "white" },
-              ]}
+              onPress={() => setShowArchived(!showArchived)}
+              style={globalStyles.archiveHeader}
             >
-              <Text style={styles.categoryName}>{item.name}</Text>
-              <View style={styles.amountContainer}>
-                <Text
-                  style={[
-                    styles.total,
-                    parsedTotal === 0
-                      ? globalStyles.neutralBalanceColor
-                      : type === CategoryTypes.EXPENSE
-                        ? globalStyles.negativeBalanceColor
-                        : globalStyles.positiveBalanceColor,
-                  ]}
-                >
-                  {CURRENCY}
-                  {formatAmount(parsedTotal)}
+              <View style={globalStyles.archiveLabelRow}>
+                <Archive size={14} color="#94A3B8" />
+                <Text style={globalStyles.archiveTitle}>
+                  ARCHIVED ({archivedToRender.length})
                 </Text>
               </View>
-              {index !== toRender.length - 1 && <View style={styles.divider} />}
+              {showArchived ? (
+                <ChevronDown size={16} color="#94A3B8" />
+              ) : (
+                <ChevronRight size={16} color="#94A3B8" />
+              )}
             </Pressable>
-          );
-        })}
+
+            {showArchived && (
+              <View style={[styles.cardGroup, globalStyles.archiveGroup]}>
+                {archivedToRender.map((item, index) =>
+                  renderCategoryRow(
+                    item,
+                    index === archivedToRender.length - 1,
+                    type,
+                  ),
+                )}
+              </View>
+            )}
+          </View>
+        )}
       </View>
     );
   };
@@ -125,13 +172,11 @@ export default function CategoryScreen() {
   return (
     <View style={styles.parent}>
       <DateBar />
-
       <TabController
         tabs={[CategoryTypes.EXPENSE, CategoryTypes.INCOME]}
         activeTab={activeTab}
         onChange={(type) => setActiveTab(type)}
       />
-
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ paddingBottom: 40 }}

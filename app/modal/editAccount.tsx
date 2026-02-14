@@ -10,7 +10,7 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EditAccountModal() {
-  const { account, updateField, reset } = useAccountStore();
+  const { account, reset } = useAccountStore();
   const db = useDatabase();
 
   const handleUpdateAccount = async () => {
@@ -34,6 +34,7 @@ export default function EditAccountModal() {
       goal: account.goal,
       is_fave_account: account.is_fave_account,
       target_date: account.target_date,
+      is_archive: account.is_archive,
     };
 
     try {

@@ -14,6 +14,7 @@ export interface CategorySummary {
   latestAccountBalance: number | null;
   transferAccId: string | null;
   total: string;
+  isArchive: boolean
   _updated_at: string | null;
 }
 
@@ -28,4 +29,5 @@ export interface CategoryRow {
   id: string;
   name: string;
   type: CategoryTypes;
+  isArchive: boolean;
 }

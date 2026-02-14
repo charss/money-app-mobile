@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { Categories } from "@/db/schema";
 import { CategoryRow, CategoryTypes } from "@/types/CategoryTypes";
 
 interface CategoryStore {
@@ -7,7 +6,7 @@ interface CategoryStore {
   setCategory: (category: CategoryRow) => void;
 
   updateField: (
-    field: keyof Categories,
+    field: keyof CategoryRow,
     value: string | number | boolean | null,
   ) => void;
 
@@ -18,6 +17,7 @@ const initialCategory: CategoryRow = {
   id: "",
   name: "",
   type: CategoryTypes.EXPENSE,
+  isArchive: false,
 };
 
 export const useCategoryStore = create<CategoryStore>((set) => ({

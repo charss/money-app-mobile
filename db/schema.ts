@@ -23,6 +23,7 @@ export const accounts = sqliteTable("accounts", {
 
   is_fave_account: integer({ mode: "boolean" }),
   target_date: text("target_date"),
+  is_archive: integer({ mode: "boolean" }).notNull().default(false),
 
   base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
@@ -40,6 +41,8 @@ export const categories = sqliteTable("categories", {
   latest_account: text().references(() => accounts.id, { onDelete: 'restrict' }),
 
   is_savings: integer({ mode: 'boolean' }).default(false),
+  is_archive: integer({ mode: "boolean" }).notNull().default(false),
+
   base_revision: integer(),
   _localOnly: integer("_local_only", { mode: "boolean" }).default(true),
   _created_at: text("_created_at").notNull().default(sql`(current_timestamp)`),

@@ -5,9 +5,8 @@ import { newCategory } from "@/services/CategoryService";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { router } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
-import {
-  Alert
-} from "react-native";
+import { Alert } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NewCategoryModal() {
   const { category, reset } = useCategoryStore();
@@ -33,5 +32,9 @@ export default function NewCategoryModal() {
     router.back();
   };
 
-  return <CategoryForm title="New Category" onSave={handleAddCategory} />;
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <CategoryForm title="New Category" onSave={handleAddCategory} />
+    </SafeAreaView>
+  );
 }

@@ -7,6 +7,7 @@ import {
   View,
   Platform,
   StyleSheet,
+  Switch,
 } from "react-native";
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
@@ -60,7 +61,9 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
       });
     } else {
       DateTimePickerAndroid.open({
-        value: account.target_date ? parseLocalISOTime(account.target_date) : new Date(),
+        value: account.target_date
+          ? parseLocalISOTime(account.target_date)
+          : new Date(),
         onChange: (event, selectedDate) => {
           if (event.type === "set" && selectedDate) {
             const cleanDate = formatDateToLocalISO(selectedDate);
@@ -76,7 +79,7 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={styles.container} bounces={false}>
+      <ScrollView style={globalStyles.container} bounces={false}>
         <View style={globalStyles.section}>
           <Text style={globalStyles.inputLabel}>ACCOUNT NAME</Text>
           <TextInput
@@ -186,6 +189,20 @@ export function AccountForm({ mode = "create" }: { mode?: "edit" | "create" }) {
                   <ChevronRight size={18} color="#CBD5E1" />
                 )}
               </Pressable>
+            </View>
+          )}
+          {isEdit && (
+            <View style={[globalStyles.selectableRow]}>
+              <View style={{ flex: 1 }}>
+                <Text style={globalStyles.archiveText}>ARCHIVE ACCOUNT</Text>
+              </View>
+              <Switch
+                trackColor={{ false: "#CBD5E1", true: "#10B981" }}
+                thumbColor={Platform.OS === "ios" ? undefined : "#FFFFFF"}
+                ios_backgroundColor="#CBD5E1"
+                onValueChange={(value) => updateField("is_archive", value)}
+                value={account.is_archive}
+              />
             </View>
           )}
         </View>

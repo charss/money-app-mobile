@@ -9,7 +9,8 @@ import useDatabase from "@/hooks/useDatabase";
 import { useSheetActions } from "@/hooks/useSheetAction";
 import { AccountType } from "@/types/AccountTypes";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
-import { ChevronRight } from "lucide-react-native";
+import { Archive, ChevronDown, ChevronRight } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import "react-native-get-random-values";
 
@@ -18,6 +19,7 @@ export default function AccountScreen() {
   const { data } = useLiveQuery(db.select().from(accounts));
   const { openAccountMenu } = useSheetActions();
   const { updateField, activeTab, setActiveTab } = useAccountStore();
+  const [showArchived, setShowArchived] = useState(false);
 
   const renderNormalRow = (item: any, isLast: boolean, isDebt: boolean) => {
     const amount = isDebt ? item.owed : item.balance;
@@ -57,8 +59,11 @@ export default function AccountScreen() {
   const renderAccounts = (type: AccountType) => {
     const isSavings = type === AccountType.savings;
     const isDebt = type === AccountType.debt;
-    const toRender =
+
+    const allOfCurrentType =
       data?.filter((account) => account.account_type === type) || [];
+    const toRender = allOfCurrentType.filter((a) => !a.is_archive);
+    const archivedToRender = allOfCurrentType.filter((a) => a.is_archive);
 
     const totalValue = toRender.reduce(
       (sum, item) => sum + (isDebt ? item.owed || 0 : item.balance || 0),
@@ -103,6 +108,39 @@ export default function AccountScreen() {
                 <Text
                   style={globalStyles.neutralBalanceColor}
                 >{`No accounts found`}</Text>
+              </View>
+            )}
+          </View>
+        )}
+
+        {archivedToRender.length > 0 && (
+          <View style={globalStyles.archiveContainer}>
+            <Pressable
+              onPress={() => setShowArchived(!showArchived)}
+              style={globalStyles.archiveHeader}
+            >
+              <View style={globalStyles.archiveLabelRow}>
+                <Archive size={14} color="#94A3B8" />
+                <Text style={globalStyles.archiveTitle}>
+                  ARCHIVED ({archivedToRender.length})
+                </Text>
+              </View>
+              {showArchived ? (
+                <ChevronDown size={16} color="#94A3B8" />
+              ) : (
+                <ChevronRight size={16} color="#94A3B8" />
+              )}
+            </Pressable>
+
+            {showArchived && (
+              <View style={[styles.group, globalStyles.archiveGroup]}>
+                {archivedToRender.map((item, index) =>
+                  renderNormalRow(
+                    item,
+                    index === archivedToRender.length - 1,
+                    isDebt,
+                  ),
+                )}
               </View>
             )}
           </View>

@@ -2,6 +2,9 @@ import { Colors } from "@/constants/Colors";
 import { StyleSheet } from "react-native";
 
 export const globalStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -127,6 +130,51 @@ export const globalStyles = StyleSheet.create({
     width: "100%",
   },
 
+  // FOR ARCHIVING STYLES
+  archiveContainer: { marginTop: 32 },
+  archiveHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 24,
+    marginBottom: 12,
+    gap: 6,
+  },
+  archiveLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  archiveTitle: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#94A3B8",
+    letterSpacing: 0.5,
+  },
+  archiveGroup: {
+    opacity: 0.6,
+    backgroundColor: "#F8FAFC",
+  },
+
+  archiveSection: {
+    marginTop: 10,
+    paddingVertical: 15,
+  },
+  archiveRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    minHeight: 64,
+    paddingRight: 4,
+  },
+  archiveText: {
+    fontSize: 13,
+    color: "#94A3B8",
+    textTransform: "uppercase",
+    fontWeight: "600",
+    letterSpacing: 0.5
+  },
+
+  // DEFAULT COLOR STYLE OF MONEY
   positiveBalanceColor: { color: Colors.positiveBalance },
   negativeBalanceColor: { color: Colors.negativeBalance },
   neutralBalanceColor: { color: "#babec5" },

@@ -10,12 +10,12 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { globalStyles } from "@/assets/styles/globalStyles";
 import { useCategoryStore } from "@/helper/store/useCategoryStore";
 import { toTitleCase } from "@/helper/textUtil";
 import { useSheetActions } from "@/hooks/useSheetAction";
+import { Switch } from "react-native-gesture-handler";
 
 interface CategoryFormProps {
   title: string;
@@ -33,7 +33,7 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={{ flex: 1 }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -64,8 +64,8 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
           </Pressable>
         </View>
 
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
+        <View style={globalStyles.container}>
+          <View style={globalStyles.section}>
             <Text style={globalStyles.inputLabel}>CATEGORY NAME</Text>
             <TextInput
               style={globalStyles.nameInput}
@@ -76,9 +76,6 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
               autoFocus
             />
           </View>
-
-          <View style={styles.divider} />
-
           <View style={globalStyles.section}>
             <Text style={globalStyles.inputLabel}>TYPE</Text>
             <Pressable
@@ -100,10 +97,27 @@ export default function CategoryForm({ title, onSave }: CategoryFormProps) {
               </Text>
               {!isEdit && <ChevronRight size={24} color="#cbd5e1" />}
             </Pressable>
+            {isEdit && (
+              <>
+                <View style={styles.divider} />
+                <View style={[globalStyles.selectableRow]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={globalStyles.archiveText}>ARCHIVE CATEGORY</Text>
+                  </View>
+                  <Switch
+                    trackColor={{ false: "#CBD5E1", true: "#10B981" }}
+                    thumbColor={Platform.OS === "ios" ? undefined : "#FFFFFF"}
+                    ios_backgroundColor="#CBD5E1"
+                    onValueChange={(value) => updateField("isArchive", value)}
+                    value={category.isArchive}
+                  />
+                </View>
+              </>
+            )}
           </View>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

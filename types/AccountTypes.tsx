@@ -27,6 +27,7 @@ export interface AccountRow {
   goal: number;
 
   target_date: string | null;
+  is_archive: boolean;
 
   // Optional metadata
   is_fave_account: boolean;
